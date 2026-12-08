@@ -6,11 +6,24 @@
 # (git clone --recurse-submodules, or git submodule update --init). The submodule is put
 # first on sys.path, so it is used even if another latent-diffusion is pip-installed.
 latent_diffusion_dir: latent-diffusion
-ldm_config: latent-diffusion/configs/latent-diffusion/protons64-ldm-kl.yaml
 
-# Trained LDM checkpoint: not in git, download it and point this at your copy. It holds the
-# autoencoder weights too, so the autoencoder ckpt_path in ldm_config is not needed.
-ldm_checkpoint: /n/home11/zimani/latent-diffusion/edep_protons64_v2_ldm/runs/checkpoints/epoch=000075.ckpt
+# One LDM per particle, chosen by `particle:` in the inference config (default proton).
+# ldm_config is the model config in the submodule. ldm_checkpoint is the trained LDM: not in
+# git, download it and point this at your copy. It holds the autoencoder weights too, so the
+# autoencoder ckpt_path in ldm_config is not needed.
+# (An older paths file with top-level ldm_config / ldm_checkpoint is still read as the proton model.)
+models:
+  proton:
+    ldm_config: latent-diffusion/configs/latent-diffusion/protons64-ldm-kl.yaml
+    ldm_checkpoint: /n/holystore01/LABS/iaifi_lab/Users/zimani/ldm_ckpts/protons64_cLDM/epoch=000075.ckpt
+  electron:
+    ldm_config: latent-diffusion/configs/latent-diffusion/electrons64-ldm-kl.yaml
+    ldm_checkpoint: /n/holystore01/LABS/iaifi_lab/Users/zimani/ldm_ckpts/electrons64_cLDM/checkpoints/epoch=000150.ckpt
+  # Photon LDM (training job 65096616, 2026-11-30 to 12-01, 150 epochs): same architecture and mom_scale (100)
+  # as the electron LDM, on photon AE epoch 113. epoch=000150.ckpt is the run's final last.ckpt (copied 2026-12-02).
+  photon:
+    ldm_config: latent-diffusion/configs/latent-diffusion/photons64-ldm-kl.yaml
+    ldm_checkpoint: /n/holystore01/LABS/iaifi_lab/Users/zimani/ldm_ckpts/photons64_cLDM/checkpoints/epoch=000150.ckpt
 
 # Root directory for study outputs (<output_dir>/<run_name>/...).
 output_dir: studies/results
@@ -20,5 +33,7 @@ datasets:
   dual_proj: /n/holystore01/LABS/iaifi_lab/Users/zimani/datasets/edep_protons64_xy_xz
   angle_pairs: datasets/angle_dataset/angle_pairs_val.npy
   pz_degeneracy: pz_degeneracy/pz_degeneracy_dataset/pz_degeneracy_dataset.npz
-  kinked: datasets/kinked_tracks/kinked_tracks_top64.npz
-  dual_kinked: datasets/kinked_tracks/dual_kinked_tracks_top64.npz
+  kinked: datasets/kinked_tracks/kinked_tracks
+  dual_kinked: datasets/kinked_tracks/kinked_tracks
+  electron_val: /n/holystore01/LABS/iaifi_lab/Users/zimani/datasets/electrons64/val   # batch_N, batch_xz_N, batch_mom_N
+  photon_val: /n/holystore01/LABS/iaifi_lab/Users/zimani/datasets/photons64/val       # same layout as electron_val

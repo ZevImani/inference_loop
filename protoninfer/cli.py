@@ -4,10 +4,12 @@ Infer the momentum of the track(s) in one detector image.
     python -m protoninfer event.npy
     python -m protoninfer event.npy --n_tracks 2 -c my_config.yaml optimizer.lr=0.05
     python -m protoninfer xy.npy --xz_image xz.npy --truth 120 -80 200
+    python -m protoninfer shower.npy particle=electron
 
 The image is a (H, W) .npy array, or a 0-d object .npy holding a dict with
 'image' (and optionally 'momentum'). Hyperparameters come from
-configs/inference/default.yaml, then each -c file, then key=value overrides.
+configs/inference/default.yaml, then configs/inference/particles/<particle>.yaml
+for a non-proton `particle`, then each -c file, then key=value overrides.
 """
 import argparse
 import os
@@ -15,12 +17,9 @@ import os
 import numpy as np
 import torch
 
-from .config import load_inference_config, to_yaml
+from .config import INFERENCE_DEFAULTS, load_inference_config, to_yaml
 from .model import DifferentiableLDMGenerator, load_ldm
 from .optimize import infer
-from .paths import REPO_ROOT
-
-DEFAULT_CONFIG = os.path.join(REPO_ROOT, 'configs', 'inference', 'default.yaml')
 
 
 def _load_image(path):
@@ -49,7 +48,7 @@ def main(argv=None):
     parser.add_argument('overrides', nargs='*', help='key=value config overrides')
     args = parser.parse_args(argv)
 
-    cfg = load_inference_config(DEFAULT_CONFIG, *args.config, overrides=args.overrides)
+    cfg = load_inference_config(INFERENCE_DEFAULTS, *args.config, overrides=args.overrides)
     print(to_yaml(cfg))
 
     image, truth = _load_image(args.image)
@@ -61,9 +60,10 @@ def main(argv=None):
 
     device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
     generator = DifferentiableLDMGenerator(
-        load_ldm(device), device=str(device),
+        load_ldm(device, particle=cfg.particle), device=str(device),
         ddim_steps_standard=cfg.sampling.ddim_steps_standard,
         ddim_steps_gradient=cfg.sampling.ddim_steps_gradient,
+        particle=cfg.particle,
     )
 
     results = infer(

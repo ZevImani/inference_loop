@@ -1,0 +1,22 @@
+# Electron settings that differ from the proton defaults in configs/inference/default.yaml.
+# Merged automatically right after default.yaml whenever particle=electron; later files and
+# key=value overrides still win.
+#
+# The electron LDM normalises momentum by 100 MeV/c (protons: 500), and the optimizer works in
+# those units, so lr, lr_min and gradient_clip carry over unchanged: lr = 0.1 is ~10 MeV/c here.
+# Settings given in MeV are rescaled by the same factor of 5.
+
+particle: electron
+
+optimizer:
+  ke_min: 8.0             # electron KE bounds (MeV): training range is 10–100 MeV,
+  ke_max: 110.0           #   8 → 8.5, 110 → 110.5 MeV/c (|p| ≈ KE + 0.5 MeV)
+
+init:
+  method: vertex          # electrons start at the known pixel corner (31.5, 31.5): centroid direction near
+                          #   it, sinθ from the energy there, |p| from a log-linear fit (particles.py)
+  random_pmin: 20.0       # |p| range (MeV) for random inits (proton 100–500, scaled by 1/5)
+  random_pmax: 100.0
+
+renoise:
+  step_ref: 10.0          # |Δp| (MeV) that maps to the full renoise frac (proton 50, scaled by 1/5)

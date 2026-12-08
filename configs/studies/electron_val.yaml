@@ -1,0 +1,7 @@
+# Single electrons from the electrons64 validation set (KE 10–100 MeV, isotropic).
+# Electron hyperparameters come from configs/inference/particles/electron.yaml.
+study: val
+data:
+  path: ${paths.datasets.electron_val}
+inference:
+  particle: electron

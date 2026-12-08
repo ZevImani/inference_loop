@@ -1,6 +1,6 @@
 # inference_loop
 
-Recover the 3D momentum of proton tracks from 2D detector images by running gradient descent through a momentum-conditioned latent diffusion model (LDM).
+Recover the 3D momentum of proton tracks (or electron showers) from 2D detector images by running gradient descent through a momentum-conditioned latent diffusion model (LDM).
 
 Given a target image, the loop starts from an initial guess of `(px, py, pz)` for each track. At each step it:
 
@@ -47,7 +47,7 @@ Everything runs in the `ldm` conda environment defined in [`latent-diffusion/env
 
    `--no-deps` stops pip from changing the PyTorch build that is already installed.
 
-4. **Point `configs/paths.yaml` at your trained LDM**: set `ldm_checkpoint` and `ldm_config` (see [Configure paths](#configure-paths)).
+4. **Point `configs/paths.yaml` at your trained LDMs**: set `models.proton.ldm_checkpoint` and `ldm_config`, and `models.electron.*` for electrons (see [Configure paths](#configure-paths)). On the author's cluster, the trained edep LDM is `/n/holystore01/LABS/iaifi_lab/Users/zimani/ldm_ckpts/protons64_cLDM/epoch=000075.ckpt` (see the [latent-diffusion README](latent-diffusion/README.md#trained-edep-checkpoints)).
 
 ### Tested versions
 
@@ -69,9 +69,9 @@ These are the main versions pinned in `environment.yaml`:
 
 ### Configure paths
 
-Every filesystem location is set in [`configs/paths.yaml`](configs/paths.yaml): the LDM checkpoint, the datasets, and the output root. Relative paths are resolved against the repo root, and `~` and `$VARS` are expanded.
+Every filesystem location is set in [`configs/paths.yaml`](configs/paths.yaml): one LDM config and checkpoint per particle (`models.proton`, `models.electron`, `models.photon`), the datasets, and the output root. An older paths file with top-level `ldm_config` / `ldm_checkpoint` still works as the proton model. Relative paths are resolved against the repo root, and `~` and `$VARS` are expanded.
 
-> **Note:** the committed `paths.yaml` contains the absolute paths used on the author's cluster (`/n/home11/...`, `/n/holystore01/...`). They won't exist on your machine, so replace `latent_diffusion_dir`, `ldm_config`, `ldm_checkpoint` and the `datasets.val` / `datasets.dual_proj` entries with your own locations before running anything.
+> **Note:** the committed `paths.yaml` contains the absolute paths used on the author's cluster (`/n/holystore01/...`). They won't exist on your machine, so replace `latent_diffusion_dir`, the `models.*` entries and the `datasets.*` entries with your own locations before running anything.
 
 To keep your own copy outside the repo, point an environment variable at it:
 
@@ -88,6 +88,7 @@ python -m protoninfer event.npy                              # 1 track, default 
 python -m protoninfer event.npy --truth 120 -80 200          # compare against a known momentum
 python -m protoninfer pair.npy --n_tracks 2 optimizer.lr=0.05
 python -m protoninfer xy.npy --xz_image xz.npy               # fit one track to both projections
+python -m protoninfer shower.npy particle=electron           # electron LDM and electron settings
 ```
 
 - **Input:** the image is a `(H, W)` `.npy` array. It can also be a 0-d object `.npy` holding a dict with `'image'` and, optionally, `'momentum'`.
@@ -125,6 +126,13 @@ for image in images:
     infer(image, cfg=cfg, generator=generator, device=device, run_name=...)
 ```
 
+For electrons, set `particle` in the config and build the generator for the same particle (a mismatch raises an error):
+
+```python
+cfg = load_inference_config(overrides=['particle=electron'])
+generator = DifferentiableLDMGenerator(load_ldm(device, particle='electron'), device='cuda', particle='electron')
+```
+
 `infer()` returns a dict with these keys:
 
 | Key | Contents |
@@ -145,7 +153,7 @@ Hyperparameters are defined as typed dataclasses in [`protoninfer/config.py`](pr
 
 | Group | Settings |
 | --- | --- |
-| top level | `n_iterations`, `min_distance` (early-stop threshold; `null` picks the loss's default) |
+| top level | `particle` (proton / electron / photon), `n_iterations`, `min_distance` (early-stop threshold; `null` picks the loss's default, doubled for dual-projection fits), `init_only` (score the initial guess without optimizing; see [Initial guess only](#initial-guess-only)) |
 | `optimizer` | `name` (SGD / adam / adamw), `lr`, `lr_min`, `gradient_clip`, `reparam_pmag`, `newton_pz`, `fix_pz`, `ke_min`, `ke_max` |
 | `sampling` | `avg_grad`, `batch_size`, `fixed_z`, `ddim_steps_standard`, `ddim_steps_gradient` |
 | `loss` | `name` (sw, emd, unbal_emd, w2, energy, gaussian_mmd, laplacian_mmd, l2), `kwargs` |
@@ -155,9 +163,29 @@ Hyperparameters are defined as typed dataclasses in [`protoninfer/config.py`](pr
 ### Defaults: loss, early stopping, renoising and energy bounds
 
 - **Loss:** sliced Wasserstein-1 (`loss.name: sw`) with L = 64 projection directions. That is the default `n_proj` of `sliced_wasserstein_loss`; to change it, set `loss.kwargs.n_proj`.
-- **Early stopping:** `min_distance: null` uses a threshold calibrated for the chosen loss: 0.14 for `sw` and 0.056 for `emd` (Sinkhorn EMD). Other losses fall back to 0.05. The `sw` threshold was calibrated with L = 64. Setting `min_distance` to a number always overrides the per-loss value.
+- **Early stopping:** `min_distance: null` uses a per-loss threshold: 0.14 for `sw` (L = 64) and 0.056 for `emd` (Sinkhorn EMD). Other losses fall back to 0.05. Setting `min_distance` to a number always overrides the per-loss value.
+  - *Dual-projection fits double the default.* With `--xz_image`, `dual_proj` or `dual_kinked`, the loss is the xy loss plus the xz loss, so `min_distance: null` becomes 2 × the per-loss value (0.28 for `sw`, 0.112 for `emd`). This applies the same cut per view as a single-projection fit. An explicit `min_distance` is compared with the summed loss as given, so `min_distance=0.14` on a dual fit is twice as strict per view. Each run's `config.yaml` records the threshold it used. Until 2026-11-02 the dual default was not doubled (0.14 on the sum): `dual_val128_threshold` stopped early in 59% of events against 99% for single-projection `val128_threshold`, and dual runs took ~34 of 40 steps.
+  - *Tighter thresholds were tried and reverted (Nov 2026).* The cuts 0.064 (`sw`) and 0.0165 (`emd`) are the loosest best-of-batch cuts that let fewer than 1% of momenta off by ≥ 5% of |p| pass. They come from the ROC in `paper_plots/compare_losses/slicedW_vs_emd/threshold/sw_threshold.py --offsets pct`. The `dual_val128_threshold` and `dual_kinked64_threshold` studies (`studies/submit_scripts/archive/submit_dual_threshold_compare.sh`) compared them with the current values. The tighter cuts almost never triggered early stopping, and a paired per-event comparison found no change in |Δp| (Wilcoxon p = 0.29–0.97). With `emd` on val128, the final loss went down in 80% of events but the momenta did not improve, and run time rose by 33%.
 - **Renoising:** dynamic, on by default. Each DDIM run starts from the previous image noised to `frac × T_max`. With `schedule: step`, the fraction follows the size of the last momentum update: it is `frac = 1.0` for a step of `step_ref` (50 MeV) or more, and falls linearly to `min = 0.1` as the step shrinks. With `scale_steps: true`, the gradient DDIM chain gets shorter as the fraction drops, using about `ddim_steps_gradient × fraction` steps (at least `min_steps`), so the timestep spacing stays the same.
 - **Energy bounds:** the LDM was trained on protons with kinetic energy 50–100 MeV (|p| ≈ 310–445 MeV/c). Outside that range it extrapolates and can still produce a plausible track, so the loss keeps falling while |p| drifts far out of range. The initial guess and every optimizer step are therefore projected radially back into `optimizer.ke_min`–`ke_max` (default 40–110 MeV, i.e. |p| = √(KE² + 2·KE·m_p) ≈ 277–467 MeV/c). The projection does nothing while |p| is inside the bounds. A fit that ends exactly on a bound means the image did not pin down the energy. Set a bound to `null` to remove it.
+
+### Electrons
+
+`particle: electron` switches to the electron LDM (`models.electron` in `paths.yaml`, trained on electrons64: KE 10–100 MeV, isotropic) and to the constants in [`protoninfer/particles.py`](protoninfer/particles.py):
+
+| | Proton | Electron |
+| --- | --- | --- |
+| LDM momentum normalisation (`mom_scale`) | 500 MeV/c | 100 MeV/c |
+| Pixel cut on generated images | 0.05 MeV | 0.005 MeV |
+| Mass (for the KE bounds) | 938.272 MeV | 0.511 MeV |
+| Hull pixel cut / scale | 0.05 MeV / 16.5 MeV/c per px | 0.1 MeV / 1.36 MeV/c per px |
+
+The optimizer works in the LDM's normalised units, so `lr`, `lr_min` and `gradient_clip` carry over unchanged (`lr = 0.1` is ~10 MeV/c for electrons). The settings given in MeV are replaced by [`configs/inference/particles/electron.yaml`](configs/inference/particles/electron.yaml), which is merged automatically right after `default.yaml` whenever `particle=electron`, so later files and overrides still win: `ke_min`/`ke_max` 8–110 MeV, `renoise.step_ref` 10 MeV, and random inits with |p| from 20 to 100 MeV/c. The hull constants come from [`datasets/calibrate_initial_guess.py`](datasets/calibrate_initial_guess.py).
+
+Known limitations (first tests, Nov 2026):
+
+- **|p| is weakly constrained.** SW1 compares normalised images. For electrons, the best-of-32 SW1 of LDM samples at the true momentum (median 0.98) is no lower than at |p| × 1.3 (0.78), so the loss carries little energy information. Showers above ~50 MeV leave the 19.2 cm crop and look alike, and in 4-event tests those fits ran to the 110 MeV `ke_max` bound. The xy direction was recovered within 1–4°, and the dual-projection 3D direction within 2–6° (19° for a 12 MeV event).
+- **The early-stop thresholds are proton values.** The SW1 floor at the true momentum is ~10× the proton one (best-of-32 median 0.98 vs 0.08), so `min_distance: null` (0.14) rarely triggers and electron fits usually run all `n_iterations`.
 
 Override any setting on the command line with dotted `key=value` pairs:
 
@@ -169,6 +197,23 @@ renoise.frac=0                                     # turn renoising off
 renoise.schedule=constant  renoise.frac=0.4  renoise.scale_steps=false   # fixed renoise level
 ```
 
+### Photons
+
+`particle: photon` switches to the photon LDM (`models.photon` in `paths.yaml`, trained on photons64: E 10–100 MeV, isotropic, same generator settings as electrons64). It has the electron LDM's architecture and `mom_scale` (100 MeV/c), so [`configs/inference/particles/photon.yaml`](configs/inference/particles/photon.yaml) starts as a copy of the electron settings. Photons are massless, so |p| = E and `ke_min`/`ke_max` are energy bounds.
+
+Two differences from electrons matter:
+- **The crop is centred on the first interaction** (Compton scatter or pair conversion), not on the photon's origin. The vertex guess (`init.method: vertex`, the photon default) anchors there. A conversion leaves two tracks at the vertex, so its sinθ constant is about twice the electron one. Constants are in [`protoninfer/particles.py`](protoninfer/particles.py), from `paper_plots/electron_inital_guess/plot_electron_initial_guess.py --particle photon` (outputs in `paper_plots/photon_initial_guess/`).
+- **About 8% of photons leave less than 10% of their energy in the crop** (a Compton scatter, then conversion outside it). Neither the guess nor the fit can recover them. The vertex guess returns no direction for the emptiest, which then start from a random init. `tuning_report.py` reports photon runs with and without these events.
+
+Before running photon inference on a new checkpoint, check the LDM (GPU, ~10 min):
+
+```bash
+python studies/study_scripts/ldm_check.py --particle photon      # -> studies/study_plots/ldm_check/photon/
+python studies/study_scripts/ldm_check.py --particle electron    # the same checks on the electron LDM, as a reference
+```
+
+It compares real and generated images at the same momenta (deposited energy / |p|, extent, near-vertex energy, and the initial guess's direction error on both). It scans the loss on the inference path over |p| × 0.5–1.5 and rotations of 10–40° around the truth, for SW1 and suw1 λ = 3, 10. It also times one gradient step.
+
 Studies nest these settings under `inference.`, for example `inference.optimizer.lr=0.05`.
 
 ## Running studies
@@ -179,6 +224,9 @@ Studies nest these settings under `inference.`, for example `inference.optimizer
 python studies/run_study.py -c val n_events=128 run_name=val128_default
 python studies/run_study.py -c kinked n_events=64 inference.renoise.frac=0.3
 python studies/run_study.py -c angles n_events=100 data.angle_max=25
+python studies/run_study.py -c electron_val n_events=128 run_name=electron_val128
+python studies/run_study.py -c photon_val n_events=4 run_name=photon_smoke                  # photon smoke test
+python studies/run_study.py -c electron_val n_events=128 run_name=electron_val128_init inference.init_only=true   # initial guess only
 python studies/run_study.py -c pzdeg data.which=pz0 --print_config   # show the merged config and exit
 python studies/run_study.py --plot_only  run_name=val128_default      # redraw summary plots only
 ```
@@ -187,19 +235,26 @@ python studies/run_study.py --plot_only  run_name=val128_default      # redraw s
 
 1. `configs/paths.yaml`
 2. `configs/inference/default.yaml`
-3. each `-c` file
-4. `key=value` overrides
+3. `configs/inference/particles/<particle>.yaml`, for a non-proton `inference.particle`
+4. each `-c` file
+5. `key=value` overrides
 
 ### Available studies
 
 | Study | Events |
 | --- | --- |
 | `val` | Single tracks from the validation set |
-| `kinked` | Single kinked tracks (top-64 kink-score events, `kinked_tracks_top64.npz`) |
+| `kinked` | Single kinked tracks (512 events, `datasets/kinked_tracks/kinked_tracks/kinked512*.npy`) |
 | `pzdeg` | One subset of the pz-degeneracy set (`data.which: ref` or `pz0`) |
 | `pzboth` | Both pz-degeneracy subsets, with two-colour summary plots |
 | `angles` | Two-track pairs, stratified across `[data.angle_min, data.angle_max]` degrees |
 | `dual_proj` | One track fit against both its xy and xz projections |
+| `electron_val` | Single electrons from the electrons64 validation set (`study: val`, `inference.particle: electron`) |
+| `electron_dual` | One electron fit against both its xy and xz projections (`study: dual_proj`, `inference.particle: electron`) |
+| `photon_val` | Single photons from the photons64 validation set (`study: val`, `inference.particle: photon`) |
+| `photon_dual` | One photon fit against both its xy and xz projections (`study: dual_proj`, `inference.particle: photon`) |
+
+Electron and photon runs are named `<particle>_<prefix>_<timestamp>` by default. Any study can switch particles with `inference.particle=electron` (or `photon`), but its dataset has to match.
 
 ### Run-level settings
 
@@ -231,7 +286,7 @@ These are defined in [`studies/common/config.py`](studies/common/config.py):
 <output_dir>/<run_name>/
     config.yaml              # fully resolved config used for this run
     events/event_NNN/
-        data_files/          # dist_path.npy, mom_path.npy, target_img.npy, truth_mom.npy, final_img.npy, ...
+        data_files/          # dist_path.npy, mom_path.npy, target_img.npy, truth_mom.npy, best_img.npy, ...
         plots/               # only with save_plots=true: sgd_images.png, initial_final.png, ...
     summary/
         summary.npz          # final_emds, final_momentum, truth_momentum, [angles]
@@ -244,12 +299,18 @@ The summary files and plots say "EMD", but they hold the final value of whicheve
 
 For `pzboth`, the events are split into `events/ref/` and `events/pz0/`, and the summary keys carry `_ref` / `_pz0` suffixes.
 
+`best_img.npy` is the generated image at the lowest-loss step (`argmin(dist_path)`; step 0 is the initial guess), not the last step's image. `summary.npz` `final_momentum` is the last step's momentum, `mom_path[-1]`. Runs made before 2026-11-13 call the same file `final_img.npy`, and the summary and comparison scripts read either name.
+
+### Initial guess only
+
+`inference.init_only=true` skips the optimizer. Each event's initial guess (from `inference.init`) is generated once, scored with the configured loss and saved as step 0, in the same file format as a full run. In the per-event files, `mom_path` and `dist_path` have one entry, and `best_img.npy` is the initial guess's image. In `summary.npz`, `final_momentum` is the initial guess and `n_steps` is 0. `run_study.py --plot_only` and `compare_options.py` treat it like any other run, so it can sit in a results folder next to the full runs as a baseline. The loss setting affects only the step-0 loss value, not the momenta. To compare that value with a run that used another loss, set the same `inference.loss`. It still needs a GPU, because the LDM generates the initial guess's image.
+
 ### SLURM
 
-Example batch scripts are in [`studies/submit_scripts/`](studies/submit_scripts/). Each one changes into the repo root, sets a few variables, and calls `run_study.py`:
+Example batch scripts are in [`studies/submit_scripts/`](studies/submit_scripts/). Scripts for studies that have already run are in [`studies/submit_scripts/archive/`](studies/submit_scripts/archive/). Each one changes into the repo root, sets a few variables, and calls `run_study.py`:
 
 ```bash
-sbatch studies/submit_scripts/submit_val128.sh
+sbatch studies/submit_scripts/archive/submit_val128.sh
 ```
 
 ### Adding a study
@@ -279,6 +340,7 @@ They load real data, so `configs/paths.yaml` has to point to your datasets.
 | --- | --- |
 | `protoninfer/optimize.py` | `infer()`, `run_inference()`, and the SGD core |
 | `protoninfer/model.py` | `load_ldm()` and `DifferentiableLDMGenerator` (differentiable DDIM sampling) |
+| `protoninfer/particles.py` | Per-particle constants: mass, momentum normalisation, pixel cut, init calibration |
 | `protoninfer/losses.py` | SW1, EMD and the other image losses, plus `get_loss_fn()` and the per-loss `default_min_distance()` |
 | `protoninfer/initial_guess.py` | Convex-hull direction guess, energy-based \|p\| estimate, random init |
 | `protoninfer/plotting.py` | Per-event diagnostic plots |

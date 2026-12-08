@@ -5,11 +5,13 @@ Run an inference study over N events: per-event outputs plus summary plots.
     python studies/run_study.py -c val n_events=128 run_name=val128_default
     python studies/run_study.py -c kinked n_events=64 inference.renoise.frac=0.3
     python studies/run_study.py -c angles data.angle_max=25 inference.loss.name=uemd
+    python studies/run_study.py -c electron_val n_events=128 inference.init_only=true   # initial guess only, no optimization
     python studies/run_study.py --plot_only run_name=val128_default
     python studies/run_study.py -c pzdeg data.which=pz0 --print_config
 
 -c takes a path or a name from configs/studies/ (val, kinked, pzdeg,
-pzboth, angles, dual_proj, dual_kinked). Settings are applied in this order, later ones winning:
+pzboth, angles, dual_proj, dual_kinked, electron_val, electron_dual,
+photon_val, photon_dual). Settings are applied in this order, later ones winning:
 configs/paths.yaml, configs/inference/default.yaml, each -c file, key=value overrides.
 See studies/common/config.py for the run-level keys.
 

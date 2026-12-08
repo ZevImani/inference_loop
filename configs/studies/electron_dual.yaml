@@ -1,0 +1,7 @@
+# Single electron fit against both its xy and xz projections, from the electrons64
+# validation set (batch_N.npy, batch_xz_N.npy, batch_mom_N.npy).
+study: dual_proj
+data:
+  path: ${paths.datasets.electron_val}
+inference:
+  particle: electron

@@ -8,17 +8,30 @@ defaults (tests/test_config.py checks that they stay in sync).
 
     cfg = load_inference_config('configs/inference/default.yaml',
                                 overrides=['optimizer.lr=0.05', 'loss.name=uemd'])
+
+The defaults are for protons. With `particle: electron` (or any non-proton
+particle), configs/inference/particles/<particle>.yaml is merged in right after
+default.yaml, so its settings replace the proton defaults while every later
+file and override still wins:
+
+    cfg = load_inference_config(overrides=['particle=electron'])
 """
 import functools
+import os
 from dataclasses import dataclass, field
 from typing import Any, Dict, Optional
 
 from omegaconf import OmegaConf
 
 from .losses import default_min_distance, get_loss_fn
+from .particles import PARTICLES
+from .paths import REPO_ROOT
+
+INFERENCE_DEFAULTS  = os.path.join(REPO_ROOT, 'configs', 'inference', 'default.yaml')
+PARTICLE_CONFIG_DIR = os.path.join(REPO_ROOT, 'configs', 'inference', 'particles')
 
 OPTIMIZERS        = ('SGD', 'adam', 'adamw')
-INIT_METHODS      = ('hull', 'random')
+INIT_METHODS      = ('hull', 'vertex', 'random')
 RENOISE_SCHEDULES = ('constant', 'fixed', 'lr', 'step', 'linear', 'cosine')
 
 
@@ -30,14 +43,14 @@ def _check_choice(name, value, choices):
 @dataclass
 class OptimizerConfig:
     name: str = 'adamw'            # SGD | adam | adamw  (adam and adamw both use AdamW)
-    lr: float = 0.1                # normalised units (momentum / 500)
+    lr: float = 0.1                # normalised units (momentum / mom_scale: 500 MeV/c protons, 100 electrons)
     lr_min: float = 0.001          # floor of the cosine LR schedule
     gradient_clip: float = 1.0     # per-track gradient-norm clip
     reparam_pmag: bool = False     # optimise (px, py, |p|) and derive pz
     newton_pz: bool = False        # scale the pz (or |p|) grad by the inverse diagonal Hessian
     fix_pz: bool = False           # hold pz at its starting value; only px, py are optimised
-    ke_min: Optional[float] = 40.0   # proton KE bounds (MeV) |p| is clamped to (40 → 276.9, 110 → 467.5 MeV/c);
-    ke_max: Optional[float] = 110.0  # training range is 50–100 MeV; null disables that side
+    ke_min: Optional[float] = 40.0   # KE bounds (MeV) |p| is clamped to; proton 40 → 276.9, 110 → 467.5 MeV/c
+    ke_max: Optional[float] = 110.0  # (training range 50–100 MeV); null disables that side
 
     def __post_init__(self):
         _check_choice('optimizer.name', self.name, OPTIMIZERS)
@@ -60,7 +73,7 @@ class SamplingConfig:
 @dataclass
 class LossConfig:
     name: str = 'sw'               # see protoninfer.losses.LOSS_NAMES; sw = sliced Wasserstein-1 (n_proj L = 64)
-    kwargs: Dict[str, Any] = field(default_factory=dict)  # e.g. {n_proj: 128} for sw, {reg: 0.05, reg_m: 0.5} for uemd
+    kwargs: Dict[str, Any] = field(default_factory=dict)  # e.g. {n_proj: 128} for sw, {blur: 0.05, reach: 10} for uemd, {lam: 10} for sw_mass / sliced_uw1
 
     def __post_init__(self):
         get_loss_fn(self.name)     # raises on unknown names
@@ -68,8 +81,10 @@ class LossConfig:
 
 @dataclass
 class InitConfig:
-    method: str = 'hull'           # hull (falls back to random if the hull fails) | random
-    use_pmag: bool = False         # set the hull guess's |p| from the image energy estimate
+    method: str = 'hull'           # hull | vertex (single particle from a known start point; electrons) | random;
+                                   #   hull and vertex fall back to random if they fail
+    use_pmag: bool = False         # set the hull guess's |p| from the image energy estimate (vertex always does)
+    fixed_pmag: Optional[float] = None  # rescale every starting guess to this |p| (MeV), keeping its direction
     init_pz: Optional[float] = None  # override every track's starting pz (MeV)
     truth_pz: bool = False         # diagnostic: start every track at its true pz (applied after perturbations)
     random_frac: float = 0.0       # with method=hull, fraction of events that use a random init instead
@@ -83,6 +98,8 @@ class InitConfig:
         _check_choice('init.method', self.method, INIT_METHODS)
         if not 0.0 <= self.random_frac <= 1.0:
             raise ValueError(f"init.random_frac={self.random_frac}; expected a value in [0, 1]")
+        if self.fixed_pmag is not None and self.fixed_pmag <= 0:
+            raise ValueError(f"init.fixed_pmag={self.fixed_pmag}; expected a positive |p| (MeV) or null")
         if not 0.0 <= self.random_pmin < self.random_pmax:
             raise ValueError(f"init.random_pmin={self.random_pmin}, init.random_pmax={self.random_pmax}; "
                              "expected 0 <= random_pmin < random_pmax")
@@ -109,8 +126,10 @@ class RenoiseConfig:
 
 @dataclass
 class InferenceConfig:
+    particle: str = 'proton'       # which LDM (models.<particle> in paths.yaml); see protoninfer.particles
     n_iterations: int = 40         # frames in the output, including step 0
-    min_distance: Optional[float] = None  # early-stop threshold; None = per-loss default (emd 0.056, sw 0.14)
+    init_only: bool = False        # no optimization: render + score the initial guess only (n_iterations -> 1)
+    min_distance: Optional[float] = None  # early-stop threshold; None = per-loss default (emd 0.056, sw 0.14), x2 for dual xy + xz fits
     optimizer: OptimizerConfig = field(default_factory=OptimizerConfig)
     sampling: SamplingConfig = field(default_factory=SamplingConfig)
     loss: LossConfig = field(default_factory=LossConfig)
@@ -118,8 +137,17 @@ class InferenceConfig:
     renoise: RenoiseConfig = field(default_factory=RenoiseConfig)
 
     def __post_init__(self):
-        if self.min_distance is None:
-            self.min_distance = default_min_distance(self.loss.name)
+        _check_choice('particle', self.particle, tuple(PARTICLES))
+
+    def resolved_min_distance(self, dual=False):
+        """
+        The early-stop threshold a fit uses: min_distance if set, else the loss's default.
+        A dual-projection fit's loss is xy + xz, so its default is doubled (the same cut per
+        view as a single-projection fit); an explicit min_distance is used as given.
+        """
+        if self.min_distance is not None:
+            return self.min_distance
+        return default_min_distance(self.loss.name) * (2 if dual else 1)
 
     def loss_fn(self):
         """The configured loss callable, with loss.kwargs bound if any are set."""
@@ -129,8 +157,9 @@ class InferenceConfig:
     def to_kwargs(self):
         """Keyword arguments for optimize.run_inference()."""
         return dict(
-            n_iterations             = self.n_iterations,
-            min_distance             = self.min_distance,
+            particle                 = self.particle,
+            n_iterations             = 1 if self.init_only else self.n_iterations,
+            min_distance            = self.min_distance,
             optimizer_type           = self.optimizer.name,
             learning_rate            = self.optimizer.lr,
             lr_min                   = self.optimizer.lr_min,
@@ -173,9 +202,41 @@ def merge_configs(schema, sources=(), overrides=()):
     return cfg
 
 
+def particle_config_file(particle):
+    """configs/inference/particles/<particle>.yaml (settings that differ from the proton defaults), or None."""
+    path = os.path.join(PARTICLE_CONFIG_DIR, f'{particle}.yaml')
+    return path if os.path.exists(path) else None
+
+
+def with_particle_defaults(schema, sources, overrides, defaults_index, key=None):
+    """
+    merge_configs(), with the particle's config file inserted after sources[defaults_index].
+
+    The particle is read from a first merge of everything, so it can be set in any file or
+    override; the second merge then puts its file just after the defaults, below every
+    user-supplied file and override. `key` is where the InferenceConfig sits in `schema`
+    (e.g. 'inference' for a study's RunConfig), None when schema is InferenceConfig itself.
+    """
+    sources = list(sources)
+    merged = merge_configs(schema, sources, overrides)
+    particle_file = particle_config_file((merged[key] if key else merged).particle)
+    if particle_file is None:
+        return merged
+    particle_cfg = OmegaConf.load(particle_file)
+    sources.insert(defaults_index + 1, {key: particle_cfg} if key else particle_cfg)
+    return merge_configs(schema, sources, overrides)
+
+
 def load_inference_config(*yaml_files, overrides=()):
-    """InferenceConfig from zero or more YAML files plus `key=value` overrides."""
-    return OmegaConf.to_object(merge_configs(InferenceConfig, yaml_files, overrides))
+    """
+    InferenceConfig from zero or more YAML files plus `key=value` overrides, with the
+    particle's defaults (see module docstring) merged in after configs/inference/default.yaml,
+    or first when default.yaml is not among the files.
+    """
+    real = [os.path.realpath(f) if isinstance(f, str) else None for f in yaml_files]
+    defaults = os.path.realpath(INFERENCE_DEFAULTS)
+    defaults_index = real.index(defaults) if defaults in real else -1
+    return OmegaConf.to_object(with_particle_defaults(InferenceConfig, yaml_files, overrides, defaults_index))
 
 
 def to_yaml(cfg):

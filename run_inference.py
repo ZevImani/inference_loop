@@ -10,9 +10,7 @@ from protoninfer.losses import (  # noqa: F401
 )
 from protoninfer.model import DifferentiableLDMGenerator, load_ldm  # noqa: F401
 from protoninfer.optimize import _run_dual_proj_sgd, _run_sgd_core, infer, run_inference  # noqa: F401
-from protoninfer.paths import load_paths as _load_paths, resolve_path as _resolve_path
+from protoninfer.paths import model_paths as _model_paths
 from protoninfer.plotting import save_event_plots as _save_plots  # noqa: F401
 
-_paths = _load_paths()
-LDM_CONFIG_PATH     = _resolve_path(_paths.ldm_config)
-LDM_CHECKPOINT_PATH = _resolve_path(_paths.ldm_checkpoint)
+LDM_CONFIG_PATH, LDM_CHECKPOINT_PATH = _model_paths('proton')

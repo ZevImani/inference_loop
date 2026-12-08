@@ -1,6 +1,7 @@
-# Kinked tracks fit against both their xy and xz projections
-# (.npz with 'images' = xy, 'images_xz', 'momenta'); top-64 by xy kink angle.
-# Build: python datasets/kinked_tracks/make_kinked_dataset.py --dual-proj
+# Kinked tracks fit against both their xy and xz projections:
+# datasets/kinked_tracks/kinked_tracks/ (kinked512.npy = xy, kinked512_xz.npy, kinked512_mom.npy).
+# Legacy .npz ('images' = xy, 'images_xz', 'momenta') still loads, e.g.
+#   data.path=datasets/kinked_tracks/val_kinked_tracks/dual_kinked_tracks_top64.npz
 study: dual_kinked
 data:
   path: ${paths.datasets.dual_kinked}

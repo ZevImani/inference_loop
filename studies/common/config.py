@@ -5,6 +5,7 @@ the inference hyperparameters.
 Layering (later wins):
     configs/paths.yaml               → `paths` (interpolate as ${paths.datasets.val})
     configs/inference/default.yaml   → `inference`
+    configs/inference/particles/<inference.particle>.yaml → `inference` (non-proton particles only)
     each -c file                     → e.g. configs/studies/kinked.yaml
     key=value overrides              → e.g. n_events=64 inference.renoise.frac=0.3
 """
@@ -14,11 +15,10 @@ from typing import Any, Dict, Optional
 
 from omegaconf import OmegaConf
 
-from protoninfer.config import InferenceConfig, merge_configs
+from protoninfer.config import INFERENCE_DEFAULTS, InferenceConfig, with_particle_defaults
 from protoninfer.paths import REPO_ROOT, load_paths
 
-INFERENCE_DEFAULTS = os.path.join(REPO_ROOT, 'configs', 'inference', 'default.yaml')
-STUDY_CONFIG_DIR   = os.path.join(REPO_ROOT, 'configs', 'studies')
+STUDY_CONFIG_DIR = os.path.join(REPO_ROOT, 'configs', 'studies')
 
 
 @dataclass
@@ -52,4 +52,4 @@ def load_run_config(config_files=(), overrides=()):
         {'inference': OmegaConf.load(INFERENCE_DEFAULTS)},
         *(resolve_config_file(f) for f in config_files),
     ]
-    return OmegaConf.to_object(merge_configs(RunConfig, sources, overrides))
+    return OmegaConf.to_object(with_particle_defaults(RunConfig, sources, overrides, 1, key='inference'))

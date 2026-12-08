@@ -1,0 +1,24 @@
+# Photon settings that differ from the proton defaults in configs/inference/default.yaml.
+# Merged automatically right after default.yaml whenever particle=photon; later files and
+# key=value overrides still win.
+#
+# Starting point (2026-12-01, before any photon fit): a copy of particles/electron.yaml. Photons are EM
+# showers in the same 10–100 MeV range, and the photon LDM has the electron LDM's architecture and
+# momentum normalisation (100 MeV/c), so lr, lr_min, gradient_clip and the MeV-scaled settings carry over.
+# Photons are massless, so |p| = E and the KE bounds below are energy bounds.
+
+particle: photon
+
+optimizer:
+  ke_min: 8.0             # photon energy bounds (MeV): training range is 10–100 MeV
+  ke_max: 110.0
+
+init:
+  method: vertex          # the photons64 crop is centred on the first interaction (pixel corner 31.5, 31.5):
+                          #   centroid direction near it, sinθ from the energy there, |p| from a log-linear fit
+                          #   (particles.py; xy 3.4°, 3D 13° folded / 4.9° dual, |p| ±26% median)
+  random_pmin: 20.0       # |p| range (MeV) for random inits (as electrons)
+  random_pmax: 100.0
+
+renoise:
+  step_ref: 10.0          # |Δp| (MeV) that maps to the full renoise frac (as electrons)

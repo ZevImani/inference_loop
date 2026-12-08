@@ -74,25 +74,34 @@ def emd_loss_with_gradients(generated_img, target_img, reg=0.01):
     return SamplesLoss("sinkhorn", p=1, blur=reg)(gen_w, all_pos, tgt_w, all_pos)
 
 
-def unbalanced_emd_loss(generated_img, target_img, reg=0.05, reg_m=0.5):
+def unbalanced_emd_loss(generated_img, target_img, blur=0.05, reach=0.5):
     """
-    Unbalanced EMD via geomloss SamplesLoss with reach parameter.
+    Unbalanced Sinkhorn W1 via geomloss SamplesLoss with a finite reach.
 
-    Unlike balanced EMD, total mass need not be conserved: the loss penalises
-    both spatial displacement and mass creation/destruction via a KL divergence
-    penalty.  Smaller reg_m → more lenient mass imbalance.
+    Total mass need not be conserved: besides transport, the loss pays a KL
+    penalty rho * KL on the marginals for mass created or destroyed, with
+    rho = reach**p = reach (p = 1).  reach is a length in pixels: destroying a
+    unit of mass costs about rho, so mass that would have to move much farther
+    than reach is destroyed and recreated instead of transported.  reach sets
+    the largest displacement still treated as transport; for equal masses,
+    reach -> inf recovers balanced Sinkhorn W1.  The default reach = 0.5 px is
+    kept from earlier runs: at that value almost nothing is transported and the
+    loss acts as a smoothed per-pixel mass comparison.
 
-    Weights are kept unnormalized so mass differences between generated and
-    target images contribute to the loss.
+    Both images are divided by the target's total mass (target -> unit mass,
+    generated image keeps its mass ratio), so the value does not depend on the
+    intensity units and total-energy differences still contribute.
 
     Uses geomloss rather than ot.unbalanced.sinkhorn_unbalanced2 because POT's
-    implementation does not reliably propagate autograd gradients.  For p=1,
-    geomloss reach maps directly to POT reg_m (both are the KL penalty weight).
+    implementation does not reliably propagate autograd gradients.  POT's reg_m
+    is rho itself and its cost is whatever matrix is passed in (ot.dist defaults
+    to squared Euclidean), so POT matches this loss only with a Euclidean cost
+    in pixels and reg_m = reach.
 
     Parameters
     ----------
-    reg   : float — entropic regularisation (geomloss `blur`); default 0.05
-    reg_m : float — KL marginal penalty / mass relaxation (geomloss `reach`); default 0.5
+    blur  : float — entropic blur in pixels (geomloss `blur`); default 0.05
+    reach : float — mass-relaxation length in pixels (geomloss `reach`); default 0.5
     """
     if generated_img.ndim > 2:
         generated_img = generated_img.squeeze()
@@ -109,10 +118,10 @@ def unbalanced_emd_loss(generated_img, target_img, reg=0.05, reg_m=0.5):
     grid_y, grid_x = torch.meshgrid(ys, xs, indexing='ij')
     all_pos = torch.stack([grid_y.flatten(), grid_x.flatten()], dim=1)
 
-    gen_w = generated_img.flatten().clamp(min=0)
-    tgt_w = target_img.flatten().detach().clamp(min=0)
+    gen_w = generated_img.flatten().clamp(min=0) / tgt_sum
+    tgt_w = target_img.flatten().detach().clamp(min=0) / tgt_sum
 
-    return SamplesLoss("sinkhorn", p=1, blur=reg, reach=reg_m)(gen_w, all_pos, tgt_w, all_pos)
+    return SamplesLoss("sinkhorn", p=1, blur=blur, reach=reach)(gen_w, all_pos, tgt_w, all_pos)
 
 
 def wasserstein2_loss(generated_img, target_img, blur=0.01):
@@ -255,6 +264,141 @@ def sliced_wasserstein_loss(generated_img, target_img, n_proj=64):
     return sw.squeeze(0) if generated_img.ndim == 2 else sw
 
 
+def sliced_wasserstein_mass_loss(generated_img, target_img, n_proj=64, lam=10.0):
+    """
+    Sliced Wasserstein-1 plus a total-mass penalty, a cheap unbalanced W1:
+
+        loss = min(r, 1) * SW1(gen / M_gen, tgt / M_tgt) + lam * |r - 1|,   r = M_gen / M_tgt
+
+    i.e. the jet-physics energy mover's distance with SW1 as the transport term,
+    divided by the target mass M_tgt.  lam (pixels) is the cost per unit of
+    created or destroyed mass, in the same distance units as the transport.
+    For equal masses it equals sliced_wasserstein_loss.  It upper-bounds
+    sliced_unbalanced_w1_loss at the same lam (the excess mass is removed by
+    uniform rescaling, not from wherever it is cheapest), so stray deposits are
+    smeared over the whole image rather than deleted.
+
+    Accepts [H, W] (returns a scalar) or batched [B, H, W] (returns [B]).
+
+    Parameters
+    ----------
+    n_proj : int   — number of projection directions; default 64
+    lam    : float — cost per unit of created / destroyed mass, in pixels; default 10
+    """
+    gen = generated_img.reshape(-1, *generated_img.shape[-2:])
+    tgt = target_img.detach().reshape(-1, *target_img.shape[-2:])
+
+    tgt_sum = tgt.flatten(1).sum(1)
+    if (tgt_sum == 0).all():
+        return torch.zeros(gen.shape[0], device=gen.device, requires_grad=True).squeeze(0)
+
+    r = gen.flatten(1).sum(1) / (tgt_sum + 1e-8)                           # [B]
+    out = r.clamp(max=1) * sliced_wasserstein_loss(gen, tgt, n_proj=n_proj) + lam * (r - 1).abs()
+    return out.squeeze(0) if generated_img.ndim == 2 else out
+
+
+_suw_cache: dict = {}
+
+
+def _get_suw_bins(H, W, n_proj, bin_width, device):
+    """Build and cache, per angle, each pixel's lower 1D bin and linear-interpolation weight."""
+    key = (H, W, n_proj, bin_width, str(device))
+    if key not in _suw_cache:
+        with torch.no_grad():
+            ys = torch.arange(H, dtype=torch.float32, device=device)
+            xs = torch.arange(W, dtype=torch.float32, device=device)
+            gy, gx = torch.meshgrid(ys, xs, indexing='ij')
+            pos = torch.stack([gy.flatten(), gx.flatten()], dim=1)          # [N, 2]
+            theta = torch.arange(n_proj, dtype=torch.float32, device=device) * torch.pi / n_proj
+            dirs = torch.stack([theta.sin(), theta.cos()], dim=1)          # [L, 2]
+            u = dirs @ pos.T                                               # [L, N]
+            u = (u - u.min(1, keepdim=True).values) / bin_width
+            lo = u.floor()
+            _suw_cache[key] = (lo.long(), u - lo, int(lo.max()) + 2)        # bin, weight of bin + 1, n_bins
+    return _suw_cache[key]
+
+
+def _kr_dual_potential(m, n_half, bin_width):
+    """
+    Optimal dual potential of the 1D Kantorovich-Rubinstein problem on a uniform grid:
+
+        max_f  sum_k f_k m_k   s.t.  |f_k| <= n_half * bin_width,  |f_{k+1} - f_k| <= bin_width
+
+    for each row of m [R, K] (signed mass per bin).  These difference constraints
+    have integer vertices in units of bin_width, so a Viterbi max-plus pass over
+    the 2 * n_half + 1 levels is exact.  Returns f [R, K].
+    """
+    R, K = m.shape
+    levels = bin_width * torch.arange(-n_half, n_half + 1, dtype=m.dtype, device=m.device)
+    V = m[:, :1] * levels                                                  # [R, n_levels]
+    prev = torch.empty(K - 1, R, len(levels), dtype=torch.int16, device=m.device)
+    for k in range(1, K):
+        V, idx = torch.nn.functional.max_pool1d(V[:, None], 3, stride=1, padding=1, return_indices=True)
+        prev[k - 1] = idx[:, 0]
+        V = V[:, 0] + m[:, k:k + 1] * levels
+    j = V.argmax(1)
+    f_idx = torch.empty(R, K, dtype=torch.long, device=m.device)
+    f_idx[:, -1] = j
+    for k in range(K - 1, 0, -1):
+        j = prev[k - 1].gather(1, j[:, None])[:, 0].long()
+        f_idx[:, k - 1] = j
+    return levels[f_idx]
+
+
+def sliced_unbalanced_w1_loss(generated_img, target_img, n_proj=64, lam=10.0, bin_width=1.0):
+    """
+    Sliced unbalanced W1: the mean over projection directions of the exact 1D
+    Kantorovich-Rubinstein (flat) distance, where mass can be transported at
+    cost |x - y| or created / destroyed at cost lam per unit.
+
+    Both images are divided by the target's total mass and projected onto
+    n_proj fixed, evenly spaced directions in [0, π) (as in
+    sliced_wasserstein_loss); each projection is binned onto a uniform grid of
+    width bin_width (linear interpolation between the two nearest bins).  Per
+    direction the dual  max sum_k f_k (m_gen - m_tgt)_k  over |f| <= lam,
+    1-Lipschitz f  is solved exactly by _kr_dual_potential.  lam is rounded to
+    a multiple of bin_width.
+
+    Gradients: the loss is sum_k f*_k m_k with f* detached, which by Danskin's
+    theorem has the right value and gradient (f* is the gradient w.r.t. m).
+
+    lam -> inf with equal masses recovers SW1 up to binning error; it is a lower
+    bound on sliced_wasserstein_mass_loss at the same lam.  Each direction
+    decides independently where to create or destroy mass, so this is not the
+    projection of a single 2D unbalanced plan.  Costs about K = 64 * sqrt(2) /
+    bin_width sequential max-plus steps per call (one batched kernel each).
+
+    Accepts [H, W] (returns a scalar) or batched [B, H, W] (returns [B]); a
+    single target is broadcast against a batch of generated images.
+
+    Parameters
+    ----------
+    n_proj    : int   — number of projection directions; default 64
+    lam       : float — cost per unit of created / destroyed mass, in pixels; default 10
+    bin_width : float — 1D bin width in pixels; default 1.0
+    """
+    gen = generated_img.reshape(-1, *generated_img.shape[-2:])
+    tgt = target_img.detach().reshape(-1, *target_img.shape[-2:])
+    B, H, W = gen.shape
+
+    tgt_sum = tgt.flatten(1).sum(1, keepdim=True)
+    if (tgt_sum == 0).all():
+        return torch.zeros(B, device=gen.device, requires_grad=True).squeeze(0)
+
+    lo, w_hi, n_bins = _get_suw_bins(H, W, n_proj, bin_width, gen.device)
+    diff = ((gen.flatten(1) - tgt.flatten(1)) / (tgt_sum + 1e-8))[:, None]  # [B, 1, N]
+    idx = lo.expand(B, -1, -1)
+    m = diff.new_zeros(B, n_proj, n_bins)
+    m = m.scatter_add(2, idx, diff * (1 - w_hi)).scatter_add(2, idx + 1, diff * w_hi)  # [B, L, K]
+
+    with torch.no_grad():
+        n_half = max(1, round(lam / bin_width))
+        f = _kr_dual_potential(m.reshape(B * n_proj, n_bins), n_half, bin_width).view_as(m)
+
+    out = (f * m).sum(-1).mean(-1)                                         # [B]
+    return out.squeeze(0) if generated_img.ndim == 2 else out
+
+
 def l2_loss_with_gradients(generated_img, target_img):
     """
     Mean squared error between generated and target images.
@@ -283,6 +427,9 @@ _LOSS_REGISTRY = {
     'sliced_w':      sliced_wasserstein_loss,
     'sw':            sliced_wasserstein_loss,
     'swd':           sliced_wasserstein_loss,
+    'sw_mass':       sliced_wasserstein_mass_loss,
+    'sliced_uw1':    sliced_unbalanced_w1_loss,
+    'suw1':          sliced_unbalanced_w1_loss,
     'l2':            l2_loss_with_gradients,
     'mse':           l2_loss_with_gradients,
 }
@@ -290,7 +437,7 @@ _LOSS_REGISTRY = {
 LOSS_NAMES = list(_LOSS_REGISTRY.keys())
 
 # Losses that accept a [B, H, W] batch against one [H, W] target and return [B]
-_BATCHED_LOSSES = {sliced_wasserstein_loss}
+_BATCHED_LOSSES = {sliced_wasserstein_loss, sliced_wasserstein_mass_loss, sliced_unbalanced_w1_loss}
 
 
 def batch_loss(loss_fn, generated_batch, target_img):
@@ -315,11 +462,14 @@ def get_loss_fn(name_or_callable):
     """
     Resolve a loss function by name string or pass through a callable directly.
 
-    Supported names: 'emd'/'w1'/'sinkhorn' (POT sinkhorn2, param: reg),
-                     'unbal_emd'/'uemd' (POT sinkhorn_unbalanced2, params: reg, reg_m),
+    Supported names: 'emd'/'w1'/'sinkhorn' (geomloss Sinkhorn, param: reg),
+                     'unbal_emd'/'uemd' (geomloss unbalanced Sinkhorn, params: blur, reach),
                      'w2'/'sinkhorn_p2', 'energy',
                      'gaussian_mmd'/'gmmd', 'laplacian_mmd'/'lmmd',
-                     'sliced_w'/'sw'/'swd' (param: n_proj), 'l2'/'mse'.
+                     'sliced_w'/'sw'/'swd' (param: n_proj),
+                     'sw_mass' (SW1 + mass penalty, params: n_proj, lam),
+                     'sliced_uw1'/'suw1' (sliced unbalanced W1, params: n_proj, lam, bin_width),
+                     'l2'/'mse'.
 
     A callable is returned unchanged, so callers can pass in custom functions.
     """
@@ -335,11 +485,19 @@ def get_loss_fn(name_or_callable):
 
 
 # Early-stop thresholds (min_distance) for the calibrated losses; any other loss
-# falls back to _FALLBACK_MIN_DISTANCE.  SW1 was calibrated at n_proj = 64
-# (paper_plots/compare_losses/slicedW_vs_emd/threshold/sw_threshold.py).
+# falls back to _FALLBACK_MIN_DISTANCE.  SW1 at n_proj = 64.
+# Tighter ROC-calibrated cuts (emd 0.0165, sw 0.064: loosest best-of-batch cut passing < 1 % of
+# momenta off by ≥ 5 % of |p|, from paper_plots/compare_losses/slicedW_vs_emd/threshold/
+# sw_threshold.py --offsets pct) were tried and reverted (2026-11): in the dual_val128_threshold /
+# dual_kinked64_threshold studies they all but disabled early stopping and did not change |Δp|
+# (paired Wilcoxon p = 0.29-0.97); EMD on val128 reached a lower final loss but the same momenta,
+# at +33 % run time.
 _DEFAULT_MIN_DISTANCE = {
     emd_loss_with_gradients: 0.056,
     sliced_wasserstein_loss: 0.14,
+    # Uncalibrated: SW1's value, which both reduce to when the masses match.
+    sliced_wasserstein_mass_loss: 0.14,
+    sliced_unbalanced_w1_loss: 0.14,
 }
 _FALLBACK_MIN_DISTANCE = 0.05
 

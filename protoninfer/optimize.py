@@ -1,5 +1,5 @@
 """
-Gradient-guided LDM inference: recover proton momenta from a detector image.
+Gradient-guided LDM inference: recover particle momenta from a detector image.
 
 infer()          config-driven entry point (InferenceConfig; picks the initial guess)
 run_inference()  same engine with every hyperparameter as a keyword argument
@@ -12,43 +12,46 @@ import torch
 from omegaconf import OmegaConf
 
 from .config import InferenceConfig
-from .initial_guess import convex_hull_initial_guess, perturb_momentum, random_momentum_init
+from .initial_guess import convex_hull_initial_guess, perturb_momentum, random_momentum_init, vertex_initial_guess
 from .losses import batch_loss, default_min_distance, get_loss_fn
 from .model import DifferentiableLDMGenerator, load_ldm
+from .particles import get_particle
 from .plotting import save_event_plots
 
 
 # ── Kinetic-energy bounds on the queried momentum ─────────────────────────────
 #
-# The LDM was trained on protons with KE in [50, 100] MeV (|p| ≈ 310–445 MeV/c).
+# The proton LDM was trained with KE in [50, 100] MeV (|p| ≈ 310–445 MeV/c).
 # Outside that range the generator extrapolates and can still return a plausible
 # track, so the loss keeps falling while |p| runs off (e.g. to ~1100 MeV/c).
 # Every optimizer step is therefore projected back onto KE_MIN <= KE <= KE_MAX,
-# a 10 MeV margin around the training range.
+# a 10 MeV margin around the training range.  Other particles set their own
+# bounds in configs/inference/particles/<name>.yaml.
 
-PROTON_MASS = 938.272   # MeV/c²
+PROTON_MASS = get_particle('proton').mass   # MeV/c²
 KE_MIN      = 40.0      # MeV
 KE_MAX      = 110.0     # MeV
 
 
-def ke_to_pmag(ke):
+def ke_to_pmag(ke, particle='proton'):
     """
-    |p| (MeV/c) of a proton with kinetic energy `ke` (MeV).
+    |p| (MeV/c) of a particle with kinetic energy `ke` (MeV).
 
-    E = KE + m and E² = p² + m², so p = sqrt((KE + m)² − m²) = sqrt(KE² + 2·KE·m):
+    E = KE + m and E² = p² + m², so p = sqrt((KE + m)² − m²) = sqrt(KE² + 2·KE·m).
+    For protons:
         KE =  40 MeV → |p| ≈ 276.9 MeV/c
         KE = 110 MeV → |p| ≈ 467.5 MeV/c
     """
-    return float(np.sqrt(ke**2 + 2.0 * ke * PROTON_MASS))
+    return get_particle(particle).ke_to_pmag(ke)
 
 
-def _pmag_bounds(ke_bounds, scale):
+def _pmag_bounds(ke_bounds, scale, particle='proton'):
     """(lo, hi) |p| bounds in normalised units (momentum / scale); None side = unbounded."""
     if ke_bounds is None:
         return None
     ke_lo, ke_hi = ke_bounds
-    lo = ke_to_pmag(ke_lo) / scale if ke_lo is not None else 0.0
-    hi = ke_to_pmag(ke_hi) / scale if ke_hi is not None else float('inf')
+    lo = ke_to_pmag(ke_lo, particle) / scale if ke_lo is not None else 0.0
+    hi = ke_to_pmag(ke_hi, particle) / scale if ke_hi is not None else float('inf')
     return lo, hi
 
 
@@ -167,7 +170,7 @@ def _run_sgd_core(
     reparam_pmag=False,     # if True, optimise (px, py, |p|) and derive pz; default: direct (px, py, pz)
     newton_pz=False,        # if True, scale pz (or pmag) grad by diagonal Hessian inverse before stepping
     fix_pz=False,           # if True, hold pz at its initial value and optimise only (px, py)
-    ke_bounds=(KE_MIN, KE_MAX),      # (min, max) proton KE in MeV; |p| is projected into range after each step; None disables
+    ke_bounds=(KE_MIN, KE_MAX),      # (min, max) KE in MeV; |p| is projected into range after each step; None disables
     renoise=0.0,            # fraction [0,1]; noise previous image to T=renoise*T_max and start DDIM there
     renoise_truth_init=False,        # if True, seed z_clean from the truth image on the first step
     renoise_truth_every_step=False,  # if True, always renoise from truth (never update z_clean)
@@ -202,7 +205,7 @@ def _run_sgd_core(
         raise ValueError("fix_pz cannot be combined with reparam_pmag or newton_pz")
 
     n_tracks = len(initial_momenta)
-    SCALE    = 500.0
+    SCALE    = generator.particle.mom_scale   # optimise in the LDM's normalised momentum units
     target_img = target_img.to(device)
 
     t_renoise = None
@@ -244,7 +247,7 @@ def _run_sgd_core(
                 tag = "every step" if renoise_truth_every_step else "first step only"
                 print(f"[renoise] z_clean initialised from truth image ({tag})")
 
-    # Build N×3 learnable parameter groups: [px/SCALE, py/SCALE, |p|/SCALE]
+    # Build N×3 learnable parameter groups: [px/SCALE, py/SCALE, pz/SCALE] (or |p|/SCALE)
     # Optimise |p| (total momentum magnitude) instead of pz.  pz is derived as
     # sign_pz * sqrt(|p|^2 - px^2 - py^2), mirroring the reco model's strategy.
     # This gives the optimizer a direct handle on track length (the main pz signal
@@ -267,7 +270,7 @@ def _run_sgd_core(
         params_list.append(group)
 
     # Start inside the KE bounds too, so step 0 doesn't query the LDM out of domain
-    pmag_bounds = _pmag_bounds(ke_bounds, SCALE)
+    pmag_bounds = _pmag_bounds(ke_bounds, SCALE, generator.particle)
     for group in params_list:
         _clamp_pmag_(*group, pmag_bounds, reparam_pmag, fix_pz)
 
@@ -483,7 +486,7 @@ def _run_sgd_core(
     return img_path, dist_path, mom_path, explore_path, lr_path
 
 
-# ── Dual-projection SGD (xy + xz views of the same proton) ────────────────────
+# ── Dual-projection SGD (xy + xz views of the same particle) ──────────────────
 
 def _run_dual_proj_sgd(
     xy_target,
@@ -502,7 +505,7 @@ def _run_dual_proj_sgd(
     loss_fn=None,           # callable override; if set, takes precedence over loss_type
     reparam_pmag=False,     # if True, optimise (px, py, |p|) and derive pz; default: direct (px, py, pz)
     fix_pz=False,           # if True, hold pz at its initial value and optimise only (px, py)
-    ke_bounds=(KE_MIN, KE_MAX),  # (min, max) proton KE in MeV; see _run_sgd_core
+    ke_bounds=(KE_MIN, KE_MAX),  # (min, max) KE in MeV; see _run_sgd_core
     renoise=0.0,            # fraction [0,1]; see _run_sgd_core
     renoise_truth_init=False,
     renoise_truth_every_step=False,
@@ -530,7 +533,7 @@ def _run_dual_proj_sgd(
     if fix_pz and reparam_pmag:
         raise ValueError("fix_pz cannot be combined with reparam_pmag")
 
-    SCALE = 500.0
+    SCALE = generator.particle.mom_scale   # optimise in the LDM's normalised momentum units
     device = torch.device(device) if isinstance(device, str) else device
     xy_target = xy_target.to(device)
     xz_target = xz_target.to(device)
@@ -559,7 +562,7 @@ def _run_dual_proj_sgd(
     params = [px, py, pz_param]
     trainable = [p for p in params if p.requires_grad]   # drops pz when fix_pz
 
-    pmag_bounds = _pmag_bounds(ke_bounds, SCALE)
+    pmag_bounds = _pmag_bounds(ke_bounds, SCALE, generator.particle)
     _clamp_pmag_(*params, pmag_bounds, reparam_pmag, fix_pz)
 
     if optimizer_type.lower() in ('adam', 'adamw'):
@@ -717,7 +720,8 @@ def run_inference(
     newton_pz=False,     # if True, scale pz (or pmag) grad by diagonal Hessian inverse before stepping
     fix_pz=False,        # if True, hold pz at its initial value and optimise only (px, py)
     init_pz=None,       # if set (float, MeV), override the pz component of every track's initial guess
-    ke_bounds=(KE_MIN, KE_MAX),  # (min, max) proton KE in MeV that |p| is clamped to; None disables
+    particle='proton',  # which LDM / particle constants (protoninfer.particles); must match `generator`
+    ke_bounds=(KE_MIN, KE_MAX),  # (min, max) KE in MeV that |p| is clamped to; None disables
     renoise=1.0,        # fraction [0,1]; noise previous image to T=renoise*T_max and start DDIM there
     renoise_truth_init=False,       # if True, seed first step's z_clean from the truth image
     renoise_truth_every_step=False, # if True, always renoise from truth (never update z_clean)
@@ -728,7 +732,7 @@ def run_inference(
     renoise_min_steps=2,            # floor on the scaled DDIM steps
 ):
     """
-    Run gradient-guided LDM inference to recover proton momenta from a detector image.
+    Run gradient-guided LDM inference to recover particle momenta from a detector image.
 
     Parameters
     ----------
@@ -750,14 +754,17 @@ def run_inference(
     n_iterations : int
         Maximum SGD steps.
     learning_rate : float
-        Initial learning rate (normalised space, divide by 500 for MeV).
+        Initial learning rate in normalised units (momentum / Particle.mom_scale:
+        500 MeV/c for protons, 100 MeV/c for electrons).
     lr_min : float
         Minimum learning rate for the cosine schedule.
     gradient_clip : float
         Per-track gradient norm clip (normalised space).
     min_distance : float or None
         Early-stopping loss threshold.  None uses the loss's default:
-        0.056 for 'emd', 0.14 for 'sw' (n_proj = 64), 0.05 for any other loss.
+        0.056 for 'emd', 0.14 for 'sw' (n_proj = 64), 0.05 for any other loss,
+        doubled in dual_projection mode, where the loss is xy + xz.  An explicit
+        value is compared with that summed loss as given.
     optimizer_type : str
         'SGD' or 'adamw'.
     avg_grad : bool
@@ -783,7 +790,8 @@ def run_inference(
     loss_type : str
         Name of the loss function (resolved via get_loss_fn).  Supported values:
         'sw'/'sliced_w'/'swd' (sliced Wasserstein-1, n_proj = 64; default),
-        'emd'/'w1'/'sinkhorn', 'unbal_emd'/'uemd' (unbalanced W1),
+        'emd'/'w1'/'sinkhorn', 'unbal_emd'/'uemd' (unbalanced Sinkhorn W1),
+        'sw_mass' (SW1 + mass penalty), 'sliced_uw1'/'suw1' (sliced unbalanced W1),
         'w2'/'sinkhorn_p2', 'energy',
         'gaussian_mmd'/'gmmd', 'laplacian_mmd'/'lmmd', 'l2'/'mse'.
         Ignored when loss_fn is provided.
@@ -796,12 +804,17 @@ def run_inference(
         gradients by the local curvature, helping the optimizer move in the pz
         direction even when d(loss)/d(pz) is small.  Costs one extra backward pass
         per iteration.  Consider reducing avg_grad_batch_size if memory is tight.
+    particle : str
+        Particle whose LDM is used ('proton' or 'electron'; see protoninfer.particles).
+        Sets the momentum normalisation, pixel cut and mass used for ke_bounds.
+        A passed-in generator must have been built for the same particle.
     ke_bounds : (float or None, float or None) or None
-        Proton kinetic-energy range (MeV) the momentum is kept in.  The initial
-        guess and every optimizer step are projected radially onto the matching
-        |p| shell (see ke_to_pmag); a no-op while |p| is inside it.  Default
-        (40, 110) MeV, i.e. |p| ≈ 276.9–467.5 MeV/c, a 10 MeV margin around the
-        LDM's 50–100 MeV training range.  None (or a None side) disables.
+        Kinetic-energy range (MeV) the momentum is kept in.  The initial guess
+        and every optimizer step are projected radially onto the matching |p|
+        shell (see ke_to_pmag); a no-op while |p| is inside it.  Default
+        (40, 110) MeV, i.e. proton |p| ≈ 276.9–467.5 MeV/c, a 10 MeV margin
+        around the proton LDM's 50–100 MeV training range.  None (or a None
+        side) disables.
     renoise : float
         Initial re-noise fraction [0, 1]; t_renoise = renoise × T_max.  0 disables.
         Default 1.0 with the 'step' schedule down to renoise_min = 0.1 and scaled
@@ -843,9 +856,14 @@ def run_inference(
         elapsed      - wall-clock seconds
     """
     start_time = time.time()
+    particle = get_particle(particle)
+    if generator is not None and generator.particle != particle:
+        raise ValueError(f"generator was built for {generator.particle.name!r} but particle={particle.name!r}")
 
     if min_distance is None:
-        min_distance = default_min_distance(loss_fn if loss_fn is not None else loss_type)
+        # dual: the loss sums the xy and xz views, so double the cut to keep it per view
+        min_distance = (default_min_distance(loss_fn if loss_fn is not None else loss_type)
+                        * (2 if dual_projection else 1))
 
     if device is None:
         device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
@@ -882,7 +900,7 @@ def run_inference(
 
         init_mom = initial_momenta[0] if initial_momenta else None
         if init_mom is None:
-            init_mom, mag = random_momentum_init()
+            init_mom, mag = _default_random_init(particle)
             if verbose:
                 print(f"Random init: ({init_mom[0]:.1f}, {init_mom[1]:.1f}, {init_mom[2]:.1f})  |p|={mag:.1f}")
         else:
@@ -895,11 +913,11 @@ def run_inference(
                       f"→ init ({init_mom[0]:.1f}, {init_mom[1]:.1f}, {init_mom[2]:.1f})")
 
         if generator is None:
-            ldm = load_ldm(device)
             generator = DifferentiableLDMGenerator(
-                ldm, device=str(device),
+                load_ldm(device, particle=particle.name), device=str(device),
                 ddim_steps_standard=ddim_steps_standard,
                 ddim_steps_gradient=ddim_steps_gradient,
+                particle=particle,
             )
 
         img_path, dist_path, mom_path, lr_path, renoise_path, best_loss, best_mom = _run_dual_proj_sgd(
@@ -988,7 +1006,7 @@ def run_inference(
     if initial_momenta is None:
         initial_momenta = []
         for i in range(n_tracks):
-            p, mag = random_momentum_init()
+            p, mag = _default_random_init(particle)
             if verbose:
                 print(f"Random init track {i+1}: ({p[0]:.1f}, {p[1]:.1f}, {p[2]:.1f})  |p|={mag:.1f}")
             initial_momenta.append(p)
@@ -1004,11 +1022,11 @@ def run_inference(
 
     # Load LDM (skip if caller passed a pre-loaded generator)
     if generator is None:
-        ldm = load_ldm(device)
         generator = DifferentiableLDMGenerator(
-            ldm, device=str(device),
+            load_ldm(device, particle=particle.name), device=str(device),
             ddim_steps_standard=ddim_steps_standard,
             ddim_steps_gradient=ddim_steps_gradient,
+            particle=particle,
         )
 
     # Run inference
@@ -1130,7 +1148,7 @@ def infer(
         cfg = OmegaConf.to_object(cfg)
 
     initial_momenta = _initial_guess(target_img, cfg.init, n_tracks, initial_momenta, verbose,
-                                     true_momentum=true_momentum)
+                                     true_momentum=true_momentum, particle=cfg.particle, xz_img=xz_img)
     kwargs = cfg.to_kwargs()
     kwargs['init_pz'] = None   # already applied by _initial_guess
 
@@ -1151,19 +1169,37 @@ def infer(
     )
 
 
-def _initial_guess(target_img, init, n_tracks, initial_momenta, verbose, true_momentum=None):
+def _default_random_init(particle):
+    """Random start for run_inference() calls without initial momenta: |p| in [0.2, 1] × mom_scale
+    (100–500 MeV/c for protons)."""
+    s = particle.mom_scale
+    return random_momentum_init(0.2 * s, s, component_range=0.6 * s)
+
+
+def _initial_guess(target_img, init, n_tracks, initial_momenta, verbose, true_momentum=None,
+                   particle='proton', xz_img=None):
     """
-    Starting momenta from an InitConfig: hull or random, then init_pz, then the
-    pmag_scale / pmag_jitter / angle_jitter_deg perturbations, then truth_pz.
+    Starting momenta from an InitConfig: hull, vertex or random, then fixed_pmag, then init_pz, then
+    the pmag_scale / pmag_jitter / angle_jitter_deg perturbations, then truth_pz.
     Randomness comes from numpy's global RNG, so it is reproducible under the run's `seed`.
     """
     rng = np.random.default_rng(np.random.randint(2**31))
 
     if initial_momenta is None:
-        use_hull = init.method == 'hull' and not (init.random_frac > 0 and rng.random() < init.random_frac)
-        if use_hull:
+        use_guess = init.method != 'random' and not (init.random_frac > 0 and rng.random() < init.random_frac)
+        if use_guess and init.method == 'vertex':
+            if n_tracks != 1:
+                raise ValueError(f"init.method=vertex fits a single particle; got n_tracks={n_tracks}")
+            initial_momenta = vertex_initial_guess(target_img, xz_img=xz_img, particle=particle)
+            if initial_momenta is None and verbose:
+                print("[vertex] empty image — falling back to random init")
+            elif verbose:
+                px0, py0, pz0 = initial_momenta[0]
+                print(f"[vertex] init{' (xy+xz)' if xz_img is not None else ''}: ({px0:.1f}, {py0:.1f}, {pz0:.1f})"
+                      f"  |p|={float(np.sqrt(px0**2 + py0**2 + pz0**2)):.1f}")
+        elif use_guess:
             initial_momenta = convex_hull_initial_guess(
-                target_img, n_tracks=n_tracks, use_pmag_estimate=init.use_pmag,
+                target_img, n_tracks=n_tracks, use_pmag_estimate=init.use_pmag, particle=particle,
             )
             if initial_momenta is None and verbose:
                 print("[hull] construction failed — falling back to random init")
@@ -1184,6 +1220,13 @@ def _initial_guess(target_img, init, n_tracks, initial_momenta, verbose, true_mo
                           f"  |p|={float(np.sqrt(px0**2 + py0**2 + pz0**2)):.1f}")
 
     initial_momenta = [tuple(float(v) for v in m) for m in initial_momenta]
+    if init.fixed_pmag is not None:
+        initial_momenta = [
+            tuple(float(v) for v in np.asarray(m) * (init.fixed_pmag / max(float(np.linalg.norm(m)), 1e-12)))
+            for m in initial_momenta
+        ]
+        if verbose:
+            print(f"[fixed_pmag] |p| set to {init.fixed_pmag:.1f} MeV")
     if init.init_pz is not None:
         initial_momenta = [(px, py, float(init.init_pz)) for px, py, _ in initial_momenta]
         if verbose:

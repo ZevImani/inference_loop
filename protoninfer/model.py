@@ -2,24 +2,26 @@
 import torch
 from omegaconf import OmegaConf
 
-from .paths import ensure_ldm_importable, load_paths, resolve_path
+from .particles import get_particle
+from .paths import ensure_ldm_importable, model_paths
 
 ensure_ldm_importable()
 from ldm.util import instantiate_from_config        # noqa: E402
 from ldm.models.diffusion.ddim import DDIMSampler   # noqa: E402
 
-BACKGROUND_THRESHOLD = 5e-2
+# Proton pixel cut, kept for older scripts that import it; each particle's is Particle.pixel_threshold.
+BACKGROUND_THRESHOLD = get_particle('proton').pixel_threshold
 
 
 # ── Model loaders ──────────────────────────────────────────────────────────────
 
-def load_ldm(device, config_path=None, checkpoint_path=None):
-    """Load the LDM; paths default to ldm_config / ldm_checkpoint in configs/paths.yaml."""
+def load_ldm(device, config_path=None, checkpoint_path=None, particle='proton'):
+    """Load a particle's LDM; paths default to models.<particle> in configs/paths.yaml."""
     if config_path is None or checkpoint_path is None:
-        paths = load_paths()
-        config_path     = config_path or resolve_path(paths.ldm_config)
-        checkpoint_path = checkpoint_path or resolve_path(paths.ldm_checkpoint)
-    print("Loading LDM...")
+        default_config, default_checkpoint = model_paths(get_particle(particle).name)
+        config_path     = config_path or default_config
+        checkpoint_path = checkpoint_path or default_checkpoint
+    print(f"Loading {particle} LDM from {checkpoint_path}...")
     config = OmegaConf.load(config_path)
     # The LDM checkpoint already holds the autoencoder weights, so don't load the (machine-local)
     # autoencoder checkpoint named in the config; the check below confirms nothing is left unloaded.
@@ -49,10 +51,15 @@ def decode_first_stage_with_grad(model, z):
 class DifferentiableLDMGenerator:
     """
     Wrapper for LDM that supports both standard generation and gradient-enabled generation.
+
+    `particle` must match the LDM: it sets the momentum normalisation of the conditioning
+    (Particle.mom_scale) and the pixel cut applied to generated images.
     """
 
-    def __init__(self, model, device='cuda', ddim_steps_standard=50, ddim_steps_gradient=10):
+    def __init__(self, model, device='cuda', ddim_steps_standard=50, ddim_steps_gradient=10,
+                 particle='proton'):
         self.model = model
+        self.particle = get_particle(particle)
         self.device = device
         self.ddim_steps_standard = ddim_steps_standard
         self.ddim_steps_gradient = ddim_steps_gradient
@@ -105,7 +112,7 @@ class DifferentiableLDMGenerator:
             pz = pz.to(self.device)
 
         momentum = torch.stack([px, py, pz]).unsqueeze(0)  # [1, 3]
-        momentum_norm = momentum / 500.0
+        momentum_norm = momentum / self.particle.mom_scale
 
         if needs_grad:
             return self._generate_with_gradients(momentum_norm, batch_size=batch_size, fixed_z=fixed_z,
@@ -136,7 +143,7 @@ class DifferentiableLDMGenerator:
 
             decoded = self.model.decode_first_stage(samples)
             result = decoded.squeeze()
-            result[result < BACKGROUND_THRESHOLD] = 0.0
+            result[result < self.particle.pixel_threshold] = 0.0
             return result
 
     def _generate_with_gradients(self, momentum_norm, batch_size=1, fixed_z=False,
@@ -210,4 +217,4 @@ class DifferentiableLDMGenerator:
         result = decoded.squeeze() if batch_size == 1 else decoded.squeeze(1)  # [H, W] or [B, H, W]
         # Hard threshold matching _generate_standard; the mask is constant, so gradients
         # pass through unchanged for kept pixels and are zero for background pixels.
-        return result * (result >= BACKGROUND_THRESHOLD)
+        return result * (result >= self.particle.pixel_threshold)

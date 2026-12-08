@@ -1,13 +1,17 @@
 # Default inference hyperparameters (schema: protoninfer/config.py::InferenceConfig).
 # Override any key from the command line, e.g. optimizer.lr=0.05 renoise.frac=0.3
 # (prefix with `inference.` when running studies/run_study.py).
+# These are the proton defaults; particle=electron also merges configs/inference/particles/electron.yaml
+# right after this file (later files and overrides still win).
 
+particle: proton          # proton | electron: which LDM (models.<particle> in configs/paths.yaml) and particle constants
 n_iterations: 40          # frames in the output, including step 0
-min_distance: null        # early-stop once the best loss drops below this; null = per-loss default (emd 0.056, sw 0.14, others 0.05)
+init_only: false          # true = no optimization: generate + score the initial guess only (output has step 0 only)
+min_distance: null        # early-stop once the best loss drops below this; null = per-loss default (emd 0.056, sw 0.14, others 0.05), doubled for dual xy + xz fits
 
 optimizer:
   name: adamw               # SGD | adam | adamw  (adam and adamw both use AdamW)
-  lr: 0.1                 # normalised units (momentum / 500)
+  lr: 0.1                 # normalised units (momentum / mom_scale: 500 MeV/c for protons, 100 for electrons)
   lr_min: 0.001           # floor of the cosine LR schedule
   gradient_clip: 1.0      # per-track gradient-norm clip
   reparam_pmag: false     # optimise (px, py, |p|) and derive pz
@@ -24,12 +28,13 @@ sampling:
   ddim_steps_gradient: 10 # DDIM steps for gradient-enabled generation
 
 loss:
-  name: sw                # sw/sliced_w (sliced Wasserstein-1, L = n_proj = 64), emd/w1/sinkhorn, unbal_emd/uemd, w2, energy, gaussian_mmd, laplacian_mmd, l2/mse
-  kwargs: {}              # passed to the loss, e.g. {n_proj: 128} for sw, {reg: 0.05, reg_m: 0.5} for uemd
+  name: sw                # sw/sliced_w (sliced Wasserstein-1, L = n_proj = 64), sw_mass, sliced_uw1/suw1, emd/w1/sinkhorn, unbal_emd/uemd, w2, energy, gaussian_mmd, laplacian_mmd, l2/mse
+  kwargs: {}              # passed to the loss, e.g. {n_proj: 128} for sw, {blur: 0.05, reach: 10} for uemd, {lam: 3} for sw_mass / sliced_uw1
 
 init:
-  method: hull            # hull (falls back to random if the hull fails) | random
-  use_pmag: false         # set the hull guess's |p| from the image energy estimate
+  method: hull            # hull | vertex (single particle from a known start point; electrons) | random; hull and vertex fall back to random if they fail
+  use_pmag: false         # set the hull guess's |p| from the image energy estimate (vertex always does)
+  fixed_pmag: null        # rescale every starting guess to this |p| (MeV), keeping its direction (applied before init_pz)
   init_pz: null           # override every track's starting pz (MeV), e.g. 100 to leave the pz=0 saddle
   truth_pz: false         # diagnostic: start every track at its true pz (applied after perturbations)
   random_frac: 0.0        # with method=hull, fraction of events that use a random init instead

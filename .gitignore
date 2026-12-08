@@ -15,3 +15,6 @@ __pycache__/
 studies/results/
 studies/logs/
 inference_results/
+
+# Paper draft: separate git repo (github.com/ZevImani/inference-loop-paper, synced to Overleaf)
+overleaf/

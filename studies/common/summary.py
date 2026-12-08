@@ -19,6 +19,19 @@ class SubsetResult:
     elapsed: Optional[np.ndarray] = None  # wall-clock seconds of infer() per event
 
 
+def fold_pz(mom):
+    """Copy of mom (..., 3) with pz -> |pz|. One xy projection cannot tell pz from −pz, so every
+    momentum error of a single-view fit is reported on |pz|; dual (xy + xz) fits keep the sign."""
+    mom = np.array(mom, dtype=float, copy=True)
+    mom[..., 2] = np.abs(mom[..., 2])
+    return mom
+
+
+def is_dual_study(study):
+    """True for the xy + xz studies (configs/studies dual_proj, dual_kinked, electron_dual)."""
+    return str(study).startswith('dual')
+
+
 # ── Summary plots ────────────────────────────────────────────────────────────────
 
 def _plot_emd_vs_angle(angles, final_emds, min_distance, out_path):
@@ -91,14 +104,17 @@ def _plot_n_steps(n_steps, final_emds, min_distance, out_path):
 
 # ── Recovered-vs-truth summary plots (single-track) ─────────────────────────────
 
-def _plot_recovered_vs_truth(final_mom, truth_mom, out_path):
-    """Scatter of recovered vs truth for px, py, pz, |p|."""
+def _plot_recovered_vs_truth(final_mom, truth_mom, out_path, dual=False):
+    """Scatter of recovered vs truth for px, py, |pz|, |p|. A single xy image is symmetric
+    under pz -> -pz, so only |pz| is measurable; dual (xy + xz) fits show the signed pz."""
     mag_final = np.linalg.norm(final_mom, axis=1)
     mag_truth = np.linalg.norm(truth_mom, axis=1)
+    if not dual:
+        final_mom, truth_mom = fold_pz(final_mom), fold_pz(truth_mom)
 
     cols   = [truth_mom[:, 0], truth_mom[:, 1], truth_mom[:, 2], mag_truth]
     rows   = [final_mom[:, 0], final_mom[:, 1], final_mom[:, 2], mag_final]
-    labels = [r'$p_x$', r'$p_y$', r'$p_z$', r'$|\mathbf{p}|$']
+    labels = [r'$p_x$', r'$p_y$', r'$p_z$' if dual else r'$|p_z|$', r'$|\mathbf{p}|$']
 
     fig, axes = plt.subplots(1, 4, figsize=(16, 4))
     for ax, xdata, ydata, lbl in zip(axes, cols, rows, labels):
@@ -119,14 +135,17 @@ def _plot_recovered_vs_truth(final_mom, truth_mom, out_path):
     print(f"Saved: {out_path}")
 
 
-def _plot_residual_histograms(final_mom, truth_mom, out_path):
-    """Histograms of Δpx, Δpy, Δpz, Δ|p|."""
-    delta     = final_mom - truth_mom
+def _plot_residual_histograms(final_mom, truth_mom, out_path, dual=False):
+    """Histograms of Δpx, Δpy, Δ|pz| (Δpz for dual fits), Δ|p|."""
     mag_final = np.linalg.norm(final_mom, axis=1)
     mag_truth = np.linalg.norm(truth_mom, axis=1)
     delta_mag = mag_final - mag_truth
+    if not dual:
+        final_mom, truth_mom = fold_pz(final_mom), fold_pz(truth_mom)
+    delta     = final_mom - truth_mom
 
-    labels = [r'$\Delta p_x$', r'$\Delta p_y$', r'$\Delta p_z$', r'$\Delta|\mathbf{p}|$']
+    labels = [r'$\Delta p_x$', r'$\Delta p_y$', r'$\Delta p_z$' if dual else r'$\Delta|p_z|$',
+              r'$\Delta|\mathbf{p}|$']
     deltas = [delta[:, 0], delta[:, 1], delta[:, 2], delta_mag]
 
     fig, axes = plt.subplots(1, 4, figsize=(16, 4))
@@ -148,11 +167,14 @@ def _plot_residual_histograms(final_mom, truth_mom, out_path):
     print(f"Saved: {out_path}")
 
 
-def _plot_emd_vs_momentum(final_emds, truth_mom, out_path):
-    """Scatter of final EMD vs each truth momentum component and |p|."""
+def _plot_emd_vs_momentum(final_emds, truth_mom, out_path, dual=False):
+    """Scatter of final EMD vs each truth momentum component (|pz| unless dual) and |p|."""
     mag_truth = np.linalg.norm(truth_mom, axis=1)
+    if not dual:
+        truth_mom = fold_pz(truth_mom)
 
-    xlabels = [r'$p_x$  [MeV]', r'$p_y$  [MeV]', r'$p_z$  [MeV]', r'$|\mathbf{p}|$  [MeV]']
+    xlabels = [r'$p_x$  [MeV]', r'$p_y$  [MeV]', r'$p_z$  [MeV]' if dual else r'$|p_z|$  [MeV]',
+               r'$|\mathbf{p}|$  [MeV]']
     xdata   = [truth_mom[:, 0], truth_mom[:, 1], truth_mom[:, 2], mag_truth]
 
     fig, axes = plt.subplots(1, 4, figsize=(16, 4))
@@ -177,6 +199,13 @@ def _fmt_mom(mom):
     return '\n'.join(f'px={p[0]:.0f}  py={p[1]:.0f}  pz={p[2]:.0f}' for p in np.atleast_2d(mom))
 
 
+def best_img_file(data_dir):
+    """The lowest-loss image of an event: best_img.npy, or final_img.npy in runs made before
+    the rename (it already held the lowest-loss image, not the last step's)."""
+    path = os.path.join(data_dir, 'best_img.npy')
+    return path if os.path.exists(path) else os.path.join(data_dir, 'final_img.npy')
+
+
 def _plot_example_events(events_dir, n_events, out_path, n_show=6, seed=0):
     """True image vs best generated image for n_show random events (fixed seed, so
     --plot_only redraws the same events). Reads each event's data_files/."""
@@ -188,7 +217,7 @@ def _plot_example_events(events_dir, n_events, out_path, n_show=6, seed=0):
         d = os.path.join(events_dir, f'event_{ev_i:03d}', 'data_files')
         try:
             target = np.load(os.path.join(d, 'target_img.npy'))
-            final  = np.load(os.path.join(d, 'final_img.npy'))
+            final  = np.load(best_img_file(d))
             dist   = np.load(os.path.join(d, 'dist_path.npy'))
             moms   = np.load(os.path.join(d, 'mom_path.npy'))
             truth  = np.load(os.path.join(d, 'truth_mom.npy'))
@@ -221,8 +250,9 @@ def _plot_example_events(events_dir, n_events, out_path, n_show=6, seed=0):
 
 
 def _make_summary_plots(final_emds, truth_mom_arr, final_mom_arr,
-                        min_distance, n_tracks, summary_dir, angles=None):
-    """Generate all summary plots from arrays. Called both after inference and in --plot_only mode."""
+                        min_distance, n_tracks, summary_dir, angles=None, dual=False):
+    """Generate all summary plots from arrays. Called both after inference and in --plot_only mode.
+    dual: xy + xz fit, so pz keeps its sign; otherwise every pz is shown as |pz|."""
     _plot_loss_distribution(
         final_emds.tolist(), min_distance,
         out_path=os.path.join(summary_dir, 'plot_loss_distribution.png'),
@@ -234,15 +264,15 @@ def _make_summary_plots(final_emds, truth_mom_arr, final_mom_arr,
             and final_mom_arr.ndim == 2 and truth_mom_arr.ndim == 2):
         _plot_recovered_vs_truth(
             final_mom_arr, truth_mom_arr,
-            out_path=os.path.join(summary_dir, 'plot_recovered_vs_truth.png'),
+            out_path=os.path.join(summary_dir, 'plot_recovered_vs_truth.png'), dual=dual,
         )
         _plot_residual_histograms(
             final_mom_arr, truth_mom_arr,
-            out_path=os.path.join(summary_dir, 'plot_residual_histograms.png'),
+            out_path=os.path.join(summary_dir, 'plot_residual_histograms.png'), dual=dual,
         )
         _plot_emd_vs_momentum(
             final_emds, truth_mom_arr,
-            out_path=os.path.join(summary_dir, 'plot_emd_vs_momentum.png'),
+            out_path=os.path.join(summary_dir, 'plot_emd_vs_momentum.png'), dual=dual,
         )
 
     if n_tracks == 2 and angles is not None and len(angles):
@@ -288,11 +318,11 @@ def _plot_recovered_vs_truth_dual(final_mom_ref, truth_mom_ref,
     mag_fp = np.linalg.norm(final_mom_pz0, axis=1)
     mag_tp = np.linalg.norm(truth_mom_pz0, axis=1)
 
-    labels    = [r'$p_x$', r'$p_y$', r'$p_z$', r'$|\mathbf{p}|$']
-    truth_ref = [truth_mom_ref[:, 0], truth_mom_ref[:, 1], truth_mom_ref[:, 2], mag_tr]
-    reco_ref  = [final_mom_ref[:, 0], final_mom_ref[:, 1], final_mom_ref[:, 2], mag_fr]
-    truth_pz0 = [truth_mom_pz0[:, 0], truth_mom_pz0[:, 1], truth_mom_pz0[:, 2], mag_tp]
-    reco_pz0  = [final_mom_pz0[:, 0], final_mom_pz0[:, 1], final_mom_pz0[:, 2], mag_fp]
+    labels    = [r'$p_x$', r'$p_y$', r'$|p_z|$', r'$|\mathbf{p}|$']   # pz sign not measurable
+    truth_ref = [truth_mom_ref[:, 0], truth_mom_ref[:, 1], np.abs(truth_mom_ref[:, 2]), mag_tr]
+    reco_ref  = [final_mom_ref[:, 0], final_mom_ref[:, 1], np.abs(final_mom_ref[:, 2]), mag_fr]
+    truth_pz0 = [truth_mom_pz0[:, 0], truth_mom_pz0[:, 1], np.abs(truth_mom_pz0[:, 2]), mag_tp]
+    reco_pz0  = [final_mom_pz0[:, 0], final_mom_pz0[:, 1], np.abs(final_mom_pz0[:, 2]), mag_fp]
 
     fig, axes = plt.subplots(1, 4, figsize=(16, 4))
     for ax, xr, yr, xp, yp, lbl in zip(axes, truth_ref, reco_ref, truth_pz0, reco_pz0, labels):
@@ -318,12 +348,13 @@ def _plot_recovered_vs_truth_dual(final_mom_ref, truth_mom_ref,
 
 def _plot_residual_histograms_dual(final_mom_ref, truth_mom_ref,
                                     final_mom_pz0, truth_mom_pz0, out_path):
-    delta_r   = final_mom_ref - truth_mom_ref
-    delta_p   = final_mom_pz0 - truth_mom_pz0
+    # pz_both fits a single xy view, so pz is compared as |pz|
+    delta_r   = fold_pz(final_mom_ref) - fold_pz(truth_mom_ref)
+    delta_p   = fold_pz(final_mom_pz0) - fold_pz(truth_mom_pz0)
     dmag_r    = np.linalg.norm(final_mom_ref, axis=1) - np.linalg.norm(truth_mom_ref, axis=1)
     dmag_p    = np.linalg.norm(final_mom_pz0, axis=1) - np.linalg.norm(truth_mom_pz0, axis=1)
 
-    labels = [r'$\Delta p_x$', r'$\Delta p_y$', r'$\Delta p_z$', r'$\Delta|\mathbf{p}|$']
+    labels = [r'$\Delta p_x$', r'$\Delta p_y$', r'$\Delta|p_z|$', r'$\Delta|\mathbf{p}|$']
     sets_r = [delta_r[:, 0], delta_r[:, 1], delta_r[:, 2], dmag_r]
     sets_p = [delta_p[:, 0], delta_p[:, 1], delta_p[:, 2], dmag_p]
 
@@ -358,9 +389,9 @@ def _plot_emd_vs_momentum_dual(emds_ref, truth_mom_ref,
     mag_tr = np.linalg.norm(truth_mom_ref, axis=1)
     mag_tp = np.linalg.norm(truth_mom_pz0, axis=1)
 
-    xlabels   = [r'$p_x$  [MeV]', r'$p_y$  [MeV]', r'$p_z$  [MeV]', r'$|\mathbf{p}|$  [MeV]']
-    xdata_ref = [truth_mom_ref[:, 0], truth_mom_ref[:, 1], truth_mom_ref[:, 2], mag_tr]
-    xdata_pz0 = [truth_mom_pz0[:, 0], truth_mom_pz0[:, 1], truth_mom_pz0[:, 2], mag_tp]
+    xlabels   = [r'$p_x$  [MeV]', r'$p_y$  [MeV]', r'$|p_z|$  [MeV]', r'$|\mathbf{p}|$  [MeV]']
+    xdata_ref = [truth_mom_ref[:, 0], truth_mom_ref[:, 1], np.abs(truth_mom_ref[:, 2]), mag_tr]
+    xdata_pz0 = [truth_mom_pz0[:, 0], truth_mom_pz0[:, 1], np.abs(truth_mom_pz0[:, 2]), mag_tp]
 
     fig, axes = plt.subplots(1, 4, figsize=(16, 4))
     for ax, xr, xp, xlabel in zip(axes, xdata_ref, xdata_pz0, xlabels):
@@ -439,14 +470,14 @@ def _events_dir(summary_dir):
     return os.path.join(os.path.dirname(os.path.abspath(summary_dir)), 'events')
 
 
-def _plot_standard(r, min_distance, summary_dir):
+def _plot_standard(r, min_distance, summary_dir, dual=False):
     _save_emd_ranking(r.final_emds, summary_dir, angles=r.angles)
     if r.n_steps is not None:
         _plot_n_steps(r.n_steps, r.final_emds, min_distance,
                       os.path.join(summary_dir, 'plot_n_steps.png'))
     _make_summary_plots(
         r.final_emds, r.truth_mom, r.final_mom,
-        min_distance, _n_tracks(r.final_mom, r.angles), summary_dir, angles=r.angles,
+        min_distance, _n_tracks(r.final_mom, r.angles), summary_dir, angles=r.angles, dual=dual,
     )
     _plot_example_events(_events_dir(summary_dir), len(r.final_emds),
                          os.path.join(summary_dir, 'plot_example_events.png'))
@@ -468,8 +499,8 @@ def _plot_pz_both(ref, pz0, min_distance, summary_dir):
     )
 
 
-def summarize(results, min_distance, summary_dir):
-    """Default summary for a single-subset study."""
+def summarize(results, min_distance, summary_dir, dual=False):
+    """Default summary for a single-subset study (dual: xy + xz fit, pz plotted signed)."""
     (r,) = results.values()
     print(f"\n{'='*70}")
     print(f"Run complete — {len(r.final_emds)} events")
@@ -488,11 +519,11 @@ def summarize(results, min_distance, summary_dir):
         save_dict['elapsed'] = r.elapsed
     np.savez(os.path.join(summary_dir, 'summary.npz'), **save_dict)
 
-    _plot_standard(r, min_distance, summary_dir)
+    _plot_standard(r, min_distance, summary_dir, dual=dual)
 
 
-def summarize_pz_both(results, min_distance, summary_dir):
-    """Summary for the pzboth study: ref and pz0 subsets side by side."""
+def summarize_pz_both(results, min_distance, summary_dir, dual=False):
+    """Summary for the pzboth study: ref and pz0 subsets side by side (single view: dual unused)."""
     ref, pz0 = results['ref'], results['pz0']
     print(f"\n{'='*70}")
     print(f"pz_both complete — {len(ref.final_emds)} ref  +  {len(pz0.final_emds)} pz0 events")
@@ -584,7 +615,13 @@ def replot(run_dir, min_distance):
         if r.final_mom is None or r.truth_mom is None:
             r.final_mom, r.truth_mom = _momenta_from_event_files(
                 os.path.join(run_dir, 'events'), len(r.final_emds))
+        cfg_path = os.path.join(run_dir, 'config.yaml')
+        dual = False
+        if os.path.exists(cfg_path):
+            import yaml
+            with open(cfg_path) as f:
+                dual = is_dual_study((yaml.safe_load(f) or {}).get('study'))
         print(f"[plot_only] {len(r.final_emds)} events, "
-              f"n_tracks={_n_tracks(r.final_mom, r.angles)}")
-        _plot_standard(r, min_distance, summary_dir)
+              f"n_tracks={_n_tracks(r.final_mom, r.angles)}, dual={dual}")
+        _plot_standard(r, min_distance, summary_dir, dual=dual)
     print(f"\nPlots regenerated in {os.path.abspath(summary_dir)}/")

@@ -50,15 +50,36 @@ def load_pz_degeneracy_events(npz_path, n_events, which='ref', event_offset=0):
     return events
 
 
-def load_kinked_events(npz_path, n_events, event_offset=0):
+def _load_kinked_arrays(path):
     """
-    Load events from the kinked-tracks dataset (.npz with keys 'images', 'momenta').
+    Kinked-track arrays as a dict with 'images', 'momenta' and, if present, 'images_xz'.
+
+    path is either a directory of <stem>.npy / <stem>_mom.npy / <stem>_xz.npy
+    (e.g. datasets/kinked_tracks/kinked_tracks/kinked512*.npy), or a legacy .npz
+    with keys 'images', 'momenta' (and 'images_xz').
+    """
+    if not os.path.isdir(path):
+        return np.load(path)
+    stems = [f[:-len('_mom.npy')] for f in os.listdir(path) if f.endswith('_mom.npy')]
+    if len(stems) != 1:
+        raise RuntimeError(f"expected one <stem>_mom.npy in {path}, found {len(stems)}")
+    base = os.path.join(path, stems[0])
+    arrays = {'images': np.load(f'{base}.npy'), 'momenta': np.load(f'{base}_mom.npy')}
+    if os.path.exists(f'{base}_xz.npy'):
+        arrays['images_xz'] = np.load(f'{base}_xz.npy')
+    return arrays
+
+
+def load_kinked_events(path, n_events, event_offset=0):
+    """
+    Load events from a kinked-tracks dataset (directory of .npy files or legacy .npz;
+    see _load_kinked_arrays).
 
     images  : (N, 64, 64) float array
     momenta : (N, 3) float array in MeV  (stored un-normalised, same convention as
               the standard single-track dataset)
     """
-    data  = np.load(npz_path)
+    data  = _load_kinked_arrays(path)
     imgs  = data['images']    # (N, H, W)
     moms  = data['momenta']   # (N, 3)  MeV
 
@@ -80,11 +101,10 @@ def load_kinked_events(npz_path, n_events, event_offset=0):
     return events
 
 
-def load_dual_kinked_events(npz_path, n_events, event_offset=0):
-    """Kinked tracks with both projections (.npz with 'images' = xy, 'images_xz', 'momenta')."""
-    data   = np.load(npz_path)
-    xz     = data['images_xz']
-    pairs  = load_kinked_events(npz_path, n_events, event_offset)
+def load_dual_kinked_events(path, n_events, event_offset=0):
+    """Kinked tracks with both projections ('images' = xy, 'images_xz', 'momenta')."""
+    xz     = _load_kinked_arrays(path)['images_xz']
+    pairs  = load_kinked_events(path, n_events, event_offset)
     return [Event(img=img, truth=truth, xz_img=xz[event_offset + i].astype(np.float32))
             for i, (img, truth) in enumerate(pairs)]
 

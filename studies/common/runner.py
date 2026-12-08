@@ -4,6 +4,7 @@ import time
 
 import numpy as np
 import torch
+from omegaconf import OmegaConf
 
 from protoninfer import DifferentiableLDMGenerator, infer, load_ldm
 from protoninfer.config import to_yaml
@@ -54,8 +55,9 @@ def run_events(events, cfg, generator, device, events_dir):
         if ev.angle is not None:
             angles.append(ev.angle)
 
+        # img_path[k] / dist_path[k] are the same step (k = 0 is the initial guess)
         best_idx = int(np.argmin(results['dist_path']))
-        np.save(os.path.join(results['data_dir'], 'final_img.npy'),
+        np.save(os.path.join(results['data_dir'], 'best_img.npy'),
                 results['img_path'][best_idx].numpy())
         if not cfg.keep_img_path:
             _maybe_delete(os.path.join(results['data_dir'], 'img_path.pt'))
@@ -70,6 +72,14 @@ def run_events(events, cfg, generator, device, events_dir):
     )
 
 
+def resolve_min_distance(cfg, subsets):
+    """Set cfg.inference.min_distance to the threshold these events' fits use (doubled default
+    when they are dual xy + xz fits) and return it."""
+    dual = any(ev.xz_img is not None for events in subsets.values() for ev in events)
+    cfg.inference.min_distance = cfg.inference.resolved_min_distance(dual)
+    return cfg.inference.min_distance
+
+
 def run_study(cfg):
     study = _get_study(cfg.study)
     t0 = time.time()
@@ -77,8 +87,12 @@ def run_study(cfg):
         np.random.seed(cfg.seed)
         torch.manual_seed(cfg.seed)
 
+    subsets = study.load(cfg.data, cfg.n_events, cfg.event_offset)
+    resolve_min_distance(cfg, subsets)   # before config.yaml, so it records the threshold used
+
     if cfg.run_name is None:
-        cfg.run_name = f"{study.prefix(cfg.data)}_{time.strftime('%Y%m%d_%H%M%S')}"
+        particle = '' if cfg.inference.particle == 'proton' else f"{cfg.inference.particle}_"
+        cfg.run_name = f"{particle}{study.prefix(cfg.data)}_{time.strftime('%Y%m%d_%H%M%S')}"
     run_root    = os.path.join(resolve_path(cfg.output_dir), cfg.run_name)
     summary_dir = os.path.join(run_root, 'summary')
     os.makedirs(summary_dir, exist_ok=True)
@@ -89,12 +103,12 @@ def run_study(cfg):
     device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
     print(f"Device      : {device}\n")
     generator = DifferentiableLDMGenerator(
-        load_ldm(device), device=str(device),
+        load_ldm(device, particle=cfg.inference.particle), device=str(device),
         ddim_steps_standard=cfg.inference.sampling.ddim_steps_standard,
         ddim_steps_gradient=cfg.inference.sampling.ddim_steps_gradient,
+        particle=cfg.inference.particle,
     )
 
-    subsets = study.load(cfg.data, cfg.n_events, cfg.event_offset)
     results = {}
     for name, events in subsets.items():
         if name:
@@ -102,7 +116,8 @@ def run_study(cfg):
         events_dir = os.path.join(run_root, 'events', name) if name else os.path.join(run_root, 'events')
         results[name] = run_events(events, cfg, generator, device, events_dir)
 
-    study.summarize(results, cfg.inference.min_distance, summary_dir)
+    dual = any(ev.xz_img is not None for events in subsets.values() for ev in events)
+    study.summarize(results, cfg.inference.min_distance, summary_dir, dual=dual)
     print(f"\nSummary saved to {os.path.abspath(summary_dir)}/")
     elapsed = time.time() - t0
     h, rem = divmod(int(elapsed), 3600)
@@ -120,4 +135,9 @@ def plot_only(cfg):
             raise RuntimeError(f"No run directories found in {output_dir}")
         run_name = max(candidates, key=lambda d: os.path.getmtime(os.path.join(output_dir, d)))
         print(f"[plot_only] auto-selected run: {run_name}")
-    replot(os.path.join(output_dir, run_name), cfg.inference.min_distance)
+    run_dir = os.path.join(output_dir, run_name)
+    min_distance = cfg.inference.min_distance
+    if min_distance is None:   # the threshold the run used, as its config.yaml recorded it
+        saved = os.path.join(run_dir, 'config.yaml')
+        min_distance = OmegaConf.load(saved).inference.get('min_distance') if os.path.exists(saved) else None
+    replot(run_dir, min_distance if min_distance is not None else cfg.inference.resolved_min_distance())

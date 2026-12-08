@@ -1,0 +1,7 @@
+# Single photons from the photons64 validation set (E 10–100 MeV, isotropic, crop centred on the
+# first interaction). Photon hyperparameters come from configs/inference/particles/photon.yaml.
+study: val
+data:
+  path: ${paths.datasets.photon_val}
+inference:
+  particle: photon

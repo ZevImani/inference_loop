@@ -1,4 +1,4 @@
-"""Filesystem locations (LDM checkpoint, datasets, output root), read from configs/paths.yaml."""
+"""Filesystem locations (LDM checkpoints, datasets, output root), read from configs/paths.yaml."""
 import os
 import sys
 
@@ -21,6 +21,20 @@ def resolve_path(p):
         return None
     p = os.path.expandvars(os.path.expanduser(str(p)))
     return p if os.path.isabs(p) else os.path.join(REPO_ROOT, p)
+
+
+def model_paths(particle='proton', paths=None):
+    """(ldm_config, ldm_checkpoint) for a particle: models.<particle> in the paths config."""
+    paths = paths or load_paths()
+    models = paths.get('models')
+    if models is None and particle == 'proton' and 'ldm_checkpoint' in paths:
+        entry = paths   # older paths file: a single top-level proton model
+    elif models is not None and particle in models:
+        entry = models[particle]
+    else:
+        raise KeyError(f"No LDM for particle {particle!r} in the paths config; "
+                       f"add models.{particle}.ldm_config / ldm_checkpoint")
+    return resolve_path(entry.ldm_config), resolve_path(entry.ldm_checkpoint)
 
 
 def ensure_ldm_importable(paths=None):

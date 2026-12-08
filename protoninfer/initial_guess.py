@@ -1,19 +1,20 @@
-"""Initial momentum guesses: convex-hull direction, |p| from deposited energy, or random."""
+"""Initial momentum guesses: convex-hull direction, |p| from deposited energy, vertex-anchored
+centroid (electrons), or random."""
 import numpy as np
 from scipy.spatial import ConvexHull
 
+from .particles import PARTICLES, get_particle
+
 # ── Convex-hull initial guess ──────────────────────────────────────────────────
 
-_HULL_BACKGROUND_THR = 0.05
 _HULL_IMAGE_CENTER   = np.array([32.0, 32.0])
-_HULL_DEFAULT_SCALE  = 16.5   # MeV/pixel; override via momentum_scale arg
 
-# Power-law calibration: |p| = _PMAG_PL_SCALE * pixel_sum ** _PMAG_PL_EXPONENT
-# Fitted on edep_protons64_v2 validation set via log-log regression.
-# Exponent ~0.52 reflects that pixel_sum ∝ track range ∝ |p|^~1.7 (Bethe-Bloch),
-# so the inverse mapping has exponent ~1/1.7 ≈ 0.59, empirically ~0.52 here.
-_PMAG_PL_SCALE    = 41.025
-_PMAG_PL_EXPONENT = 0.5177
+# Proton values, kept for older scripts that import them; the per-particle
+# values (and their calibration notes) are in particles.py.
+_HULL_BACKGROUND_THR = PARTICLES['proton'].hull_threshold
+_HULL_DEFAULT_SCALE  = PARTICLES['proton'].hull_scale
+_PMAG_PL_SCALE       = PARTICLES['proton'].pmag_pl_scale
+_PMAG_PL_EXPONENT    = PARTICLES['proton'].pmag_pl_exponent
 
 
 def _max_area_triangle(pts):
@@ -32,7 +33,7 @@ def _max_area_triangle(pts):
     return best, best_area * 0.5
 
 
-def _hull_guess_pixels(img, momentum_scale):
+def _hull_guess_pixels(img, momentum_scale, threshold=_HULL_BACKGROUND_THR):
     """
     Extract two-track (px, py) guesses from the convex hull of a detector image.
 
@@ -46,7 +47,7 @@ def _hull_guess_pixels(img, momentum_scale):
     or None on failure (too few pixels, degenerate hull, etc.).
     """
     img_thr = np.array(img, dtype=np.float64)
-    img_thr[img_thr < _HULL_BACKGROUND_THR] = 0.0
+    img_thr[img_thr < threshold] = 0.0
 
     ys, xs = np.where(img_thr > 0)
     if len(xs) < 4:
@@ -82,18 +83,20 @@ def _hull_guess_pixels(img, momentum_scale):
     return dict(guess1=guess1, guess2=guess2, dir1=dir1, dir2=dir2, vertex=vertex)
 
 
-def image_pmag_estimate(img):
+def image_pmag_estimate(img, particle='proton'):
     """
     Estimate |p| from total above-threshold pixel sum via a power-law calibration.
 
-    Uses |p| = _PMAG_PL_SCALE * pixel_sum ** _PMAG_PL_EXPONENT, fitted by log-log
-    regression on the edep_protons64_v2 validation set.  The exponent (~0.52) accounts
-    for the nonlinear Bethe-Bloch range-momentum relationship; this reduces std(ratio)
-    from ~0.09 (linear) to ~0.006 on the validation set.
+    Uses |p| = pmag_pl_scale * pixel_sum ** pmag_pl_exponent with the particle's
+    constants (particles.py), fitted by log-log regression on its validation set.
+    For protons the exponent (~0.52) accounts for the nonlinear Bethe-Bloch
+    range-momentum relationship; this reduces std(ratio) from ~0.09 (linear) to
+    ~0.006 on the validation set.
 
     Parameters
     ----------
-    img : (H, W) array-like
+    img      : (H, W) array-like
+    particle : str or Particle
 
     Returns
     -------
@@ -102,12 +105,13 @@ def image_pmag_estimate(img):
     if hasattr(img, 'cpu'):
         img = img.detach().cpu().numpy()
     img = np.asarray(img, dtype=np.float32)
-    pixel_sum = float(img[img > _HULL_BACKGROUND_THR].sum())
-    return _PMAG_PL_SCALE * pixel_sum ** _PMAG_PL_EXPONENT
+    particle = get_particle(particle)
+    pixel_sum = float(img[img > particle.hull_threshold].sum())
+    return particle.pmag_pl_scale * pixel_sum ** particle.pmag_pl_exponent
 
 
 def convex_hull_initial_guess(img, n_tracks=1, momentum_scale=None, pz_init=0.0,
-                               use_pmag_estimate=False):
+                               use_pmag_estimate=False, particle='proton'):
     """
     Estimate initial momentum guess(es) from a detector image using convex hull.
 
@@ -125,28 +129,30 @@ def convex_hull_initial_guess(img, n_tracks=1, momentum_scale=None, pz_init=0.0,
     ----------
     img               : (H, W) array-like  — detector image (sum image for 2-track)
     n_tracks          : int  — 1 or 2
-    momentum_scale    : float or None  — MeV/pixel; defaults to 15.0 MeV/pixel
+    momentum_scale    : float or None  — MeV/pixel; defaults to the particle's hull_scale
     pz_init           : float  — initial pz in MeV when use_pmag_estimate=False (default 0)
     use_pmag_estimate : bool   — use power-law |p| estimator (default False)
+    particle          : str or Particle — sets the hull threshold, scale and |p| calibration
 
     Returns
     -------
     List of n_tracks (px, py, pz) tuples, or None if hull construction fails
     (caller should fall back to random initialisation).
     """
+    particle = get_particle(particle)
     if momentum_scale is None:
-        momentum_scale = _HULL_DEFAULT_SCALE
+        momentum_scale = particle.hull_scale
 
     if hasattr(img, 'cpu'):
         img = img.detach().cpu().numpy()
     img = np.asarray(img, dtype=np.float32)
 
-    result = _hull_guess_pixels(img, momentum_scale)
+    result = _hull_guess_pixels(img, momentum_scale, particle.hull_threshold)
     if result is None:
         return None
 
     if use_pmag_estimate:
-        pmag_est = image_pmag_estimate(img)
+        pmag_est = image_pmag_estimate(img, particle)
         def _pz(px, py):
             return float(np.sqrt(max(pmag_est**2 - float(px)**2 - float(py)**2, 0.0)))
     else:
@@ -164,6 +170,109 @@ def convex_hull_initial_guess(img, n_tracks=1, momentum_scale=None, pz_init=0.0,
         (float(g1[0]), float(g1[1]), _pz(*g1)),
         (float(g2[0]), float(g2[1]), _pz(*g2)),
     ]
+
+
+# ── Vertex-anchored initial guess (electrons) ──────────────────────────────────
+
+def _vertex_offsets(shape, vertex):
+    rows, cols = np.mgrid[0:shape[0], 0:shape[1]].astype(np.float32)
+    drow, dcol = rows - vertex, cols - vertex
+    return drow, dcol, np.hypot(drow, dcol)
+
+
+def _vertex_view(img, vg):
+    """
+    In-plane unit direction (Δrow, Δcol) and estimated sinθ to the view normal for one view,
+    or None if the image is empty.
+    """
+    drow, dcol, rad = _vertex_offsets(img.shape, vg.vertex)
+    lit = img > vg.dir_threshold
+    w = img * ((rad < vg.dir_radius) & lit)
+    if not w.any():
+        w = img * lit                      # nothing near the vertex (rare): whole-image centroid
+    g = np.array([(w * drow).sum(), (w * dcol).sum()], dtype=np.float64)
+    norm = np.linalg.norm(g)
+    if norm == 0:
+        return None
+    e_near = float(img[rad < vg.sin_radius].sum())
+    sin = min(1.0, vg.sin_k * vg.sin_radius / max(e_near, 1e-6))
+    return g / norm, sin
+
+
+def _vertex_pmag(img, sin, vg, particle):
+    """
+    |p| from a log-linear fit on image features, clipped to the dataset's |p| range.
+
+    Features: total energy, lit-pixel count, energy beyond edge_radius (leakage out of the crop),
+    energy within 4 px of the vertex, extent of pixels above 0.05 MeV, and sinθ.
+    """
+    _, _, rad = _vertex_offsets(img.shape, vg.vertex)
+    feats = np.array([
+        np.log(img.sum() + 1e-3),
+        np.log((img > 0).sum() + 1),
+        np.log(img[rad > vg.edge_radius].sum() + 0.1),
+        np.log(img[rad < 4].sum() + 0.1),
+        np.log((rad[img > 0.05].max() if (img > 0.05).any() else 0.0) + 1),
+        sin,
+    ])
+    c = np.asarray(vg.pmag_coef)
+    pmag = float(np.exp(c[0] + feats @ c[1:]))
+    lo, hi = (particle.ke_to_pmag(ke) for ke in vg.ke_range)
+    return float(np.clip(pmag, lo, hi))
+
+
+def vertex_initial_guess(img, xz_img=None, particle='electron'):
+    """
+    Single-particle (px, py, pz) guess for a particle that starts at a known vertex.
+
+    The first few pixels of the track point along the initial direction, so:
+      direction : energy-weighted centroid of the pixels near the vertex (px ∝ Δrow, py ∝ Δcol);
+      sinθ      : from the energy within sin_radius of the vertex, since a track at angle θ to
+                  the view normal deposits dE/dx / sinθ per pixel of projected length;
+      |p|       : log-linear fit on image features (_vertex_pmag), clipped to the dataset range.
+    With the xy view alone pz = +|p| cosθ (its sign is not observable). With xz_img as well,
+    each view gives its projection of the direction (the xz view has px ∝ Δrow, pz ∝ Δcol),
+    and the two are combined, so the sign of pz is known.
+
+    Parameters
+    ----------
+    img      : (H, W) array-like — xy image
+    xz_img   : (H, W) array-like or None — xz image of the same particle
+    particle : str or Particle — must have vertex_guess constants (particles.py)
+
+    Returns
+    -------
+    List with one (px, py, pz) tuple (the same shape as convex_hull_initial_guess), or None if
+    the image is empty (caller should fall back to random initialisation).
+    """
+    particle = get_particle(particle)
+    vg = particle.vertex_guess
+    if vg is None:
+        raise ValueError(f"init.method=vertex: no vertex_guess constants for particle {particle.name!r}")
+
+    def as_np(x):
+        if hasattr(x, 'cpu'):
+            x = x.detach().cpu().numpy()
+        return np.asarray(x, dtype=np.float32)
+
+    img = as_np(img)
+    xy = _vertex_view(img, vg)
+    if xy is None:
+        return None
+    d_xy, s_xy = xy
+    pmag = _vertex_pmag(img, s_xy, vg, particle)
+
+    if xz_img is None:
+        u = np.array([s_xy * d_xy[0], s_xy * d_xy[1], np.sqrt(max(1.0 - s_xy**2, 0.0))])
+    else:
+        xz = _vertex_view(as_np(xz_img), vg)
+        if xz is None:
+            return None
+        d_xz, s_xz = xz
+        # Each view sees the direction's projection, of length s, so ux appears in both.
+        u = np.array([0.5 * (s_xy * d_xy[0] + s_xz * d_xz[0]), s_xy * d_xy[1], s_xz * d_xz[1]])
+    u /= np.linalg.norm(u)
+    return [tuple(float(v) for v in pmag * u)]
 
 
 def random_momentum_init(p_min=100, p_max=500, component_range=300, seed=None):
