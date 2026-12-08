@@ -1,0 +1,84 @@
+NVIDIA A100-SXM4-80GB, 81920 MiB
+── 0. Sanity checks ──
+  1D DP vs linprog            max rel err = 1.99e-16   (expect ~1e-12)
+  sliced_uw1 λ=200 bin=1.0 / SW (equal mass) = 1.0000   (binning error; expect ≈ 1)
+  sliced_uw1 λ=200 bin=0.5 / SW (equal mass) = 1.0000   (binning error; expect ≈ 1)
+  sw_mass / SW (equal mass)   = 1.000000   (expect 1)
+  uemd reach=1e3 / Sinkhorn EMD (equal mass) = 0.9938   (expect ≈ 1)
+  exact KR λ=1e3 / exact W1 (equal mass)     = 1.000002   (expect 1)
+  sliced_uw1 grad·v / finite diff = 1.000000   (expect ≈ 1)
+  sliced_uw1 > 1.02 × sw_mass in 0 / 128 pairs   (expect 0; 2 % binning slack)
+
+── 1. Val pairs ──
+  target 1/8 done   (25 s)
+  target 2/8 done   (49 s)
+  target 3/8 done   (74 s)
+  target 4/8 done   (98 s)
+  target 5/8 done   (123 s)
+  target 6/8 done   (148 s)
+  target 7/8 done   (172 s)
+  target 8/8 done   (197 s)
+
+  mass ratio M_other / M_target: median 0.93, 10–90% [0.66, 1.29]
+  Spearman vs exact KR (all pairs | per-target nearest-32 mean):
+                          λ=1               λ=3               λ=10              λ=30            
+  W1 exact                0.314 | 0.512    0.576 | 0.752    0.916 | 0.952    0.860 | 0.830  
+  Sinkhorn EMD            0.321 | 0.543    0.582 | 0.775    0.917 | 0.956    0.859 | 0.818  
+  SW                      0.314 | 0.512    0.576 | 0.752    0.916 | 0.952    0.860 | 0.830  
+  sw_mass λ=1             0.573 | 0.701    0.784 | 0.888    0.985 | 0.974    0.834 | 0.693  
+  sw_mass λ=3             0.559 | 0.632    0.775 | 0.835    0.990 | 0.991    0.877 | 0.787  
+  sw_mass λ=10            0.488 | 0.390    0.703 | 0.618    0.953 | 0.893    0.974 | 0.963  
+  sw_mass λ=30            0.239 | 0.126    0.415 | 0.330    0.662 | 0.657    0.931 | 0.968  
+  sliced_uw1 λ=1          0.814 | 0.727    0.926 | 0.896    0.875 | 0.955    0.728 | 0.656  
+  sliced_uw1 λ=3          0.765 | 0.715    0.920 | 0.901    0.949 | 0.977    0.806 | 0.701  
+  sliced_uw1 λ=10         0.561 | 0.504    0.772 | 0.725    0.985 | 0.956    0.942 | 0.912  
+  sliced_uw1 λ=30         0.280 | 0.145    0.459 | 0.355    0.705 | 0.680    0.953 | 0.975  
+  uemd reach=0.5          0.993 | 0.983    0.945 | 0.923    0.647 | 0.675    0.444 | 0.295  
+  uemd reach=1            0.962 | 0.944    0.989 | 0.969    0.768 | 0.773    0.567 | 0.402  
+  uemd reach=3            0.798 | 0.845    0.946 | 0.975    0.954 | 0.903    0.776 | 0.579  
+  uemd reach=10           0.613 | 0.719    0.819 | 0.900    0.995 | 0.977    0.877 | 0.730  
+  uemd reach=30           0.529 | 0.605    0.752 | 0.816    0.984 | 0.982    0.918 | 0.830  
+
+  Time per image, forward + backward:
+  Sinkhorn EMD              36.33 ms/img  (looped)
+  SW                         0.11 ms/img  (batched)
+  sw_mass λ=1                0.12 ms/img  (batched)
+  sw_mass λ=3                0.12 ms/img  (batched)
+  sw_mass λ=10               0.12 ms/img  (batched)
+  sw_mass λ=30               0.12 ms/img  (batched)
+  sliced_uw1 λ=1             0.59 ms/img  (batched)
+  sliced_uw1 λ=3             0.59 ms/img  (batched)
+  sliced_uw1 λ=10            0.59 ms/img  (batched)
+  sliced_uw1 λ=30            0.59 ms/img  (batched)
+  uemd reach=0.5            30.67 ms/img  (looped)
+  uemd reach=1              30.67 ms/img  (looped)
+  uemd reach=3              30.67 ms/img  (looped)
+  uemd reach=10             30.67 ms/img  (looped)
+  uemd reach=30             30.67 ms/img  (looped)
+
+── 2. LDM momentum sweeps ──
+Loading proton LDM from /n/holystore01/LABS/iaifi_lab/Users/zimani/ldm_ckpts/protons64_cLDM/epoch=000075.ckpt...
+LDM loaded.
+
+  event 0: p = (-192, +211, -199)  |p| = 348
+     px-sweep argmin Δ: KR exact λ=3=+0  KR exact λ=10=+0  W1 exact=+0  Sinkhorn EMD=+0  SW=+0  sw_mass λ=1=+0  sw_mass λ=3=+0  sw_mass λ=10=+0  sw_mass λ=30=+0  sliced_uw1 λ=1=+0  sliced_uw1 λ=3=+0  sliced_uw1 λ=10=+0  sliced_uw1 λ=30=+0  uemd reach=0.5=+0  uemd reach=1=+0  uemd reach=3=+0  uemd reach=10=+0  uemd reach=30=+0   (55 s)
+     py-sweep argmin Δ: KR exact λ=3=+0  KR exact λ=10=+0  W1 exact=+0  Sinkhorn EMD=+0  SW=+0  sw_mass λ=1=+0  sw_mass λ=3=+0  sw_mass λ=10=+0  sw_mass λ=30=+0  sliced_uw1 λ=1=+0  sliced_uw1 λ=3=+0  sliced_uw1 λ=10=+0  sliced_uw1 λ=30=+0  uemd reach=0.5=+0  uemd reach=1=+0  uemd reach=3=+0  uemd reach=10=+0  uemd reach=30=+0   (105 s)
+     pz-sweep argmin Δ: KR exact λ=3=+0  KR exact λ=10=+0  W1 exact=+0  Sinkhorn EMD=+0  SW=+0  sw_mass λ=1=+0  sw_mass λ=3=+0  sw_mass λ=10=+0  sw_mass λ=30=+0  sliced_uw1 λ=1=+0  sliced_uw1 λ=3=+0  sliced_uw1 λ=10=+0  sliced_uw1 λ=30=+0  uemd reach=0.5=+0  uemd reach=1=+0  uemd reach=3=+0  uemd reach=10=+0  uemd reach=30=+0   (155 s)
+    |p|-sweep argmin Δ: KR exact λ=3=+0  KR exact λ=10=+0  W1 exact=+0  Sinkhorn EMD=+0  SW=+0  sw_mass λ=1=+0  sw_mass λ=3=+0  sw_mass λ=10=+0  sw_mass λ=30=+0  sliced_uw1 λ=1=+0  sliced_uw1 λ=3=+0  sliced_uw1 λ=10=+0  sliced_uw1 λ=30=+0  uemd reach=0.5=+0  uemd reach=1=+0  uemd reach=3=+0  uemd reach=10=+0  uemd reach=30=+0   (204 s)
+  event 1: p = (-27, +159, +303)  |p| = 344
+     px-sweep argmin Δ: KR exact λ=3=+0  KR exact λ=10=+0  W1 exact=+0  Sinkhorn EMD=+0  SW=+0  sw_mass λ=1=+0  sw_mass λ=3=+0  sw_mass λ=10=+0  sw_mass λ=30=+0  sliced_uw1 λ=1=+0  sliced_uw1 λ=3=+0  sliced_uw1 λ=10=+0  sliced_uw1 λ=30=+0  uemd reach=0.5=+0  uemd reach=1=+0  uemd reach=3=+0  uemd reach=10=+0  uemd reach=30=+0   (255 s)
+     py-sweep argmin Δ: KR exact λ=3=+0  KR exact λ=10=+0  W1 exact=+0  Sinkhorn EMD=+0  SW=+0  sw_mass λ=1=+0  sw_mass λ=3=+0  sw_mass λ=10=+0  sw_mass λ=30=+0  sliced_uw1 λ=1=+0  sliced_uw1 λ=3=+0  sliced_uw1 λ=10=+0  sliced_uw1 λ=30=+0  uemd reach=0.5=+0  uemd reach=1=+0  uemd reach=3=+0  uemd reach=10=+0  uemd reach=30=+0   (304 s)
+     pz-sweep argmin Δ: KR exact λ=3=+0  KR exact λ=10=+0  W1 exact=+0  Sinkhorn EMD=+0  SW=+0  sw_mass λ=1=+0  sw_mass λ=3=+0  sw_mass λ=10=+0  sw_mass λ=30=+0  sliced_uw1 λ=1=+0  sliced_uw1 λ=3=+0  sliced_uw1 λ=10=+0  sliced_uw1 λ=30=+0  uemd reach=0.5=+0  uemd reach=1=+0  uemd reach=3=+0  uemd reach=10=+0  uemd reach=30=+0   (353 s)
+    |p|-sweep argmin Δ: KR exact λ=3=+0  KR exact λ=10=+0  W1 exact=+0  Sinkhorn EMD=+0  SW=+0  sw_mass λ=1=+0  sw_mass λ=3=+0  sw_mass λ=10=+0  sw_mass λ=30=+0  sliced_uw1 λ=1=+0  sliced_uw1 λ=3=+0  sliced_uw1 λ=10=+0  sliced_uw1 λ=30=+0  uemd reach=0.5=+0  uemd reach=1=+0  uemd reach=3=+0  uemd reach=10=+0  uemd reach=30=+0   (401 s)
+  event 2: p = (+413, +16, +15)  |p| = 414
+     px-sweep argmin Δ: KR exact λ=3=+0  KR exact λ=10=+0  W1 exact=+0  Sinkhorn EMD=+0  SW=+0  sw_mass λ=1=+0  sw_mass λ=3=+0  sw_mass λ=10=+0  sw_mass λ=30=+0  sliced_uw1 λ=1=+0  sliced_uw1 λ=3=+0  sliced_uw1 λ=10=+0  sliced_uw1 λ=30=+0  uemd reach=0.5=+0  uemd reach=1=+0  uemd reach=3=+0  uemd reach=10=+0  uemd reach=30=+0   (452 s)
+     py-sweep argmin Δ: KR exact λ=3=+0  KR exact λ=10=+0  W1 exact=+0  Sinkhorn EMD=+0  SW=+0  sw_mass λ=1=+0  sw_mass λ=3=+0  sw_mass λ=10=+0  sw_mass λ=30=+0  sliced_uw1 λ=1=+0  sliced_uw1 λ=3=+0  sliced_uw1 λ=10=+0  sliced_uw1 λ=30=+0  uemd reach=0.5=+0  uemd reach=1=+0  uemd reach=3=+0  uemd reach=10=+0  uemd reach=30=+0   (500 s)
+     pz-sweep argmin Δ: KR exact λ=3=+0  KR exact λ=10=+0  W1 exact=+0  Sinkhorn EMD=+0  SW=+0  sw_mass λ=1=+0  sw_mass λ=3=+0  sw_mass λ=10=+0  sw_mass λ=30=+0  sliced_uw1 λ=1=+0  sliced_uw1 λ=3=+0  sliced_uw1 λ=10=+0  sliced_uw1 λ=30=+0  uemd reach=0.5=+0  uemd reach=1=+0  uemd reach=3=+0  uemd reach=10=+0  uemd reach=30=+0   (548 s)
+    |p|-sweep argmin Δ: KR exact λ=3=+0  KR exact λ=10=+0  W1 exact=+0  Sinkhorn EMD=+0  SW=+0  sw_mass λ=1=+0  sw_mass λ=3=+0  sw_mass λ=10=+0  sw_mass λ=30=+0  sliced_uw1 λ=1=+0  sliced_uw1 λ=3=+0  sliced_uw1 λ=10=+0  sliced_uw1 λ=30=+0  uemd reach=0.5=+0  uemd reach=1=+0  uemd reach=3=+0  uemd reach=10=+0  uemd reach=30=+0   (596 s)
+  event 3: p = (+341, -33, +148)  |p| = 373
+     px-sweep argmin Δ: KR exact λ=3=+0  KR exact λ=10=+0  W1 exact=+0  Sinkhorn EMD=+0  SW=+0  sw_mass λ=1=+0  sw_mass λ=3=+0  sw_mass λ=10=+0  sw_mass λ=30=+0  sliced_uw1 λ=1=+0  sliced_uw1 λ=3=+0  sliced_uw1 λ=10=+0  sliced_uw1 λ=30=+0  uemd reach=0.5=+0  uemd reach=1=+0  uemd reach=3=+0  uemd reach=10=+0  uemd reach=30=+0   (646 s)
+     py-sweep argmin Δ: KR exact λ=3=+0  KR exact λ=10=+0  W1 exact=+0  Sinkhorn EMD=+0  SW=+0  sw_mass λ=1=+0  sw_mass λ=3=+0  sw_mass λ=10=+0  sw_mass λ=30=+0  sliced_uw1 λ=1=+0  sliced_uw1 λ=3=+0  sliced_uw1 λ=10=+0  sliced_uw1 λ=30=+0  uemd reach=0.5=+0  uemd reach=1=+0  uemd reach=3=+0  uemd reach=10=+0  uemd reach=30=+0   (695 s)
+     pz-sweep argmin Δ: KR exact λ=3=+0  KR exact λ=10=+0  W1 exact=+0  Sinkhorn EMD=+0  SW=+0  sw_mass λ=1=+0  sw_mass λ=3=+0  sw_mass λ=10=+0  sw_mass λ=30=+0  sliced_uw1 λ=1=+0  sliced_uw1 λ=3=+0  sliced_uw1 λ=10=+0  sliced_uw1 λ=30=+0  uemd reach=0.5=+0  uemd reach=1=+0  uemd reach=3=+0  uemd reach=10=+0  uemd reach=30=+0   (743 s)
+    |p|-sweep argmin Δ: KR exact λ=3=+0  KR exact λ=10=+0  W1 exact=+0  Sinkhorn EMD=+0  SW=+0  sw_mass λ=1=+0  sw_mass λ=3=+0  sw_mass λ=10=+0  sw_mass λ=30=+0  sliced_uw1 λ=1=+0  sliced_uw1 λ=3=+0  sliced_uw1 λ=10=+0  sliced_uw1 λ=30=+0  uemd reach=0.5=+0  uemd reach=1=+0  uemd reach=3=+0  uemd reach=10=+0  uemd reach=30=+0   (791 s)
+
+Saved plots + results to /n/home11/zimani/inference_loop/paper_plots/compare_losses/unbalanced_sliced

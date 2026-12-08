@@ -1,0 +1,83 @@
+NVIDIA A100-SXM4-80GB, 81920 MiB
+Device: cuda
+
+Using 100 val targets from 200 batch files in /n/holystore01/LABS/iaifi_lab/Users/zimani/datasets/edep_protons64_v2/edep_val
+  |p| range 311–444 MeV/c, lit pixels 17–85
+Loading LDM...
+LDM loaded.
+
+  event    1/100     0.7 min elapsed, ~ 64.9 min left
+  event    5/100     3.3 min elapsed, ~ 61.9 min left
+  event   10/100     6.5 min elapsed, ~ 58.5 min left
+  event   15/100     9.8 min elapsed, ~ 55.3 min left
+  event   20/100    13.0 min elapsed, ~ 52.0 min left
+  event   25/100    16.2 min elapsed, ~ 48.7 min left
+  event   30/100    19.5 min elapsed, ~ 45.5 min left
+  event   35/100    22.7 min elapsed, ~ 42.2 min left
+  event   40/100    25.9 min elapsed, ~ 38.9 min left
+  event   45/100    29.2 min elapsed, ~ 35.7 min left
+  event   50/100    32.4 min elapsed, ~ 32.4 min left
+  event   55/100    35.6 min elapsed, ~ 29.1 min left
+  event   60/100    38.8 min elapsed, ~ 25.9 min left
+  event   65/100    42.1 min elapsed, ~ 22.6 min left
+  event   70/100    45.3 min elapsed, ~ 19.4 min left
+  event   75/100    48.5 min elapsed, ~ 16.2 min left
+  event   80/100    51.7 min elapsed, ~ 12.9 min left
+  event   85/100    54.9 min elapsed, ~  9.7 min left
+  event   90/100    58.2 min elapsed, ~  6.5 min left
+  event   95/100    61.4 min elapsed, ~  3.2 min left
+  event  100/100    64.6 min elapsed, ~  0.0 min left
+
+Saved /n/home11/zimani/inference_loop/paper_plots/compare_losses/slicedW_vs_emd/threshold/sw_threshold_results.npz
+
+Loaded /n/home11/zimani/inference_loop/paper_plots/compare_losses/slicedW_vs_emd/threshold/sw_threshold_results.npz:  100 events × 3 modes × 10 offsets × batch 32  (SW n_proj=64)
+
+── 1. Noise floor (δ = 0, best of batch) ──
+  EMD  median 0.0145   10–90% [0.0058, 0.1330]
+  SW   median 0.0725   10–90% [0.0365, 0.2201]
+  P(EMD < 0.05 | δ = 0) = 0.75   ← fraction of events where the truth itself would 'converge'
+
+── 2. SW threshold equivalent to EMD = 0.05 (pooled over modes) ──
+  quantile   pass fraction 0.213  →  SW = 0.1403
+  agreement  matches EMD decision on 96.7% of (event, mode, δ)  →  SW = 0.1390
+
+── 3. Separating δ ≤ 10 from δ ≥ 40 MeV/c (best of batch) ──
+  EMD Δpx    Youden thr = 0.3330   P(pass | close) = 0.93   P(pass | far) = 0.06
+  EMD Δpy    Youden thr = 0.2647   P(pass | close) = 0.91   P(pass | far) = 0.07
+  EMD Δ|p|   Youden thr = 0.3930   P(pass | close) = 0.93   P(pass | far) = 0.04
+  EMD all    Youden thr = 0.3443   P(pass | close) = 0.93   P(pass | far) = 0.07
+  SW  Δpx    Youden thr = 0.3495   P(pass | close) = 0.91   P(pass | far) = 0.05
+  SW  Δpy    Youden thr = 0.3307   P(pass | close) = 0.88   P(pass | far) = 0.06
+  SW  Δ|p|   Youden thr = 0.5729   P(pass | close) = 0.95   P(pass | far) = 0.06
+  SW  all    Youden thr = 0.4224   P(pass | close) = 0.92   P(pass | far) = 0.08
+
+  P(converged | Δpx):
+    threshold              δ =     0      5     10     15     20     25     30     40     50    100
+    EMD 0.0500                  0.75   0.63   0.38   0.23   0.11   0.04   0.02   0.00   0.01   0.00
+    SW quantile 0.1403          0.78   0.63   0.36   0.24   0.12   0.05   0.02   0.00   0.00   0.00
+    SW agreement 0.1390         0.77   0.63   0.36   0.24   0.11   0.05   0.02   0.00   0.00   0.00
+    SW Youden 0.4224            0.95   0.95   0.91   0.77   0.59   0.40   0.38   0.15   0.12   0.01
+
+  P(converged | Δpy):
+    threshold              δ =     0      5     10     15     20     25     30     40     50    100
+    EMD 0.0500                  0.75   0.67   0.48   0.29   0.17   0.07   0.04   0.03   0.00   0.00
+    SW quantile 0.1403          0.78   0.67   0.46   0.26   0.15   0.08   0.03   0.04   0.01   0.00
+    SW agreement 0.1390         0.77   0.67   0.46   0.26   0.15   0.07   0.03   0.04   0.01   0.00
+    SW Youden 0.4224            0.95   0.95   0.89   0.81   0.58   0.49   0.47   0.24   0.10   0.02
+
+  P(converged | Δ|p|):
+    threshold              δ =     0      5     10     15     20     25     30     40     50    100
+    EMD 0.0500                  0.75   0.60   0.18   0.13   0.05   0.01   0.00   0.01   0.00   0.00
+    SW quantile 0.1403          0.78   0.58   0.14   0.11   0.06   0.02   0.00   0.01   0.00   0.00
+    SW agreement 0.1390         0.77   0.58   0.13   0.11   0.06   0.02   0.00   0.01   0.00   0.00
+    SW Youden 0.4224            0.95   0.94   0.81   0.54   0.24   0.13   0.16   0.05   0.04   0.01
+
+── 4. By target track length (lit pixels, 3 quantile bins; all modes pooled) ──
+    lit px       n  EMD floor  SW floor  EMD Youden SW Youden  SW equiv  P(EMD<.05|0) P(EMD<.05|far)
+    17–38       33     0.0109    0.0554      0.2193    0.2637    0.1283          0.88           0.01
+    38–51       31     0.0118    0.0645      0.3443    0.4432    0.1271          0.77           0.01
+    51–85       36     0.0357    0.1117      0.3885    0.6712    0.1608          0.61           0.00
+    (Youden / equivalent thresholds that shift a lot between bins → a single fixed threshold
+     treats short and long tracks differently.)
+
+Saved plots to /n/home11/zimani/inference_loop/paper_plots/compare_losses/slicedW_vs_emd/threshold

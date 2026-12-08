@@ -1,0 +1,49 @@
+NVIDIA A100-SXM4-80GB, 81920 MiB
+Device: cuda
+
+Loaded 256 val images from /n/holystore01/LABS/iaifi_lab/Users/zimani/datasets/edep_protons64_v2/edep_val
+
+── 0. Sanity checks ──
+  point mass shifted 10 px:  SW = 6.366  (expected 2/π·10 = 6.366)   EMD = 10.000  (expected 10)
+  SW(x, x) = 0.00e+00
+  batched == looped: True   grad nonzero: True
+
+── 1. Timing (forward + backward, per image) ──
+  EMD blur=0.01                 36.467 ms/img   (    1.0× vs EMD blur=0.01)
+  EMD blur=0.5                  25.137 ms/img   (    1.5× vs EMD blur=0.01)
+  SW L=16                        0.683 ms/img   (   53.4× vs EMD blur=0.01)
+  SW L=64                        0.681 ms/img   (   53.6× vs EMD blur=0.01)
+  SW L=256                       0.910 ms/img   (   40.1× vs EMD blur=0.01)
+  SW L=16 (batch 64)             0.032 ms/img   ( 1130.5× vs EMD blur=0.01)
+  SW L=64 (batch 64)             0.087 ms/img   (  418.0× vs EMD blur=0.01)
+  SW L=256 (batch 64)            0.325 ms/img   (  112.1× vs EMD blur=0.01)
+
+── 2. Val-set agreement ──
+  Spearman(EMD, SW)       pooled = 1.000   per-target mean = 1.000
+  Spearman(EMD, |Δp|)     = 0.733
+  Spearman(SW,  |Δp|)     = 0.728
+  SW / EMD ratio          median = 0.638  (2/π = 0.637)
+  grad cosine similarity  median = 0.854   10–90% = [0.188, 0.980]
+
+── 3. LDM momentum sweeps ──
+Loading LDM...
+LDM loaded.
+
+  event 0: p = (-192, +211, -199)
+    x-sweep argmin Δ: EMD=+0  SW=+0  L2=+0
+    y-sweep argmin Δ: EMD=+0  SW=+0  L2=+0
+    z-sweep argmin Δ: EMD=+0  SW=+0  L2=+0
+  event 1: p = (-27, +159, +303)
+    x-sweep argmin Δ: EMD=+0  SW=+0  L2=+0
+    y-sweep argmin Δ: EMD=+0  SW=+0  L2=+0
+    z-sweep argmin Δ: EMD=+0  SW=+0  L2=+0
+  event 2: p = (+413, +16, +15)
+    x-sweep argmin Δ: EMD=+0  SW=+0  L2=+0
+    y-sweep argmin Δ: EMD=+0  SW=+0  L2=+0
+    z-sweep argmin Δ: EMD=+0  SW=+0  L2=+0
+  event 3: p = (+341, -33, +148)
+    x-sweep argmin Δ: EMD=+0  SW=+0  L2=+0
+    y-sweep argmin Δ: EMD=+0  SW=+0  L2=+0
+    z-sweep argmin Δ: EMD=+0  SW=+0  L2=+0
+
+Saved plots + results to /n/home11/zimani/inference_loop/paper_plots/compare_losses/slicedW_vs_emd

@@ -1,0 +1,48 @@
+NVIDIA A100-SXM4-80GB, 81920 MiB
+── LDM momentum sweeps (EMD + SW at several L) ──
+Device: cuda
+
+Loading LDM...
+LDM loaded.
+
+  event 0: p = (-192, +211, -199)
+    x-sweep argmin Δ: EMD exact=+0  EMD=+0  SW L=4=+0  SW L=16=+0  SW L=64=+0  SW L=256=+0
+    y-sweep argmin Δ: EMD exact=+0  EMD=+0  SW L=4=+0  SW L=16=+0  SW L=64=+0  SW L=256=+0
+    z-sweep argmin Δ: EMD exact=+0  EMD=+0  SW L=4=+0  SW L=16=+0  SW L=64=+0  SW L=256=+0
+  event 1: p = (-27, +159, +303)
+    x-sweep argmin Δ: EMD exact=+0  EMD=+0  SW L=4=+0  SW L=16=+0  SW L=64=+0  SW L=256=+0
+    y-sweep argmin Δ: EMD exact=+0  EMD=+0  SW L=4=+0  SW L=16=+0  SW L=64=+0  SW L=256=+0
+    z-sweep argmin Δ: EMD exact=+0  EMD=+0  SW L=4=+0  SW L=16=+0  SW L=64=+0  SW L=256=+0
+  event 2: p = (+413, +16, +15)
+    x-sweep argmin Δ: EMD exact=+0  EMD=+0  SW L=4=+0  SW L=16=+0  SW L=64=+0  SW L=256=+0
+    y-sweep argmin Δ: EMD exact=+0  EMD=+0  SW L=4=+0  SW L=16=+0  SW L=64=+0  SW L=256=+0
+    z-sweep argmin Δ: EMD exact=+0  EMD=+0  SW L=4=+0  SW L=16=+0  SW L=64=+0  SW L=256=+0
+  event 3: p = (+341, -33, +148)
+    x-sweep argmin Δ: EMD exact=+0  EMD=+0  SW L=4=+0  SW L=16=+0  SW L=64=+0  SW L=256=+0
+    y-sweep argmin Δ: EMD exact=+0  EMD=+0  SW L=4=+0  SW L=16=+0  SW L=64=+0  SW L=256=+0
+    z-sweep argmin Δ: EMD exact=+0  EMD=+0  SW L=4=+0  SW L=16=+0  SW L=64=+0  SW L=256=+0
+  EMD        / EMD exact   median = 0.940   10–90% = [0.560, 0.989]
+  SW L=4     / EMD exact   median = 0.636   10–90% = [0.613, 0.651]
+  SW L=16    / EMD exact   median = 0.636   10–90% = [0.632, 0.637]
+  SW L=64    / EMD exact   median = 0.637   10–90% = [0.632, 0.637]
+  SW L=256   / EMD exact   median = 0.637   10–90% = [0.632, 0.637]
+
+Saved plot + results to /n/home11/zimani/inference_loop/paper_plots/compare_losses/slicedW_vs_emd
+── Val pairs: exact EMD vs Sinkhorn EMD vs SW ──
+Device: cuda
+
+  target 1/8 done
+  target 2/8 done
+  target 3/8 done
+  target 4/8 done
+  target 5/8 done
+  target 6/8 done
+  target 7/8 done
+  target 8/8 done
+  Sinkhorn EMD  vs exact:  Spearman = 0.9997   ratio median = 0.998  10–90% = [0.948, 0.999]
+  SW L=4        vs exact:  Spearman = 0.9988   ratio median = 0.640  10–90% = [0.614, 0.652]
+  SW L=16       vs exact:  Spearman = 1.0000   ratio median = 0.637  10–90% = [0.635, 0.637]
+  SW L=64       vs exact:  Spearman = 1.0000   ratio median = 0.637  10–90% = [0.637, 0.637]
+  SW L=256      vs exact:  Spearman = 1.0000   ratio median = 0.637  10–90% = [0.637, 0.637]
+
+Saved plot + results to /n/home11/zimani/inference_loop/paper_plots/compare_losses/slicedW_vs_emd

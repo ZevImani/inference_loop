@@ -1,0 +1,131 @@
+\documentclass[reprint,onecolumn,amsmath,amssymb,aps,nofootinbib]{revtex4-2}
+
+\usepackage{float}
+\makeatletter
+% Apply revtex's float patch before algorithm.sty registers its float
+\let\float@end\float@end@ltx
+\let\newfloat\newfloat@ltx
+\makeatother
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{bbm}
+
+\begin{document}
+
+\begin{algorithm}[t]
+\caption{Differentiable LDM Generator $\mathrm{LDM}_\theta(\mathbf{p};\,I_\mathrm{prev},\tau)$}
+\label{alg:ldm}
+\begin{algorithmic}[1]
+
+\Require $\mathbf{p}$,\; DDIM steps $S{=}10$,\; noise schedule $\beta_t$ and $\bar\alpha_t=\prod_{t'=0}^{t}(1-\beta_{t'})$ for $t=0,\ldots,T{-}1$ ($T{=}1000$),\; latent scale $s_\mathrm{vae}$,\; bg.\ threshold $\delta{=}0.05$,\; momentum scale $s{=}500$~MeV,\; batch $B$;\; optionally a previous image $I_\mathrm{prev}$ and renoise timestep $\tau$
+
+\State $\mathbf{c} \gets f_\theta(\mathbf{p}/s)$ \Comment{learned conditioning}
+\If{$I_\mathrm{prev}$ \textbf{and} $\tau$ provided} \Comment{renoise: start near the previous image}
+    \State $\mathbf{z}_\mathrm{prev} \gets s_\mathrm{vae}\,\mathrm{Enc}_\theta(I_\mathrm{prev})$ \Comment{VAE-encode previous image [no grad]}
+    \For{$b=1,\ldots,B$}
+        \State $\boldsymbol\varepsilon_b\sim\mathcal{N}(\mathbf{0},\mathbbm{1})$ \Comment{independent noise per sample}
+        \State $\mathbf{z}_b \gets \sqrt{\bar\alpha_\tau}\,\mathbf{z}_\mathrm{prev} + \sqrt{1{-}\bar\alpha_\tau}\,\boldsymbol\varepsilon_b$ \Comment{forward-diffuse $\mathbf{z}_\mathrm{prev}$ to step $\tau$ in one shot}
+    \EndFor
+    \State $t_\mathrm{start}\gets\tau$
+\Else
+    \State $\mathbf{z}_b \sim \mathcal{N}(\mathbf{0},\mathbbm{1}),\quad b=1,\ldots,B$
+    \State $t_\mathrm{start}\gets T{-}1$
+\EndIf
+\State $(t_1,\ldots,t_S)\gets\bigl\lfloor\mathrm{linspace}(t_\mathrm{start},\,0,\,S)\bigr\rfloor$ \Comment{always $S$ steps; spacing $\approx t_\mathrm{start}/(S{-}1)$ shrinks with $\tau$}
+\For{$i=1,\ldots,S{-}1$} \Comment{DDIM reverse diffusion ($\eta{=}0$)}
+    \State $\hat{\boldsymbol\varepsilon} \gets \boldsymbol\varepsilon_\theta(\mathbf{z}_b,\,t_i,\,\mathbf{c})$ \Comment{predict noise}
+    \State $\hat{\mathbf{z}}_0 \gets \bigl(\mathbf{z}_b - \sqrt{1{-}\bar\alpha_{t_i}}\,\hat{\boldsymbol\varepsilon}\bigr)/\sqrt{\bar\alpha_{t_i}}$ \Comment{predicted clean latent}
+    \State $\mathbf{z}_b \gets \sqrt{\bar\alpha_{t_{i+1}}}\,\hat{\mathbf{z}}_0 + \sqrt{1{-}\bar\alpha_{t_{i+1}}}\,\hat{\boldsymbol\varepsilon}$ \Comment{deterministic step to $t_{i+1}$}
+\EndFor
+\State $\hat{I}_b \gets \mathrm{Dec}_\theta(\mathbf{z}_b/s_\mathrm{vae})$ \Comment{undo latent scaling}
+\State $\hat{I}_b[\hat{I}_b<\delta] \gets 0$ \Comment{zero background pixels}
+\State \Return $\{\hat{I}_b\}_{b=1}^{B}$
+
+\end{algorithmic}
+\end{algorithm}
+
+\begin{algorithm}[t]
+\caption{Earth Mover's Distance $\mathrm{EMD}(\hat{I},I_0)$}
+\label{alg:emd}
+\begin{algorithmic}[1]
+
+\Require Generated image $\hat{I}\in\mathbb{R}^{H\times W}$,\; target image $I_0\in\mathbb{R}^{H\times W}$,\; entropic regularization $\lambda{=}0.01$
+
+\State $\mathbf{x}_k \gets (i,j)$ for each pixel, $k=1,\ldots,N$,\; $N=HW$ \Comment{pixel grid: centre coordinates in pixel units}
+\State $C_{kl} \gets \|\mathbf{x}_k-\mathbf{x}_l\|_2$ \Comment{cost of moving unit mass from pixel $k$ to pixel $l$}
+\State $a_k \gets \hat{I}_k\big/\textstyle\sum_{k'}\hat{I}_{k'}$ \Comment{generated image as a probability distribution on the grid}
+\State $b_l \gets I_{0,l}\big/\textstyle\sum_{l'}I_{0,l'}$ \Comment{target image as a probability distribution on the grid}
+\Function{OT$_\lambda$}{$\mathbf{a},\mathbf{b}$}
+    \State $\mathbf{f},\mathbf{g}\gets\mathbf{0}$ \Comment{dual potentials, one value per pixel}
+    \Repeat \Comment{log-domain Sinkhorn iterations}
+        \State $f_k \gets -\lambda\log\textstyle\sum_l b_l\exp\bigl((g_l - C_{kl})/\lambda\bigr)$
+        \State $g_l \gets -\lambda\log\textstyle\sum_k a_k\exp\bigl((f_k - C_{kl})/\lambda\bigr)$
+    \Until{converged}
+    \State \Return $\textstyle\sum_k a_k f_k + \sum_l b_l g_l$ \Comment{$\approx\min_\pi\sum_{kl}\pi_{kl}C_{kl}$ over transport plans $\pi$ from $\mathbf{a}$ to $\mathbf{b}$}
+\EndFunction
+\State \Return $\mathrm{OT}_\lambda(\mathbf{a},\mathbf{b}) - \tfrac12\mathrm{OT}_\lambda(\mathbf{a},\mathbf{a}) - \tfrac12\mathrm{OT}_\lambda(\mathbf{b},\mathbf{b})$ \Comment{debiased: zero when $\mathbf{a}=\mathbf{b}$}
+
+\end{algorithmic}
+\end{algorithm}
+
+\begin{algorithm}[t]
+\caption{Single Proton Gradient Descent Inference}
+\label{alg:single_track}
+\begin{algorithmic}[1]
+
+\Require target image $I_0$,\; initial guess $\mathbf{p}^{(0)}$,\; iterations $N_\mathrm{iter}{=}40$,\; batch $B{=}32$,\; learning rate $\eta_0{=}0.1$ decaying to $\eta_{\min}{=}10^{-3}$,\; gradient clip $G_{\max}{=}1$,\; tolerance $\ell_\mathrm{tol}{=}0.05$,\; $s{=}500$~MeV;\; optionally initial and final renoise timesteps $T{-}1\geq\tau_0\geq\tau_{\min}\geq1$ with schedule $w_n\in[0,1]$: constant $1$, linear $1-\frac{n-1}{N_\mathrm{iter}-1}$, cosine $\frac12\bigl(1+\cos\pi\frac{n-1}{N_\mathrm{iter}-1}\bigr)$, or LR-tracking $\frac{\eta_n-\eta_{\min}}{\eta_0-\eta_{\min}}$
+
+\State $\tilde{\mathbf{p}} \gets \mathbf{p}^{(0)}/s$ \Comment{optimize the normalized momentum $\tilde{\mathbf{p}}\in\mathbb{R}^3$}
+\State $\ell^*\gets\mathrm{EMD}\bigl(\mathrm{LDM}_\theta(\mathbf{p}^{(0)}),\,I_0\bigr)$ \Comment{baseline: one sample, 50 DDIM steps}
+\State $\tilde{\mathbf{p}}^*\gets\tilde{\mathbf{p}}$,\; $I_\mathrm{prev}\gets\mathrm{None}$,\; $\tau\gets\mathrm{None}$
+\For{$n=1,\ldots,N_\mathrm{iter}$}
+    \State $\eta_n \gets \eta_{\min} + \tfrac12(\eta_0-\eta_{\min})\bigl(1+\cos(\pi\,(n{-}1)/N_\mathrm{iter})\bigr)$ \Comment{cosine learning-rate schedule}
+    \If{$\tau_0$ provided}
+        \State $\tau \gets \bigl\lfloor\tau_{\min} + (\tau_0-\tau_{\min})\,w_n\bigr\rfloor$ \Comment{renoise timestep, decays from $\tau_0$ toward $\tau_{\min}$}
+    \EndIf
+    \State $\{\hat{I}_b\}_{b=1}^B \gets \mathrm{LDM}_\theta(s\tilde{\mathbf{p}};\,I_\mathrm{prev},\tau)$ \Comment{$B$ stochastic samples (Alg.~\ref{alg:ldm})}
+    \State $\ell_b \gets \mathrm{EMD}(\hat{I}_b,I_0)$,\; $b=1,\ldots,B$ \Comment{Alg.~\ref{alg:emd}}
+    \State $L \gets \tfrac{1}{B}\textstyle\sum_b \ell_b$ \Comment{Monte Carlo estimate of the expected loss}
+    \State $\mathbf{g} \gets \partial L/\partial\tilde{\mathbf{p}}$ \Comment{backpropagation through Alg.~\ref{alg:emd} and Alg.~\ref{alg:ldm}}
+    \If{$\|\mathbf{g}\|>G_{\max}$}
+        \State $\mathbf{g}\gets G_{\max}\,\mathbf{g}/\|\mathbf{g}\|$ \Comment{clip gradient norm}
+    \EndIf
+    \State $b^*\gets\arg\min_b\ell_b$
+    \If{$\ell_{b^*}<\ell^*$}
+        \State $\ell^*\gets\ell_{b^*}$,\; $\tilde{\mathbf{p}}^*\gets\tilde{\mathbf{p}}$ \Comment{keep the best momentum so far}
+    \EndIf
+    \If{$\tau_0$ provided}
+        \State $I_\mathrm{prev}\gets\hat{I}_{b^*}$ \Comment{best image seeds the next iteration's renoise}
+    \EndIf
+    \State $\tilde{\mathbf{p}} \gets \mathrm{AdamW}(\tilde{\mathbf{p}},\,\mathbf{g};\,\eta_n)$ \Comment{PyTorch defaults: $\beta_1{=}0.9$, $\beta_2{=}0.999$, weight decay $0.01$}
+    \If{$\ell^*<\ell_\mathrm{tol}$}
+        \State \textbf{break}
+    \EndIf
+\EndFor
+\State \Return $\mathbf{p}^*\gets s\,\tilde{\mathbf{p}}^*$
+
+\end{algorithmic}
+\end{algorithm}
+
+\begin{algorithm}[t]
+\caption{Double-Track Gradient Descent Inference}
+\label{alg:double_track}
+\begin{algorithmic}[1]
+
+\Require $I_0$ (superposition of two tracks),\; $\mathbf{p}_1^{(0)},\mathbf{p}_2^{(0)}$,\; hyperparameters as in Alg.~\ref{alg:single_track}
+
+\State $\tilde{\mathbf{p}}_k\gets\mathbf{p}_k^{(0)}/s$ [\texttt{requires\_grad}], $k{=}1,2$;\quad init separate $\mathcal{O}_1,\mathcal{O}_2$ + cosine LR schedules
+\State $\ell^*\gets\mathrm{EMD}\bigl(\mathrm{LDM}_\theta(s\tilde{\mathbf{p}}_1)+\mathrm{LDM}_\theta(s\tilde{\mathbf{p}}_2),\,I_0\bigr)$ [no grad];\quad $(\tilde{\mathbf{p}}_1^*,\tilde{\mathbf{p}}_2^*)\gets(\tilde{\mathbf{p}}_1,\tilde{\mathbf{p}}_2)$
+\For{$t=1$ \textbf{to} $T$}
+    \State $\{\hat{I}_{k,i}\}_{i=1}^B\gets\mathrm{LDM}_\theta(s\tilde{\mathbf{p}}_k)$,\; $k{=}1,2$ \Comment{$B$ independent samples per track}
+    \State $\hat{I}_i\gets\hat{I}_{1,i}+\hat{I}_{2,i}$;\quad $\ell_i\gets\mathrm{EMD}(\hat{I}_i,I_0)$;\quad $\bigl(\tfrac{1}{B}\textstyle\sum_i\ell_i\bigr)\texttt{.backward()}$
+    \State Per-track clip $\nabla\tilde{\mathbf{p}}_k$;\quad $\mathcal{O}_k\texttt{.step()}$;\quad LR step,\; $k{=}1,2$
+    \State $i^*\gets\arg\min_i\ell_i$;\quad \textbf{if}\enspace $\ell_{i^*}<\ell^*$:\enspace $(\tilde{\mathbf{p}}_1^*,\tilde{\mathbf{p}}_2^*)\gets(\tilde{\mathbf{p}}_1,\tilde{\mathbf{p}}_2)$,\enspace $\ell^*\gets\ell_{i^*}$
+    \State \textbf{if}\enspace $\ell^*<\ell_\mathrm{tol}$:\enspace \textbf{break}
+\EndFor
+\State \Return $(\mathbf{p}_1^*,\mathbf{p}_2^*)\gets(s\tilde{\mathbf{p}}_1^*,\,s\tilde{\mathbf{p}}_2^*)$
+
+\end{algorithmic}
+\end{algorithm}
+
+\end{document}

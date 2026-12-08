@@ -1,0 +1,151 @@
+NVIDIA A100-SXM4-80GB, 81920 MiB
+Device: cuda
+
+Using 100 val targets from 121 batch files in /n/holystore01/LABS/iaifi_lab/Users/zimani/datasets/edep_protons64_xy_xz
+  |p| range 311–444 MeV/c, lit pixels (xy + xz) 50–167
+Loading LDM...
+LDM loaded.
+
+  event    1/100     0.1 min elapsed, ~ 12.9 min left
+  event    5/100     0.6 min elapsed, ~ 12.1 min left
+  event   10/100     1.3 min elapsed, ~ 11.4 min left
+  event   15/100     1.9 min elapsed, ~ 10.8 min left
+  event   20/100     2.5 min elapsed, ~ 10.1 min left
+  event   25/100     3.2 min elapsed, ~  9.5 min left
+  event   30/100     3.8 min elapsed, ~  8.8 min left
+  event   35/100     4.4 min elapsed, ~  8.2 min left
+  event   40/100     5.0 min elapsed, ~  7.6 min left
+  event   45/100     5.7 min elapsed, ~  6.9 min left
+  event   50/100     6.3 min elapsed, ~  6.3 min left
+  event   55/100     6.9 min elapsed, ~  5.7 min left
+  event   60/100     7.6 min elapsed, ~  5.0 min left
+  event   65/100     8.2 min elapsed, ~  4.4 min left
+  event   70/100     8.8 min elapsed, ~  3.8 min left
+  event   75/100     9.4 min elapsed, ~  3.1 min left
+  event   80/100    10.1 min elapsed, ~  2.5 min left
+  event   85/100    10.7 min elapsed, ~  1.9 min left
+  event   90/100    11.3 min elapsed, ~  1.3 min left
+  event   95/100    12.0 min elapsed, ~  0.6 min left
+  event  100/100    12.6 min elapsed, ~  0.0 min left
+
+Saved /n/home11/zimani/inference_loop/paper_plots/compare_losses/slicedW_vs_emd/threshold/sw_threshold_dual_pct_results.npz
+
+Loaded /n/home11/zimani/inference_loop/paper_plots/compare_losses/slicedW_vs_emd/threshold/sw_threshold_dual_pct_results.npz:  100 events × 4 modes × 10 offsets × batch 32  (SW n_proj=64)
+  dual projection: losses are L(xy) + L(xz), paired by batch index
+
+── 1. Noise floor (δ = 0, best of batch) ──
+  EMD  median 0.0822   10–90% [0.0288, 0.5601]
+  SW   median 0.2377   10–90% [0.1280, 0.5876]
+  EMD  per view at the best summed sample: xy median 0.0349   xz median 0.0383
+  SW   per view at the best summed sample: xy median 0.1094   xz median 0.1175
+  P(EMD < 0.056 [old] | δ = 0) = 0.35
+  P(EMD < 0.0165 [new] | δ = 0) = 0.03
+  P(SW < 0.14 [old] | δ = 0) = 0.13
+  P(SW < 0.064 [new] | δ = 0) = 0.01
+    ← fraction of events where the truth itself would 'converge'
+
+── 2. SW threshold equivalent to EMD = 0.056 (pooled over modes) ──
+  quantile   pass fraction 0.114  →  SW = 0.1882
+  agreement  matches EMD decision on 97.4% of (event, mode, δ)  →  SW = 0.1808
+
+── 2. SW threshold equivalent to EMD = 0.0165 (pooled over modes) ──
+  quantile   pass fraction 0.007  →  SW = 0.0889
+  agreement  matches EMD decision on 99.8% of (event, mode, δ)  →  SW = 0.0857
+
+── 3. Separating δ ≤ 1 from δ ≥ 5 % of |p| (best of batch) ──
+  EMD Δpx    Youden thr = 0.3648   P(pass | close) = 0.88   P(pass | far) = 0.08
+  EMD Δpy    Youden thr = 0.2689   P(pass | close) = 0.84   P(pass | far) = 0.11
+  EMD Δpz    Youden thr = 0.2502   P(pass | close) = 0.82   P(pass | far) = 0.07
+  EMD Δ|p|   Youden thr = 0.5729   P(pass | close) = 0.92   P(pass | far) = 0.03
+  EMD all    Youden thr = 0.3708   P(pass | close) = 0.87   P(pass | far) = 0.10
+  EMD Δpx    FPR<0.01 thr = 0.0780   P(pass | close) = 0.41   P(pass | far) = 0.008
+  EMD Δpy    FPR<0.01 thr = 0.0378   P(pass | close) = 0.16   P(pass | far) = 0.008
+  EMD Δpz    FPR<0.01 thr = 0.0672   P(pass | close) = 0.37   P(pass | far) = 0.008
+  EMD Δ|p|   FPR<0.01 thr = 0.3275   P(pass | close) = 0.84   P(pass | far) = 0.008
+  EMD all    FPR<0.01 thr = 0.0734   P(pass | close) = 0.39   P(pass | far) = 0.009
+  SW  Δpx    Youden thr = 0.6406   P(pass | close) = 0.93   P(pass | far) = 0.12
+  SW  Δpy    Youden thr = 0.5554   P(pass | close) = 0.91   P(pass | far) = 0.17
+  SW  Δpz    Youden thr = 0.5576   P(pass | close) = 0.90   P(pass | far) = 0.14
+  SW  Δ|p|   Youden thr = 0.7749   P(pass | close) = 0.94   P(pass | far) = 0.03
+  SW  all    Youden thr = 0.5554   P(pass | close) = 0.90   P(pass | far) = 0.11
+  SW  Δpx    FPR<0.01 thr = 0.2479   P(pass | close) = 0.50   P(pass | far) = 0.008
+  SW  Δpy    FPR<0.01 thr = 0.1491   P(pass | close) = 0.18   P(pass | far) = 0.008
+  SW  Δpz    FPR<0.01 thr = 0.1872   P(pass | close) = 0.29   P(pass | far) = 0.008
+  SW  Δ|p|   FPR<0.01 thr = 0.5150   P(pass | close) = 0.85   P(pass | far) = 0.008
+  SW  all    FPR<0.01 thr = 0.2092   P(pass | close) = 0.37   P(pass | far) = 0.009
+
+  P(converged | Δpx):
+    threshold              δ =     0    0.5      1      2      3      5    7.5     10     15     20
+    EMD old 0.0560              0.35   0.29   0.24   0.14   0.07   0.00   0.01   0.00   0.00   0.00
+    EMD new 0.0165              0.03   0.05   0.01   0.00   0.01   0.00   0.00   0.00   0.00   0.00
+    EMD Youden 0.3708           0.86   0.91   0.87   0.80   0.59   0.32   0.10   0.02   0.00   0.00
+    EMD FPR cap 0.0734          0.46   0.39   0.32   0.26   0.09   0.01   0.01   0.00   0.00   0.00
+    SW old 0.1400               0.13   0.15   0.12   0.06   0.03   0.00   0.00   0.00   0.00   0.00
+    SW new 0.0640               0.01   0.01   0.00   0.00   0.00   0.00   0.00   0.00   0.00   0.00
+    SW Youden 0.5554            0.89   0.93   0.91   0.79   0.57   0.36   0.12   0.04   0.00   0.00
+    SW FPR cap 0.2092           0.40   0.37   0.31   0.26   0.08   0.01   0.01   0.00   0.00   0.00
+
+  P(converged | Δpy):
+    threshold              δ =     0    0.5      1      2      3      5    7.5     10     15     20
+    EMD old 0.0560              0.35   0.32   0.29   0.19   0.10   0.05   0.01   0.00   0.00   0.00
+    EMD new 0.0165              0.03   0.02   0.00   0.01   0.00   0.00   0.00   0.00   0.00   0.00
+    EMD Youden 0.3708           0.86   0.91   0.86   0.86   0.78   0.49   0.20   0.10   0.04   0.01
+    EMD FPR cap 0.0734          0.46   0.42   0.34   0.24   0.12   0.10   0.01   0.00   0.00   0.00
+    SW old 0.1400               0.13   0.18   0.15   0.09   0.05   0.02   0.00   0.00   0.00   0.00
+    SW new 0.0640               0.01   0.00   0.00   0.00   0.00   0.00   0.00   0.00   0.00   0.00
+    SW Youden 0.5554            0.89   0.95   0.89   0.84   0.74   0.45   0.19   0.13   0.05   0.01
+    SW FPR cap 0.2092           0.40   0.42   0.34   0.21   0.13   0.09   0.02   0.00   0.00   0.00
+
+  P(converged | Δpz):
+    threshold              δ =     0    0.5      1      2      3      5    7.5     10     15     20
+    EMD old 0.0560              0.35   0.28   0.29   0.20   0.12   0.03   0.00   0.00   0.00   0.00
+    EMD new 0.0165              0.03   0.04   0.01   0.00   0.00   0.00   0.00   0.00   0.00   0.00
+    EMD Youden 0.3708           0.86   0.90   0.85   0.78   0.64   0.41   0.15   0.08   0.02   0.01
+    EMD FPR cap 0.0734          0.46   0.34   0.41   0.27   0.13   0.06   0.00   0.00   0.00   0.00
+    SW old 0.1400               0.13   0.14   0.17   0.08   0.05   0.01   0.00   0.00   0.00   0.00
+    SW new 0.0640               0.01   0.00   0.00   0.00   0.00   0.00   0.00   0.00   0.00   0.00
+    SW Youden 0.5554            0.89   0.92   0.89   0.77   0.66   0.40   0.19   0.10   0.02   0.01
+    SW FPR cap 0.2092           0.40   0.35   0.38   0.22   0.12   0.06   0.00   0.00   0.00   0.00
+
+  P(converged | Δ|p|):
+    threshold              δ =     0    0.5      1      2      3      5    7.5     10     15     20
+    EMD old 0.0560              0.35   0.29   0.18   0.04   0.00   0.00   0.00   0.00   0.00   0.00
+    EMD new 0.0165              0.03   0.02   0.00   0.00   0.00   0.00   0.00   0.00   0.00   0.00
+    EMD Youden 0.3708           0.86   0.88   0.86   0.66   0.36   0.06   0.00   0.00   0.00   0.00
+    EMD FPR cap 0.0734          0.46   0.40   0.26   0.12   0.00   0.00   0.00   0.00   0.00   0.00
+    SW old 0.1400               0.13   0.12   0.08   0.02   0.00   0.00   0.00   0.00   0.00   0.00
+    SW new 0.0640               0.01   0.00   0.00   0.00   0.00   0.00   0.00   0.00   0.00   0.00
+    SW Youden 0.5554            0.89   0.91   0.84   0.58   0.25   0.07   0.00   0.00   0.00   0.00
+    SW FPR cap 0.2092           0.40   0.38   0.27   0.10   0.00   0.00   0.00   0.00   0.00   0.00
+
+  Operating points, all modes pooled (close δ ≤ 1, far δ ≥ 5 % of |p|):
+    EMD old 0.0560          P(pass | close) = 0.30   P(pass | far) = 0.005   P(pass | δ = 0) = 0.35
+    EMD new 0.0165          P(pass | close) = 0.02   P(pass | far) = 0.000   P(pass | δ = 0) = 0.03
+    EMD Youden 0.3708       P(pass | close) = 0.87   P(pass | far) = 0.101   P(pass | δ = 0) = 0.86
+    EMD FPR cap 0.0734      P(pass | close) = 0.39   P(pass | far) = 0.009   P(pass | δ = 0) = 0.46
+    SW old 0.1400           P(pass | close) = 0.14   P(pass | far) = 0.002   P(pass | δ = 0) = 0.13
+    SW new 0.0640           P(pass | close) = 0.00   P(pass | far) = 0.000   P(pass | δ = 0) = 0.01
+    SW Youden 0.5554        P(pass | close) = 0.90   P(pass | far) = 0.107   P(pass | δ = 0) = 0.89
+    SW FPR cap 0.2092       P(pass | close) = 0.37   P(pass | far) = 0.009   P(pass | δ = 0) = 0.40
+
+── 4. By target track length (lit pixels xy + xz, 3 quantile bins; all modes pooled) ──
+    lit px       n  EMD floor  SW floor  EMD Youden SW Youden  EMD FPRcap SW FPRcap  SW equiv  P(EMD<.0165|0) P(EMD<.0165|far)
+    50–78       33     0.0411    0.1664      0.1774    0.3565      0.0475    0.1592    0.0857          0.09           0.00
+    78–103      33     0.0737    0.2160      0.3613    0.5576      0.0887    0.2301    0.0962          0.00           0.00
+    103–167     34     0.1512    0.3012      0.7068    0.8348      0.1507    0.3436    0.1386          0.00           0.00
+    (Youden / equivalent thresholds that shift a lot between bins → a single fixed threshold
+     treats short and long tracks differently.)
+
+── ROC: δ ≤ 1 (positive) vs δ ≥ 5 % of |p| (negative) ──
+  EMD xy+xz Δpx        AUC = 0.948
+  SW1 xy+xz Δpx        AUC = 0.954
+  EMD xy+xz Δpy        AUC = 0.915
+  SW1 xy+xz Δpy        AUC = 0.924
+  EMD xy+xz Δpz        AUC = 0.928
+  SW1 xy+xz Δpz        AUC = 0.936
+  EMD xy+xz Δ|p|       AUC = 0.976
+  SW1 xy+xz Δ|p|       AUC = 0.981
+  EMD xy+xz all modes  AUC = 0.941
+  SW1 xy+xz all modes  AUC = 0.947
+
+Saved plots to /n/home11/zimani/inference_loop/paper_plots/compare_losses/slicedW_vs_emd/threshold
