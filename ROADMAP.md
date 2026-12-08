@@ -58,18 +58,27 @@ Living goal tracker, maintained by `/infer-manage` (`.claude/skills/infer-manage
 - [ ] Dual kinked: the config exists, but there's no submit script.
 
 ### P8: Proton + electron events (TBD; needs code)
-- [ ] **Design the multi-particle fit.** Required changes:
+- **2026-12-08:** p+e code verified on GPU (job 27803).
+  - Single-particle and p+p fits are bit-identical to `639e775`.
+  - Smoke test passed: both hypotheses on both event sets, then rescore and report.
+  - The look-alike photons are matched (FINDINGS §5).
+  - Next: the full runs, `studies/submit_scripts/submit_pe_vs_photon.sh`.
+- [x] **Multi-particle fit** (2026-12-08, job 27803; design in `~/.claude/plans/tender-noodling-koala.md`): `inference.tracks=[proton,electron]` with one LDM per track, per-track mom_scale, KE bounds and renoise latent (each encoded by its own AE), and `init.method: pe`. Cost: 46–48 s/event, 16.1 GiB at batch 32 on a MIG slice (FINDINGS §6). The original requirements:
   - one `DifferentiableLDMGenerator` per track, with each track's own `Particle` constants, `mom_scale` and KE bounds;
   - per-track renoise latents, each encoded by that particle's own AE (the proton and electron AEs have different latent spaces, so a shared `z_clean` is wrong here);
   - a mixed initial guess (vertex for the electron, hull for the proton);
   - config: a per-track particle list.
   Two LDMs on one GPU need ~2× memory (check against FINDINGS §6). Write the design in plan mode before coding.
-- [ ] **Mixed dataset:** overlay val proton + val electron images at controlled opening angles. First check that both datasets put the vertex at the same pixel (electrons: corner (31.5, 31.5)). The `angles` dataset builder is the template.
+- [x] **Mixed dataset** (2026-12-08): `datasets/pe_dataset/build_pe_dataset.py` → `pe_val.npz`, 128 p+e overlays from val batches 100–139, 64 at a 3D angle < 10° and 64 at 10–90°. Checked: proton, electron and photon val images all share the vertex (31.5, 31.5), the axes and MeV units. Edep: p+e 73–149 MeV, photons < ~70 MeV (5–95%).
 - [ ] Choose the shared λ (D7: one loss for all particles). Protons prefer suw1 λ=3, electrons λ=10. A λ scan on both particles with the same metric would settle it, and the loss-at-truth study (P7b) may decide it.
 
 ### P9: Particle-hypothesis comparison (TBD; needs P8 and the photon LDM)
 - [ ] **Model-order study** (D6). Fit known 1-, 2- and 3-track events with 1, 2 and 3 tracks, and plot the loss drop from n to n+1 tracks. Calibrate the "elbow" threshold on these events and report a confusion matrix of chosen vs true order against opening angle. Start with protons (p+p data and code exist); this needs no new particle types.
 - [ ] **Equal-order comparison** (γ vs e+p): compare against each type's calibrated loss distribution, since the floors differ.
+  - 2026-12-08: set up with SW1 look-alike photons for the 64 co-linear p+e overlays.
+  - Metric: fresh-sample rescoring of both hypotheses (`hypothesis_rescore.py`, which also scores at the truth for the per-type floors).
+  - User decisions: SW1 (shape) is the headline, and suw1 is the energy-aware upper bound; the hypotheses are γ and p+e only.
+  - Waiting on the full runs.
 - [ ] Hypothesis set: γ, e, p, p+e, p+p. The headline ambiguity is e + overlapping p vs γ, as a function of opening angle.
 - [ ] Decide whether this replaces the planned `particle_identifier/` (empty folder; blob-based particle-type guess idea from 2026-11-11).
 

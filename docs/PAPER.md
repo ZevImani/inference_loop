@@ -89,14 +89,14 @@ Use the same evaluation as the first paper (SSNet, FID, charge, length and width
 Needs new code (see ROADMAP pillar 7): one generator per track, per-track particle constants and KE bounds, a per-track renoise latent (the two AEs have different latent spaces), mixed initial guesses, and a mixed p+e dataset.
 | Claim | Figure / table | Script / source | Status |
 |---|---|---|---|
-| p + e from a common vertex: both momenta recovered vs opening angle | As §6 | ✗ | ✗ |
+| p + e from a common vertex: both momenta recovered vs opening angle | As §6 | `pe_vs_photon_report.py` (accuracy table) on `pe_*_pe128_hpe` | ~ (code and data ready 2026-12-08; full runs pending) |
 | One loss for both particles (protons prefer suw1 λ=3, electrons λ=10) | Ablation | ✗ | ✗ |
 
 ## 9. Particle-hypothesis comparison (TBD)
 | Claim | Figure / table | Script / source | Status |
 |---|---|---|---|
 | **Model order from the loss** (D6): 1→2 tracks gives a large loss drop on a 2-track image, while 2→3 adds little. The elbow picks the number of tracks | Loss vs number of fitted tracks for known 1/2/3-track events; confusion matrix of chosen vs true order vs opening angle | ✗ (p+p first: data and code exist) | ✗ |
-| Particle type at equal order: does e + an overlapping p look like a γ (e⁺e⁻ V)? At which opening angles does it fail? | Example events + per-type loss distributions | ✗ | ✗ (needs the photon LDM) |
+| Particle type at equal order: does e + an overlapping p look like a γ (e⁺e⁻ V)? At which opening angles does it fail? | Example events + per-type loss distributions; ΔL = L(γ) − L(p+e) vs angle, AUC vs SW1-matched photons | `match_photons.py`, `hypothesis_rescore.py`, `pe_vs_photon_report.py` | ~ (smoke-tested 2026-12-08; full runs pending. Shape-only SW1 is the headline: photons deposit < ~70 MeV vs 73–149 for p+e, so energy alone separates them) |
 | Calibration: the elbow threshold is set on events of known order. Type comparisons use per-type loss distributions, since the loss floor differs by particle (the electron SW floor at truth is ~10× the proton one). One loss for all particles (D7) | Method text | ✗ | ✗ |
 
 ## 10. Cost, limitations, outlook

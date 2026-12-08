@@ -214,6 +214,23 @@ python studies/study_scripts/ldm_check.py --particle electron    # the same chec
 
 It compares real and generated images at the same momenta (deposited energy / |p|, extent, near-vertex energy, and the initial guess's direction error on both). It scans the loss on the inference path over |p| × 0.5–1.5 and rotations of 10–40° around the truth, for SW1 and suw1 λ = 3, 10. It also times one gradient step.
 
+### Mixed particles: proton + electron
+
+`tracks: [proton, electron]` fits one track per listed particle to the same image. The image model is the sum of the tracks' generated images. Each track uses its own LDM (`models.<particle>`), its own momentum normalisation and its own KE bounds. The bounds come from `optimizer.ke_*` for tracks of `particle`, and from `configs/inference/particles/<p>.yaml` for the others (proton 40–110 MeV, electron 8–110 MeV). Every other setting (loss, lr in normalised units, renoise) comes from the config as usual.
+
+- **Renoising:** each track keeps its own latent, encoded from its own best sample by its own autoencoder, because the AEs' latent spaces differ. Same-particle fits (e.g. p+p in the `angles` study) keep the shared latent of the summed image.
+- **Initial guess:** `init.method: pe` (only for `tracks: [proton, electron]`) splits the image at 1.5 MeV/pixel, a cut that keeps 86% of a proton's energy and almost none of an electron's. Proton: the energy-weighted direction of those pixels from the vertex, with |p| from their sum. Electron: the direction of the remaining pixels near the vertex, with sinθ and |p| from the electron vertex guess on the image clipped at 0.4 MeV. On the 128 `pe` overlays the median xy direction error is 1.7° (p) and 4.5° (e). `hull` and `vertex` reject mixed tracks.
+- **One hypothesis per run:** `tracks` also sets the number of fitted tracks, so the same events can be fitted under different hypotheses. If the hypothesis doesn't match the event, the per-event truth plots are skipped and the truth is still kept in `summary.npz`.
+
+```bash
+python studies/run_study.py -c pe n_events=128 inference.tracks=[proton,electron] inference.init.method=pe   # p+e hypothesis
+python studies/run_study.py -c pe n_events=128 inference.particle=photon inference.tracks=[photon]            # γ hypothesis
+python studies/study_scripts/hypothesis_rescore.py studies/results/<run> ...   # fresh-sample scores per hypothesis (GPU)
+python studies/study_scripts/pe_vs_photon_report.py --label sw --pe-hpe ... --pe-hg ... --g-hpe ... --g-hg ...
+```
+
+The p+e overlays come from `datasets/pe_dataset/build_pe_dataset.py`. Proton and electron val images share the vertex pixel, the axes and the MeV units, so their sum is a p+e event from one vertex. The look-alike photons are the SW1-nearest photons64 val events to the co-linear overlays (`studies/study_scripts/match_photons.py`). Photons deposit far less energy than p+e, so a mass-aware loss (suw1) separates the two on energy alone, while SW1 compares shape only.
+
 Studies nest these settings under `inference.`, for example `inference.optimizer.lr=0.05`.
 
 ## Running studies
@@ -253,6 +270,8 @@ python studies/run_study.py --plot_only  run_name=val128_default      # redraw s
 | `electron_dual` | One electron fit against both its xy and xz projections (`study: dual_proj`, `inference.particle: electron`) |
 | `photon_val` | Single photons from the photons64 validation set (`study: val`, `inference.particle: photon`) |
 | `photon_dual` | One photon fit against both its xy and xz projections (`study: dual_proj`, `inference.particle: photon`) |
+| `pe` | Proton + electron overlays from a common vertex, 128 events sorted by 3D opening angle (`data.angle_max` keeps the smaller angles); fit as p+e with `inference.tracks=[proton,electron]` |
+| `pe_photons` | Photons matched by SW1 shape to the co-linear p+e overlays, for the γ vs p+e hypothesis test |
 
 Electron and photon runs are named `<particle>_<prefix>_<timestamp>` by default. Any study can switch particles with `inference.particle=electron` (or `photon`), but its dataset has to match.
 

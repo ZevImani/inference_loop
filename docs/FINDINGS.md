@@ -86,11 +86,43 @@ First compiled 2026-11-29 from Claude's auto-memory notes and the README. Entrie
 
 ## 5. Dual projection, pz degeneracy, multi-track
 
+- **2026-12-08 · p+e overlays and SW1 look-alike photons** (no LDM fits yet; P8/P9). These are the inputs to the γ vs p+e hypothesis test.
+  - **Dataset:** `datasets/pe_dataset/pe_val.npz` from `build_pe_dataset.py`. 128 proton + electron overlays from val batches 100–139 (held out), paired on the true 3D opening angle: 64 at < 10° (1° bins) and 64 at 10–90° (10° bins).
+  - **Common conventions:** proton, electron and photon val images all start at the image centre (31.5, 31.5), share the (px→row, py→col) axes, and store MeV edep. So the summed image is a p+e event from one vertex.
+  - **Energy:** edep 5–95% is p+e 73–149 MeV, photons < ~70 MeV (only 3% of photons exceed 70). A mass-aware loss therefore separates γ from p+e on energy alone; SW1 (normalised) tests shape only.
+  - **Matching:** `studies/study_scripts/match_photons.py` (GPU job 27803) took, for each of the 64 co-linear overlays, the nearest of the 23,227 photons64 val events with edep ≥ 5 MeV by SW1, each photon used once. Median SW1, p10–p90:
+
+    | Pair | Median SW1 (p10–p90) |
+    |---|---|
+    | p+e vs matched γ | 0.90 (0.64–1.27) |
+    | p+e vs its own electron alone | 3.67 |
+    | p+e vs a random photon | 9.2 |
+
+    The normalised p+e image is dominated by the dense proton (~73 of ~105 MeV), and the matched photons follow it. They deposit a median 0.32× the p+e energy (E 27–89 MeV).
+  - Evidence: `datasets/pe_dataset/{build_pe_dataset.txt, plot_build_pe_dataset.png, pe_photon_matches.npz}` and `studies/study_plots/pe_vs_photon/{match_photons.txt, plot_match_photons.png}`. `[explore]`.
+- **2026-12-08 · Mixed-particle fit code verified** (`inference.tracks`, GPU job 27803).
+  - **Regression:** 1-track proton (`val`), 1-track electron (`electron_val`) and p+p (`angles`, shared-latent path) were each run on 2 events (seed 0, 12 steps) with the old code (`639e775`, git worktree) and the new code. `mom_path` and `dist_path` are **bit-identical**, and peak GPU memory is unchanged.
+  - **Smoke test:** 2 p+e and 2 matched-γ events, each under the γ and p+e hypotheses, then `hypothesis_rescore.py` and `pe_vs_photon_report.py` end to end. Outputs: `studies/temp_plots/pe_dev/results/smoke_*` and `studies/study_plots/pe_vs_photon/smoke/`. N = 2, so there are no conclusions.
+  - **`init.method: pe` on the 128 overlays** (CPU, no LDM), median errors:
+
+    | Track | xy direction | 3D direction, folded | \| \|p\| ratio − 1 \| |
+    |---|---|---|---|
+    | Proton | 1.7° | 22° | 0.06 |
+    | Electron | 4.5° (co-linear 6.0°, wide 3.4°) | 33° | 0.26 |
+
+    For reference, the electron vertex guess on the unmasked sum gets 9.8° xy, and 0.8° on the electron image alone. `[explore]`.
+
 - **2026-11-02 · Dual early stop.** The dual default `min_distance` was doubled (applied per view). Replay: dual val went from 33.8 to 20.2 steps at 0.28. Before that, dual fits stopped early in 59% of events vs 99% for single view.
 - **Aug–Sep 2026 · pz degeneracy.** Evidence: `paper_plots/pz_degeneracy/` (dataset, loss surface/valley, reco tests), `pzdegen_default`, `pzdegen_newton`. **Not logged → Backfill.**
 - **Two-track angle sweep 0–25°.** Evidence: `studies/results/angle_test_0to25deg` (pre-refactor era). **Not logged → Backfill.** Renoising caveat for multi-track: see `paper_plots/references/renoising_related_work.md`.
 
 ## 6. Cost
+
+- **2026-12-08 · p+e (two-LDM) fit cost** (A100 MIG 3g.20gb, batch 32, 40 steps, `min_distance=0`, job 27803).
+  - **p+e (proton + electron LDMs):** 46 s/event (SW), 48 s/event (suw1 λ10), peak GPU allocated 16.1 GiB (17.1 reserved), about 2× a single fit.
+  - **Single fits, same settings:** photon 22 s/event, 8.3 GiB; proton or electron 8.3 GiB; p+p (one shared LDM) 15.3 GiB.
+  - **Fixed costs:** LDM load ~45–60 s per process. Outputs ~0.3 MB/event.
+  - Logs: `studies/temp_plots/pe_dev/logs/{time_*,reg_*}.log`.
 
 - **2026-11-02 · Packing.** Run 4 single fits per A100 (GPU ~95% busy, each run 1.8× slower → 2.2× throughput), or 2 dual fits. MaxRSS: 4 packed single fits 6.5–7.9 GiB, 2 dual 3.66 GiB. 512 events at 4/GPU: val 1.6–4.0 h/run, kinked ≈ 1.7× val, dual (2/GPU) 6.1 h. Jobs 55479972, 56459723.
 - **2026-10-23 · Memory** (job 54933344, A100-80GB). Host RSS peaks at 3.13 GB in every config (checkpoint load), steady state 2.1–2.2 GB. GPU: default 9.8 GB; batch 8 → 3.5, 64 → 18.0; 2-track / dual 16.8. Evidence: `paper_plots/memory_tests/`.
