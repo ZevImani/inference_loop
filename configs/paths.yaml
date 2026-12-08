@@ -37,3 +37,5 @@ datasets:
   dual_kinked: datasets/kinked_tracks/kinked_tracks
   electron_val: /n/holystore01/LABS/iaifi_lab/Users/zimani/datasets/electrons64/val   # batch_N, batch_xz_N, batch_mom_N
   photon_val: /n/holystore01/LABS/iaifi_lab/Users/zimani/datasets/photons64/val       # same layout as electron_val
+  pe_val: datasets/pe_dataset/pe_val.npz                     # proton + electron overlays (build_pe_dataset.py)
+  pe_photons: datasets/pe_dataset/pe_photon_matches.npz      # SW1-nearest photons to the co-linear p+e (match_photons.py)

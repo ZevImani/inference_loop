@@ -1,0 +1,9 @@
+# Proton + electron overlays from a common vertex (datasets/pe_dataset/pe_val.npz, 128 events sorted by
+# 3D opening angle: 64 in 0–10°, 64 in 10–90°; sources are val batches 100–139, held out from tuning).
+# The fitted hypothesis is set by overrides:
+#   p+e : inference.tracks=[proton,electron] inference.init.method=pe
+#   γ   : inference.particle=photon inference.tracks=[photon]
+study: pe
+data:
+  path: ${paths.datasets.pe_val}
+  angle_max: null     # keep only events with a 3D opening angle below this (deg), e.g. 10 for the co-linear set
