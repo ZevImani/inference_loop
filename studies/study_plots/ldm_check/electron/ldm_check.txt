@@ -1,0 +1,47 @@
+LDM check: electron  (2026-12-01 13:14)
+config     /n/home11/zimani/inference_loop/latent-diffusion/configs/latent-diffusion/electrons64-ldm-kl.yaml
+checkpoint /n/holystore01/LABS/iaifi_lab/Users/zimani/ldm_ckpts/electrons64_cLDM/checkpoints/epoch=000150.ckpt  (modified Tue Nov  3 07:44:54 2026)
+mom_scale 100.0, pixel cut 0.005 MeV, mass 0.51099895
+training data module ldm.data.protons64.electrons64Train, params {'in_memory': True} (mom_scale must equal the module's; class default if not listed)
+data /n/holystore01/LABS/iaifi_lab/Users/zimani/datasets/electrons64/val, event_offset 0
+
+A. Fidelity at matched momenta: 512 events, one full-DDIM sample each (50 steps, 16 s)
+   observable                            real median  gen median  gen/real    KS D      KS p
+   deposited fraction  Σ/|p|                   0.619       0.625     1.011   0.064      0.24
+   lit pixels (> 0)                          109.000     131.000     1.202   0.277   9.7e-18
+   extent (px, > 0.05 MeV)                    32.627      32.164     0.986   0.064      0.24
+   energy within 2 px of centre (MeV)          1.419       1.433     1.010   0.039      0.83
+   near-empty (Σ < 0.1|p|): real 0.2%, generated 0.0%
+   event-matched corr of deposited fraction (real vs gen at the same p): 0.594
+     |p|   0–40 : Σ/|p| real 0.884, gen 0.857 (176 events)
+     |p|  40–70 : Σ/|p| real 0.554, gen 0.602 (173 events)
+     |p|  70–999: Σ/|p| real 0.404, gen 0.382 (163 events)
+   initial-guess xy direction error (median / 68% / <15°): real 0.95° / 1.79° / 95.1%; generated 1.59° / 2.51° / 96.3%
+   (generated ≈ real means the LDM puts the shower where the momentum points)
+
+B. Loss landscape on the inference path: 16 events, 32 samples per point, 10 DDIM steps (81 s)
+   sw        mean |p| scan, median L(s)/L(1): 0.5:1.60 0.625:1.37 0.75:1.21 0.875:1.08 1:1.00 1.25:0.93 1.5:0.91
+                  argmin of the scan at s = 1: 19%, within 0.875–1.25: 50%, median argmin 1.375
+                  rotation, median L/L(truth): 10°:1.07 20°:1.11 40°:2.19;  L(truth) < L(initial guess) in 56% of events
+   sw        best |p| scan, median L(s)/L(1): 0.5:1.90 0.625:1.43 0.75:1.14 0.875:1.06 1:1.00 1.25:0.97 1.5:1.00
+                  argmin of the scan at s = 1: 25%, within 0.875–1.25: 62%, median argmin 1.25
+                  rotation, median L/L(truth): 10°:1.09 20°:1.30 40°:2.46;  L(truth) < L(initial guess) in 62% of events
+   suw1_l3   mean |p| scan, median L(s)/L(1): 0.5:1.22 0.625:1.12 0.75:1.06 0.875:1.02 1:1.00 1.25:0.98 1.5:0.97
+                  argmin of the scan at s = 1: 25%, within 0.875–1.25: 56%, median argmin 1.25
+                  rotation, median L/L(truth): 10°:1.06 20°:1.08 40°:1.75;  L(truth) < L(initial guess) in 69% of events
+   suw1_l3   best |p| scan, median L(s)/L(1): 0.5:1.45 0.625:1.25 0.75:1.14 0.875:1.04 1:1.00 1.25:0.96 1.5:0.97
+                  argmin of the scan at s = 1: 12%, within 0.875–1.25: 56%, median argmin 1.25
+                  rotation, median L/L(truth): 10°:1.11 20°:1.18 40°:2.11;  L(truth) < L(initial guess) in 56% of events
+   suw1_l10  mean |p| scan, median L(s)/L(1): 0.5:1.38 0.625:1.21 0.75:1.11 0.875:1.03 1:1.00 1.25:0.99 1.5:1.01
+                  argmin of the scan at s = 1: 25%, within 0.875–1.25: 56%, median argmin 1.125
+                  rotation, median L/L(truth): 10°:1.06 20°:1.06 40°:1.69;  L(truth) < L(initial guess) in 50% of events
+   suw1_l10  best |p| scan, median L(s)/L(1): 0.5:2.15 0.625:1.52 0.75:1.42 0.875:1.22 1:1.00 1.25:0.91 1.5:0.86
+                  argmin of the scan at s = 1: 19%, within 0.875–1.25: 38%, median argmin 1.5
+                  rotation, median L/L(truth): 10°:1.02 20°:1.17 40°:2.22;  L(truth) < L(initial guess) in 69% of events
+   (the minimum should sit at s = 1 and rotations should cost; SW1 normalises the total energy
+    away, so a flat SW |p| scan with a sloped suw1 scan is expected)
+
+C. Gradient at the initial guess (suw1 λ=10, 32 samples, no renoise): finite and non-zero
+   dL/d(p/mom_scale) per event: [[41.8805, -10.0458, 0.2909], [14.6812, 2.2356, 7.2452], [-3.7988, 7.184, -0.0871], [-4.7554, 0.7413, 5.6944]]
+   time per forward + backward: 1.09 s (first call 1.44 s; inference with renoise is faster per step, see FINDINGS §6)
+

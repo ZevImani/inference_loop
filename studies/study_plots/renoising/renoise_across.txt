@@ -1,0 +1,30 @@
+Renoising configs across datasets
+Δ% = paired change in the dataset's accuracy metric vs its own no-renoise run, as % of that run's
+mean error (negative = better), ± paired SEM; tN.NN = time per event / no renoise (packing-
+dependent). Ranked by the worst dataset, then the mean, over the datasets each config was run on.
+
+Coverage (what has finished):
+  val512           val (512, xy)              ranked on |Δp_xy|  no renoise: yes  at ms2: constant 10/10, step 45/45, lr  0/45;  min_steps run: 2, 3, 4, 6, 10
+  kinked512        kinked (512, xy), first 256 events ranked on |Δp_xy|  no renoise: yes  at ms2: constant  6/10, step  6/45, lr  3/45;  min_steps run: 2, 4, 10
+
+Configs run on at least 2 datasets (those on more datasets first):
+config                    worst %  mean %                  val512               kinked512
+-----------------------------------------------------------------------------------------
+constant 1.0                 -0.8    -0.8        -0.8 ± 0.6 t1.23        -0.8 ± 0.5 t0.93
+step 1.0→0.7                 -0.1    -3.2        -0.1 ± 0.6 t1.33        -6.3 ± 0.6 t0.86
+constant 0.7                 +0.3    -3.4        +0.3 ± 0.7 t0.97        -7.1 ± 0.8 t0.84
+step 1.0→0.5                 +0.4   -11.1        +0.4 ± 0.7 t1.25       -22.6 ± 1.8 t0.65
+step 1.0→0.3                 +7.5   -18.3        +7.5 ± 1.3 t1.05       -44.0 ± 4.4 t0.41
+step 1.0→0.2                 +9.6   -10.5        +9.6 ± 1.7 t1.00       -30.6 ± 5.6 t0.38
+step 1.0→0.1 ms10           +20.5    -4.7       +20.5 ± 2.5 t1.22       -29.9 ± 5.9 t0.58
+step 1.0→0.1 ms4            +20.9    +2.6       +20.9 ± 2.2 t0.61       -15.7 ± 6.2 t0.36
+step 1.0→0.1                +20.9    +0.6       +20.9 ± 2.6 t0.96       -19.6 ± 6.1 t0.35   <- current default
+constant 0.5                +30.2    +6.4       +30.2 ± 2.5 t0.65       -17.4 ± 5.7 t0.51
+step 0.7→0.3                +31.6   +11.2       +31.6 ± 2.9 t0.82        -9.2 ± 7.1 t0.35
+constant 0.3                +36.5    +6.4       +36.5 ± 2.1 t0.51       -23.6 ± 6.5 t0.28
+constant 0.2 ms10           +69.6   +34.6       +69.6 ± 2.6 t1.17        -0.4 ± 8.0 t0.67
+constant 0.2 ms4            +82.1   +46.2       +82.1 ± 2.5 t0.51       +10.4 ± 7.0 t0.32
+constant 0.2                +87.5   +53.6       +87.5 ± 2.7 t0.57       +19.8 ± 7.2 t0.25
+constant 0.1 ms10          +107.0   +71.5      +107.0 ± 3.4 t1.48       +36.1 ± 8.1 t0.85
+constant 0.1 ms4           +111.7   +75.0      +111.7 ± 3.4 t0.92       +38.3 ± 7.1 t0.38
+constant 0.1               +120.0   +85.8      +120.0 ± 3.5 t0.61       +51.6 ± 8.2 t0.26

@@ -1,0 +1,63 @@
+All electron runs ranked by final momentum error (median |Δp|/|p|, |pz| folded). [lo, hi] = bootstrap 68% of the median.
+Vertex start (no fit), median |Δp|/|p| = 0.381
+
+run                                        loss        start                 n  |Δp|/|p|        [lo, hi]      SW        [lo, hi]  aliases
+--------------------------------------------------------------------------------------------------------------------------------------------
+val128_renoise_unbal/suw1_l10-const05      sliced_uw1  vertex              128     0.411 [0.375, 0.435]   0.608 [0.582, 0.638]  
+val128_renoise_unbal/suw1_l10-s10_e05      sliced_uw1  vertex              128     0.422 [0.399, 0.454]   0.659 [0.628, 0.677]  
+val128_renoise_unbal/suw1_l10-s10_e03      sliced_uw1  vertex              128     0.429 [0.407, 0.459]   0.527 [0.503, 0.554]  
+val128_renoise_unbal/suw1_l10-s10_e01      sliced_uw1  vertex              128     0.439 [0.407, 0.459]   0.437 [0.419, 0.451]  val128_unbal_lam/suw1_l10, val128_weak_init/suw1_l10-vertex
+val128_weak_init/suw1_l10-ang30            sliced_uw1  jittered start      128     0.443 [0.413, 0.463]   0.429 [0.411, 0.468]  
+val128_renoise_unbal/suw1_l3-const05       sliced_uw1  vertex              128     0.462 [0.426, 0.528]   0.546 [0.524, 0.568]  
+val128_unbal_lam/suw1_l5                   sliced_uw1  vertex              128     0.462 [0.440, 0.504]   0.376 [0.362, 0.386]  
+val128_unbal_lam/swmass_l10                sw_mass     vertex              128     0.470 [0.429, 0.488]   0.481 [0.466, 0.513]  
+val128_renoise_unbal/suw1_l3-s10_e05       sliced_uw1  vertex              128     0.473 [0.428, 0.577]   0.616 [0.579, 0.638]  
+val128_renoise_unbal/suw1_l3-s10_e03       sliced_uw1  vertex              128     0.479 [0.449, 0.539]   0.475 [0.450, 0.494]  
+val128_weak_init/suw1_l3-ang30             sliced_uw1  jittered start      128     0.482 [0.471, 0.548]   0.361 [0.350, 0.386]  
+val128_unbal_lam/suw1_l4                   sliced_uw1  vertex              128     0.492 [0.435, 0.561]   0.363 [0.354, 0.378]  
+val128_unbal_lam/swmass_l3                 sw_mass     vertex              128     0.494 [0.456, 0.569]   0.378 [0.369, 0.394]  
+val128_renoise_unbal/suw1_l10-none         sliced_uw1  vertex              128     0.500 [0.456, 0.566]   0.811 [0.782, 0.854]  
+val64_events/uemd                          uemd        vertex               64     0.502 [0.448, 0.555]   0.639 [0.597, 0.711]  
+val128_unbal_lam/suw1_l1                   sliced_uw1  vertex              128     0.514 [0.471, 0.560]   0.384 [0.372, 0.400]  
+val128_renoise_unbal/suw1_l3-s10_e01       sliced_uw1  vertex              128     0.526 [0.474, 0.582]   0.381 [0.368, 0.404]  val128_unbal_lam/suw1_l3, val128_weak_init/suw1_l3-vertex
+val32_uemd/uemd                            uemd        vertex               32     0.528 [0.477, 0.595]   0.648 [0.597, 0.740]  
+val128_weak_init/suw1_l10-pm05             sliced_uw1  jittered start      128     0.536 [0.492, 0.580]   0.456 [0.442, 0.467]  
+val128_unbal_lam/suw1_l30                  sliced_uw1  vertex              128     0.541 [0.500, 0.567]   0.720 [0.672, 0.749]  
+val128_unbal_lam/suw1_l2                   sliced_uw1  vertex              128     0.548 [0.509, 0.584]   0.355 [0.346, 0.366]  
+val128_unbal_lam/swmass_l30                sw_mass     vertex              128     0.549 [0.509, 0.563]   0.779 [0.734, 0.829]  
+dual128/default                            sw          dual view (xy+xz)   128     0.572 [0.495, 0.605]   0.543 [0.502, 0.576]  
+val128_options/lr005                       sw          vertex              128     0.577 [0.507, 0.644]   0.313 [0.299, 0.330]  
+val128_weak_init/suw1_l3-ang30_pm05        sliced_uw1  jittered start      128     0.583 [0.536, 0.646]   0.389 [0.370, 0.404]  
+val128_weak_init/suw1_l3-pm05              sliced_uw1  jittered start      128     0.584 [0.502, 0.608]   0.369 [0.352, 0.384]  
+val128_weak_init/suw1_l10-ang30_pm05       sliced_uw1  jittered start      128     0.587 [0.544, 0.663]   0.447 [0.428, 0.466]  
+val64_events/const05                       sw          vertex               64     0.592 [0.545, 0.700]   0.469 [0.447, 0.499]  
+val128_unbal_lam/swmass_l1                 sw_mass     vertex              128     0.617 [0.582, 0.691]   0.355 [0.342, 0.366]  
+val128_renoise_unbal/suw1_l3-none          sliced_uw1  vertex              128     0.627 [0.551, 0.674]   0.760 [0.721, 0.798]  
+val128_options/ke10_100                    sw          vertex              128     0.690 [0.662, 0.709]   0.338 [0.324, 0.358]  
+val128_renoise/const05                     sw          vertex              128     0.693 [0.633, 0.753]   0.486 [0.462, 0.508]  
+val128_renoise/step_e03                    sw          vertex              128     0.700 [0.644, 0.750]   0.434 [0.430, 0.447]  
+val64_events/norenoise                     sw          vertex               64     0.702 [0.586, 0.816]   0.618 [0.582, 0.652]  
+val128_init/truth_pz                       sw          truth pz (oracle)   128     0.704 [0.670, 0.751]   0.342 [0.314, 0.360]  
+val64_events/default                       sw          vertex               64     0.714 [0.658, 0.774]   0.337 [0.317, 0.356]  
+val128_renoise/stepref05                   sw          vertex              128     0.716 [0.683, 0.783]   0.383 [0.369, 0.400]  
+val128_init/default                        sw          vertex              128     0.721 [0.683, 0.766]   0.337 [0.325, 0.366]  val128_init/pmag, val128_options/default, val128_renoise/default, val128_renoise_unbal/sw-s10_e01, val128_unbal_lam/sw, val128_weak_init/sw-vertex, val32_uemd/default
+val128_options/batch64                     sw          vertex              128     0.727 [0.682, 0.746]   0.318 [0.305, 0.330]  
+val128_renoise/stepref20                   sw          vertex              128     0.729 [0.678, 0.769]   0.318 [0.311, 0.335]  
+val128_weak_init/sw-pm05                   sw          jittered start      128     0.732 [0.674, 0.783]   0.358 [0.341, 0.371]  
+val128_weak_init/sw-ang30                  sw          jittered start      128     0.747 [0.716, 0.776]   0.348 [0.335, 0.363]  
+val128_renoise/lr_e01                      sw          vertex              128     0.756 [0.724, 0.802]   0.378 [0.354, 0.384]  
+val128_renoise/const03                     sw          vertex              128     0.758 [0.678, 0.782]   0.368 [0.357, 0.378]  
+val128_options/reparam                     sw          vertex              128     0.764 [0.721, 0.818]   0.338 [0.325, 0.353]  
+val128_unbal_lam/swmass_l100               sw_mass     vertex              128     0.765 [0.732, 0.794]   1.521 [1.458, 1.638]  
+val128_weak_init/sw-ang30_pm05             sw          jittered start      128     0.786 [0.734, 0.804]   0.350 [0.334, 0.363]  
+val128_renoise/step_e05                    sw          vertex              128     0.786 [0.719, 0.810]   0.536 [0.519, 0.571]  
+val128_renoise/const10                     sw          vertex              128     0.788 [0.752, 0.819]   0.654 [0.616, 0.675]  
+val128_options/lr02                        sw          vertex              128     0.815 [0.756, 0.963]   0.364 [0.357, 0.382]  
+val128_renoise/norenoise                   sw          vertex              128     0.816 [0.757, 0.905]   0.637 [0.615, 0.666]  
+val128_init/fixed55                        sw          other |p| init      128     0.861 [0.824, 0.889]   0.346 [0.325, 0.362]  
+val128_weak_init/suw1_l10-random           sliced_uw1  random start        128     1.293 [1.102, 1.667]   0.670 [0.613, 0.742]  
+val128_init/random                         sw          random start        128     1.331 [1.196, 1.531]   0.378 [0.355, 0.406]  val128_weak_init/sw-random
+val128_weak_init/suw1_l3-random            sliced_uw1  random start        128     1.640 [1.401, 1.775]   0.503 [0.462, 0.549]  
+
+Pareto front (no run is better on both): val128_options/lr005, val128_unbal_lam/suw1_l2, val128_weak_init/suw1_l3-ang30, val128_unbal_lam/suw1_l5, val128_weak_init/suw1_l10-ang30, val128_renoise_unbal/suw1_l10-s10_e01, val128_renoise_unbal/suw1_l10-s10_e03, val128_renoise_unbal/suw1_l10-const05
+Spearman rank correlation across runs, median SW vs median momentum error: -0.24
