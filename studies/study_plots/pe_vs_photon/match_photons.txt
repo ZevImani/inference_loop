@@ -1,0 +1,14 @@
+SW1 look-alike photons for 64 p+e overlays (3D angle < 10.0°)
+p+e: /n/home11/zimani/inference_loop/datasets/pe_dataset/pe_val.npz
+photons: /n/holystore01/LABS/iaifi_lab/Users/zimani/datasets/photons64/val (23227 with edep >= 5.0 MeV)
+output: /n/home11/zimani/inference_loop/datasets/pe_dataset/pe_photon_matches.npz
+
+                                   p10    p50    p90
+SW1(p+e, matched photon)         0.637  0.901  1.266
+SW1(p+e, its 5th-nearest photon) 0.795  1.124  1.517
+SW1(p+e, random photon) median   8.199  9.209  10.948
+SW1(p+e, its own electron alone) 1.878  3.667  5.410
+photon edep / p+e edep           0.176  0.315  0.464
+matched photon E (MeV)           27.3  46.4  89.2
+matched photon edep (MeV)        16.2  34.6  49.7
+p+e edep (MeV)                   81.9  104.9  145.2
