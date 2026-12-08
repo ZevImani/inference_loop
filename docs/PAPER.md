@@ -1,0 +1,110 @@
+# Paper plan
+
+Each section lists the claim it makes, the figure or table that shows it, the script that makes it, and whether the data behind it is paper-grade. Numbers come from `docs/FINDINGS.md`. Status and next actions are in `ROADMAP.md`.
+
+**Scope set by the user 2026-11-29** (sections 2–9 follow that plan, in order). Sections marked **(TBD)** are wanted but depend on results not yet in hand. **[added]** marks material Claude proposed to fill gaps; the user can drop any of it.
+
+**Draft:** `overleaf/inference-loop-paper/main.tex` (separate git repo, synced to Overleaf; revtex4-2, APS). The working title is "Conditional Generation and Inference of Single Particle LArTPC Events Using Latent Diffusion Models", by Imani, Wongjirad and Aeron. As of 2026-11-29 it is a section skeleton with an abstract. On 2026-12-02 Claude drafted §3 (Methods) in it: Claude-written text is coloured (`\cl`, `claudeblock`), `[explore]` numbers carry a superscript E (`\clexp`), and open questions are `\clnote`. Figures go in its `images/` folder. The first paper (score-based diffusion for LArTPC images, PRD) is in `old_diffusion_paper/`. Its evaluation methods are reused in §2. `paper_plots/pseudocode/pseudocode.tex` predates the current defaults (it still says Sinkhorn EMD, SGD and tolerance 0.05).
+
+Figure status: **✓** paper-grade data exists · **~** a figure exists, but the data is exploratory or out of date · **✗** not made yet.
+
+## Thesis
+A momentum-conditioned latent diffusion model, trained per particle type on simulated detector images, produces physically meaningful single-particle images. Differentiating an optimal-transport image loss through its DDIM sampler inverts it, recovering particle momenta from images.
+- Renoising warm starts make the fit work on rare topologies (kinked tracks) that the model seldom generates from pure noise.
+- The fit extends to multiple tracks, including small opening angles, and to two projections (which fixes pz).
+- Because each particle type has its own generator, the same machinery fits mixed-particle events and compares particle hypotheses.
+
+## 1. Introduction
+- LArTPC-style imaging; reconstruction of overlapping and rare topologies is hard. Generative models act as differentiable surrogate simulators (simulation-based inference).
+- Related work: diffusion inversion and guided sampling, SDEdit-style partial noising (renoising; see `paper_plots/references/renoising_related_work.md`), OT losses in HEP, CNN regression baselines.
+- Contributions, as a list matching sections 2–9.
+
+## 2. Conditional LDM generates physically meaningful single particles
+Use the same evaluation as the first paper (SSNet, FID, charge, length and width comparisons, nearest-neighbour mode-collapse checks, W1 goodness of fit), so the LDM can be compared directly with the score-based model.
+
+| Claim | Figure / table | Script / source | Status |
+|---|---|---|---|
+| Architecture and training: per-particle AE (16×16×3) + momentum-conditioned LDM; training ranges (p: KE 50–100, e: KE 10–100, γ: ?) | Table | latent-diffusion configs | ✗ |
+| Generated vs real images at matched momenta (p, e, γ) | Event-display grid | `paper_plots/ring/ring_images.py`, `datasets/inspect_dataset.py` | ~ |
+| **Physics observables match**: track length vs KE (range–energy), total deposited energy vs KE, dE/dx profile (Bragg peak for protons), track width, projected angle; electron shower size; γ conversion opening angle | Real-vs-generated distributions + ratio panels, per particle | `Proton64_Analysis` submodule (length, width, angle, energy deposition) | ✗ |
+| **Conditioning is faithful**: an independent regressor (reco ResNet) on generated images recovers the conditioning momentum about as well as on real images | Scatter, residuals | `paper_plots/pz_degeneracy/test_reco/` (`full_val_generated.png`) | ~ |
+| [added] Tails: kink rate and other rare topologies in generated vs real samples. This motivates renoising in §5 | Rate table | ✗ | ✗ |
+| [added] Stochasticity: spread of samples at fixed p vs the spread of real events at the same p. This is what the gradient averaging relies on | Figure | ✗ | ✗ |
+| Photons: LDM in training | — | — | ✗ (blocked on training) |
+
+## 3. Inference loop, and why an OT loss
+| Claim | Figure / table | Script / source | Status |
+|---|---|---|---|
+| Algorithm: differentiable DDIM, gradient averaging over B samples, KE projection, initial guess | Algorithms 1–3 | `paper_plots/pseudocode/pseudocode.tex` | ~ (update to final config) |
+| **L2 fails**: for thin tracks, pixel-wise L2 is flat once generated and target tracks stop overlapping, so its gradient vanishes or points the wrong way. OT moves mass across pixels and gives a smooth basin | Loss vs momentum offset (L2, SW, EMD) + gradient direction | `paper_plots/compare_losses/l2_vs_emd/` (Jun 2026) | ~ (redo with current LDM + losses) |
+| [added] L2 vs SW in actual inference, same events, final config otherwise | Paired table | ✗ (`loss.name=l2` exists) | ✗ |
+| SW1 approximates EMD at a fraction of the cost | Agreement + timing | `paper_plots/compare_losses/slicedW_vs_emd/` | ~ |
+| Normalised losses discard total energy (|p|); unbalanced sliced W1 restores it and sharpens the pz/|p| basins 40–70% | Momentum sweeps, agreement with exact KR | `paper_plots/compare_losses/unbalanced_sliced/` | ✓ |
+| Initial guess: convex hull (protons), vertex (electrons) | Guess-vs-truth | `paper_plots/initial_guess/`, `paper_plots/electron_inital_guess/` | ~ / ✓ |
+
+## 4. Single-proton inference
+| Claim | Figure / table | Script / source | Status |
+|---|---|---|---|
+| Config selection: loss × renoise jointly on val + kinked, one config for both | Heatmap, Pareto | `studies/study_scripts/joint_proton_report.py` | ~ (6 runs missing) |
+| **Headline**: recovered vs truth, residuals (px, py, \|pz\|, \|p\|, angle) on held-out val, final config, 2 seeds | Scatter + residuals + numbers table | `studies/common/summary.py` | ✗ |
+| [added] Resolution vs KE and vs dip angle (large \|pz\| means a short projected track) | Binned resolution curves | ✗ | ✗ |
+| [added] Baselines on the same events: initial guess and reco ResNet (direct regression) | Table | `paper_plots/initial_guess/reco_model_val/run_reco_val.py` | ~ (Aug runs, old config) |
+| [added] Robustness to the start: random / perturbed initial guesses converge | Figure | `init.*_jitter`, `random_frac` options exist | ✗ for protons (done for electrons) |
+| pz degeneracy of one view: loss valley in pz, sign unidentifiable (sets up §7) | Loss surface | `paper_plots/pz_degeneracy/pz_loss_surface/` | ~ |
+
+## 5. Renoising and rare-tail (kinked) events
+| Claim | Figure / table | Script / source | Status |
+|---|---|---|---|
+| Method: warm start from the previous image at a step-dependent noise level, with a shortened DDIM chain | Schematic | `renoising_related_work.md` | ✗ |
+| **Kinked tracks need renoising**: from pure noise the LDM rarely draws the kink, so the fit is biased. Warm starts keep the kink and the fit converges | Example kinked events: generated image vs step, with and without renoise | `rare_tail_events/plots/kinked_{3,8}_*` | ~ |
+| Quantitative: |Δp| vs renoise level, val vs kinked. Renoising helps kinked much more than val (SW: kinked 86.9 → 75.6 MeV with step 1.0→0.4; val flat) and costs less time | Curves / table | `joint_proton_report.py`, `studies/study_plots/renoising/` | ~ (best-of-grid; confirm held out) |
+| Renoising makes the unbalanced loss work on kinked (suw1 kinked 83.8 → 75.3) | Same table | same | ~ |
+| Cost: s/step vs renoise fraction | Plot | `paper_plots/timing_tests/` | ~ |
+| [added] Caveats: the stop-gradient through `z_clean`; bias toward the previous image | Text / ablation | — | ✗ |
+
+## 6. Two-proton inference, including small opening angles
+| Claim | Figure / table | Script / source | Status |
+|---|---|---|---|
+| Both momenta recovered vs opening angle, down to small angles | |Δp| and angle error vs opening angle (permutation-matched) | `angles` study, `datasets/angle_dataset/` | ~ (`angle_test_0to25deg` is pre-refactor) |
+| Initial guess for two tracks vs separation | Figure | `paper_plots/initial_guess/convex_hull_guess/plot_ang_error_vs_sep.png` | ~ |
+| [added] Renoising with two tracks: today the shared `z_clean` comes from the summed image. Check that it doesn't pull each track toward the pair | Ablation renoise on/off | ✗ | ✗ |
+
+## 7. Dual projection recovers pz
+| Claim | Figure / table | Script / source | Status |
+|---|---|---|---|
+| A single view gets |pz| at best (from energy, through the unbalanced loss), never its sign. Fitting xy + xz together gets the full 3D momentum | 3D residuals, sign accuracy, 3D angle | `dual_*` studies, `edep_protons64_xy_xz` | ~ (old config) |
+| **Dual (SW or suw1) vs single-view suw1 on the same events**: compare on |pz| error (fair to single view) and on signed pz / 3D angle | Paired table | ✗ (new study) | ✗ |
+| Dual on kinked | Same | `dual_kinked` config exists; no submit script | ✗ |
+
+## 7b. Single electrons and photons (D3)
+| Claim | Figure / table | Script / source | Status |
+|---|---|---|---|
+| The vertex initial guess is already strong (median xy direction error 0.97°) | Guess-vs-truth | `paper_plots/electron_inital_guess/` | ✓ |
+| **For electrons, the true momentum does not minimise the image loss.** The fit lowers the loss below its value at the truth while moving away from the true \|p\|. So the limit is in the objective (LDM + loss), not the optimizer | loss(truth) vs loss(fit) per event; loss vs \|p\|/\|p_true\| scan, with protons as the control, SW vs suw1 | ✗ (new study, ROADMAP P7b) | ✗ (hint: best-of-32 SW1 0.98 at the true \|p\| vs 0.78 at 1.3×) |
+| Inference recovers vertex-quality direction from weak (30°) starts | Weak-start plot | `electron_power_report.py` | ~ |
+| The unbalanced loss + renoise trade angle for \|p\| | Trade-off plot | `electron_power_report.py`, `electron_all_runs.py` | ~ |
+| Photons: same metrics once the LDM is trained | — | — | ✗ (blocked) |
+
+## 8. Multi-particle inference: proton + electron (TBD)
+Needs new code (see ROADMAP pillar 7): one generator per track, per-track particle constants and KE bounds, a per-track renoise latent (the two AEs have different latent spaces), mixed initial guesses, and a mixed p+e dataset.
+| Claim | Figure / table | Script / source | Status |
+|---|---|---|---|
+| p + e from a common vertex: both momenta recovered vs opening angle | As §6 | ✗ | ✗ |
+| One loss for both particles (protons prefer suw1 λ=3, electrons λ=10) | Ablation | ✗ | ✗ |
+
+## 9. Particle-hypothesis comparison (TBD)
+| Claim | Figure / table | Script / source | Status |
+|---|---|---|---|
+| **Model order from the loss** (D6): 1→2 tracks gives a large loss drop on a 2-track image, while 2→3 adds little. The elbow picks the number of tracks | Loss vs number of fitted tracks for known 1/2/3-track events; confusion matrix of chosen vs true order vs opening angle | ✗ (p+p first: data and code exist) | ✗ |
+| Particle type at equal order: does e + an overlapping p look like a γ (e⁺e⁻ V)? At which opening angles does it fail? | Example events + per-type loss distributions | ✗ | ✗ (needs the photon LDM) |
+| Calibration: the elbow threshold is set on events of known order. Type comparisons use per-type loss distributions, since the loss floor differs by particle (the electron SW floor at truth is ~10× the proton one). One loss for all particles (D7) | Method text | ✗ | ✗ |
+
+## 10. Cost, limitations, outlook
+- Cost: s/event, GPU memory, packing throughput, scaling with the number of tracks (`paper_plots/timing_tests/`, `memory_tests/`; remeasure on the final config).
+- Limitations: KE projection, and extrapolation outside the training range; electron |p| weakly constrained; selection bias in tuning (handled by held-out runs); simulation only.
+- [added] Uncertainty: the method gives point estimates. At minimum, show whether the final loss or the spread over restarts flags bad fits. Note that for electrons, SW and momentum error were weakly anti-correlated across runs.
+- Outlook: [added] cross-simulator test on PILArNet (`datasets/pilarnet_hdf5` exists), real data, more particle types, posterior sampling.
+
+## Figure conventions for the paper
+- Each paper figure gets one script under `paper_plots/<section>/`. It reads results roots and writes `plot_<script>.png` (plus a PDF for the draft) and a `.txt` with the numbers shown.
+- Record each figure's results roots and job IDs in its script header and in the matching `docs/FINDINGS.md` entry.

@@ -1,0 +1,37 @@
+
+
+Renoising studies
+- kinked dataset (done)
+- validation dataset - need lr 
+- validation projection - need all 
+- projection kinked - need lr 
+
+
+Add regulizer to momentum so that it doesn't get lost outside of domain 
+  - keep within energy range of 200-500 Mev (or whatever)
+
+
+Inference Performance 
+- Run on validation dataset with different initialization settings 
+- Try different optimizers etc 
+- Why are results worse than NPML plots? 
+
+Generate with edep-sim to see how tail is kinked 
+
+
+Inference makes S curve due to lack of pz
+- 
+- Get dual projection of kinked dataset 
+
+
+TODAY 
+- Renoising on validation 
+- Update aggregate plots to have residuals all on one plot (color bars?)
+- Show number of steps in the 3 main plots (now that residual doesn't take up 2)
+
+
+
+Check: 
+49722045    iaifi_gpu   submit_kinked64_renoise_lr.sh RUNNING   1:12 1     holygpu8a27203                
+49722043    iaifi_gpu   submit_kinked64_renoise_const.sh RUNNING   1:15 1     holygpu8a27203                
+49717216    iaifi_gpu   submit_val128_fixed_true_pz.sh RUNNING   31:16 1     holygpu8a27102 

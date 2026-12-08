@@ -1,0 +1,16 @@
+{
+  "permissions": {
+    "deny": [
+      "Bash(sbatch)",
+      "Bash(sbatch *)",
+      "Bash(scancel)",
+      "Bash(scancel *)",
+      "Bash(bash studies/submit_scripts/*)",
+      "Bash(bash submit_*)",
+      "Bash(./submit_*)"
+    ],
+    "ask": [
+      "Bash(git push *)"
+    ]
+  }
+}
