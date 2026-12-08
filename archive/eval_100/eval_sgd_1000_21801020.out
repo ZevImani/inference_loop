@@ -1,0 +1,177 @@
+Device: cuda
+Loading 100 events...
+  xy_images: (100, 64, 64),  xz_images: (100, 64, 64),  momenta: (100, 3)
+  |p| range: 313.5 – 439.8 MeV
+Loading LDM...
+Loading LDM...
+LDM loaded.
+
+Models ready.
+
+[   1/100]  loss=0.04766  |p|_rec=408.5  |p|_true=416.9  elapsed=108s  ETA=10721s
+[   2/100]  loss=0.04091  |p|_rec=422.2  |p|_true=382.2  elapsed=144s  ETA=7076s
+[   3/100]  loss=0.03813  |p|_rec=430.8  |p|_true=424.5  elapsed=235s  ETA=7590s
+[   4/100]  loss=0.04029  |p|_rec=424.0  |p|_true=434.1  elapsed=339s  ETA=8129s
+[   5/100]  loss=0.04676  |p|_rec=400.3  |p|_true=410.7  elapsed=435s  ETA=8274s
+[   6/100]  loss=0.01438  |p|_rec=349.7  |p|_true=369.8  elapsed=497s  ETA=7783s
+[   7/100]  loss=0.04986  |p|_rec=355.6  |p|_true=369.1  elapsed=587s  ETA=7793s
+[   8/100]  loss=0.04696  |p|_rec=323.3  |p|_true=336.2  elapsed=665s  ETA=7653s
+[   9/100]  loss=0.04049  |p|_rec=385.2  |p|_true=384.6  elapsed=772s  ETA=7808s
+[  10/100]  loss=0.03420  |p|_rec=372.8  |p|_true=396.3  elapsed=843s  ETA=7585s
+[  11/100]  loss=0.03077  |p|_rec=333.1  |p|_true=356.7  elapsed=914s  ETA=7393s
+[  12/100]  loss=0.04130  |p|_rec=434.8  |p|_true=436.9  elapsed=1035s  ETA=7591s
+[  13/100]  loss=0.23456  |p|_rec=411.7  |p|_true=415.7  elapsed=1179s  ETA=7890s
+[  14/100]  loss=0.04188  |p|_rec=385.5  |p|_true=394.1  elapsed=1287s  ETA=7904s
+[  15/100]  loss=0.02790  |p|_rec=387.3  |p|_true=390.0  elapsed=1398s  ETA=7921s
+[  16/100]  loss=0.03968  |p|_rec=419.6  |p|_true=393.0  elapsed=1459s  ETA=7660s
+[  17/100]  loss=3.61026  |p|_rec=440.6  |p|_true=420.4  elapsed=1602s  ETA=7823s
+[  18/100]  loss=0.04574  |p|_rec=367.9  |p|_true=376.6  elapsed=1696s  ETA=7725s
+[  19/100]  loss=0.03343  |p|_rec=313.9  |p|_true=328.7  elapsed=1785s  ETA=7611s
+[  20/100]  loss=0.03990  |p|_rec=323.5  |p|_true=332.1  elapsed=1889s  ETA=7556s
+[  21/100]  loss=0.04910  |p|_rec=378.0  |p|_true=388.0  elapsed=1997s  ETA=7512s
+[  22/100]  loss=0.04035  |p|_rec=313.9  |p|_true=336.0  elapsed=2072s  ETA=7346s
+[  23/100]  loss=0.04783  |p|_rec=412.5  |p|_true=420.2  elapsed=2183s  ETA=7309s
+[  24/100]  loss=0.03555  |p|_rec=407.5  |p|_true=414.3  elapsed=2287s  ETA=7243s
+[  25/100]  loss=0.02543  |p|_rec=316.8  |p|_true=331.6  elapsed=2373s  ETA=7120s
+[  26/100]  loss=0.04260  |p|_rec=435.7  |p|_true=425.9  elapsed=2474s  ETA=7041s
+[  27/100]  loss=0.04519  |p|_rec=350.7  |p|_true=370.1  elapsed=2553s  ETA=6902s
+[  28/100]  loss=0.02794  |p|_rec=335.6  |p|_true=352.3  elapsed=2635s  ETA=6777s
+[  29/100]  loss=0.03005  |p|_rec=430.6  |p|_true=432.4  elapsed=2764s  ETA=6768s
+[  30/100]  loss=0.03413  |p|_rec=349.5  |p|_true=366.3  elapsed=2847s  ETA=6642s
+[  31/100]  loss=0.04473  |p|_rec=404.5  |p|_true=408.6  elapsed=2954s  ETA=6576s
+[  32/100]  loss=0.04491  |p|_rec=430.0  |p|_true=431.6  elapsed=3098s  ETA=6583s
+[  33/100]  loss=0.04643  |p|_rec=319.7  |p|_true=322.0  elapsed=3205s  ETA=6507s
+[  34/100]  loss=0.03828  |p|_rec=417.4  |p|_true=416.5  elapsed=3334s  ETA=6472s
+[  35/100]  loss=0.04734  |p|_rec=358.4  |p|_true=375.7  elapsed=3424s  ETA=6359s
+[  36/100]  loss=0.01829  |p|_rec=316.0  |p|_true=327.8  elapsed=3521s  ETA=6260s
+[  37/100]  loss=0.04231  |p|_rec=390.8  |p|_true=394.2  elapsed=3636s  ETA=6191s
+[  38/100]  loss=0.04460  |p|_rec=381.9  |p|_true=398.3  elapsed=3718s  ETA=6067s
+[  39/100]  loss=0.04367  |p|_rec=435.0  |p|_true=439.6  elapsed=3840s  ETA=6007s
+[  40/100]  loss=0.01201  |p|_rec=351.7  |p|_true=346.1  elapsed=3948s  ETA=5922s
+[  41/100]  loss=0.04938  |p|_rec=283.3  |p|_true=313.5  elapsed=4009s  ETA=5769s
+[  42/100]  loss=0.03315  |p|_rec=393.8  |p|_true=404.7  elapsed=4102s  ETA=5665s
+[  43/100]  loss=0.03536  |p|_rec=353.5  |p|_true=357.6  elapsed=4224s  ETA=5600s
+[  44/100]  loss=0.01109  |p|_rec=323.5  |p|_true=336.1  elapsed=4328s  ETA=5509s
+[  45/100]  loss=0.02249  |p|_rec=390.7  |p|_true=406.0  elapsed=4421s  ETA=5404s
+[  46/100]  loss=0.02800  |p|_rec=336.6  |p|_true=354.1  elapsed=4504s  ETA=5287s
+[  47/100]  loss=0.03811  |p|_rec=405.6  |p|_true=410.1  elapsed=4615s  ETA=5204s
+[  48/100]  loss=0.04874  |p|_rec=362.7  |p|_true=377.5  elapsed=4701s  ETA=5093s
+[  49/100]  loss=0.03889  |p|_rec=411.7  |p|_true=435.2  elapsed=4762s  ETA=4957s
+[  50/100]  loss=0.04377  |p|_rec=297.1  |p|_true=334.3  elapsed=4802s  ETA=4802s
+[  51/100]  loss=0.04610  |p|_rec=336.3  |p|_true=350.9  elapsed=4891s  ETA=4699s
+[  52/100]  loss=0.04722  |p|_rec=402.0  |p|_true=403.9  elapsed=5001s  ETA=4616s
+[  53/100]  loss=0.03796  |p|_rec=358.6  |p|_true=365.3  elapsed=5104s  ETA=4526s
+[  54/100]  loss=0.04706  |p|_rec=415.1  |p|_true=427.0  elapsed=5193s  ETA=4423s
+[  55/100]  loss=0.17126  |p|_rec=416.8  |p|_true=419.6  elapsed=5334s  ETA=4364s
+[  56/100]  loss=5.36663  |p|_rec=294.1  |p|_true=409.0  elapsed=5474s  ETA=4301s
+[  57/100]  loss=0.13007  |p|_rec=442.2  |p|_true=439.8  elapsed=5614s  ETA=4235s
+[  58/100]  loss=0.02630  |p|_rec=330.0  |p|_true=357.0  elapsed=5681s  ETA=4114s
+[  59/100]  loss=0.04234  |p|_rec=375.9  |p|_true=388.2  elapsed=5772s  ETA=4011s
+[  60/100]  loss=0.23919  |p|_rec=381.1  |p|_true=392.4  elapsed=5912s  ETA=3941s
+[  61/100]  loss=0.01822  |p|_rec=387.2  |p|_true=395.6  elapsed=6013s  ETA=3845s
+[  62/100]  loss=0.03951  |p|_rec=303.3  |p|_true=314.7  elapsed=6101s  ETA=3739s
+[  63/100]  loss=0.07773  |p|_rec=379.1  |p|_true=379.6  elapsed=6241s  ETA=3665s
+[  64/100]  loss=0.04186  |p|_rec=353.0  |p|_true=367.2  elapsed=6328s  ETA=3560s
+[  65/100]  loss=0.04531  |p|_rec=343.8  |p|_true=359.7  elapsed=6416s  ETA=3455s
+[  66/100]  loss=0.04477  |p|_rec=299.7  |p|_true=316.9  elapsed=6493s  ETA=3345s
+[  67/100]  loss=0.00989  |p|_rec=398.3  |p|_true=412.1  elapsed=6601s  ETA=3251s
+[  68/100]  loss=0.04768  |p|_rec=390.9  |p|_true=395.6  elapsed=6723s  ETA=3164s
+[  69/100]  loss=0.03452  |p|_rec=331.3  |p|_true=346.9  elapsed=6814s  ETA=3061s
+[  70/100]  loss=0.04157  |p|_rec=347.6  |p|_true=348.2  elapsed=6940s  ETA=2974s
+[  71/100]  loss=0.14053  |p|_rec=347.3  |p|_true=350.0  elapsed=7080s  ETA=2892s
+[  72/100]  loss=0.04724  |p|_rec=405.8  |p|_true=407.7  elapsed=7203s  ETA=2801s
+[  73/100]  loss=0.03529  |p|_rec=386.7  |p|_true=393.8  elapsed=7301s  ETA=2700s
+[  74/100]  loss=0.04292  |p|_rec=336.2  |p|_true=328.9  elapsed=7399s  ETA=2600s
+[  75/100]  loss=0.03862  |p|_rec=381.8  |p|_true=395.3  elapsed=7493s  ETA=2498s
+[  76/100]  loss=0.02769  |p|_rec=367.5  |p|_true=387.1  elapsed=7570s  ETA=2391s
+[  77/100]  loss=0.03488  |p|_rec=340.2  |p|_true=347.4  elapsed=7675s  ETA=2293s
+[  78/100]  loss=0.04651  |p|_rec=358.8  |p|_true=367.6  elapsed=7777s  ETA=2193s
+[  79/100]  loss=0.04658  |p|_rec=430.3  |p|_true=435.6  elapsed=7871s  ETA=2092s
+[  80/100]  loss=2.72857  |p|_rec=376.9  |p|_true=422.8  elapsed=8011s  ETA=2003s
+[  81/100]  loss=0.03881  |p|_rec=366.8  |p|_true=379.7  elapsed=8095s  ETA=1899s
+[  82/100]  loss=0.03184  |p|_rec=429.5  |p|_true=437.8  elapsed=8220s  ETA=1804s
+[  83/100]  loss=0.04444  |p|_rec=393.6  |p|_true=399.2  elapsed=8304s  ETA=1701s
+[  84/100]  loss=0.02913  |p|_rec=408.3  |p|_true=396.5  elapsed=8395s  ETA=1599s
+[  85/100]  loss=0.04750  |p|_rec=329.4  |p|_true=332.6  elapsed=8521s  ETA=1504s
+[  86/100]  loss=0.04962  |p|_rec=326.5  |p|_true=354.7  elapsed=8584s  ETA=1397s
+[  87/100]  loss=0.02151  |p|_rec=317.3  |p|_true=328.2  elapsed=8675s  ETA=1296s
+[  88/100]  loss=0.02700  |p|_rec=433.2  |p|_true=432.8  elapsed=8808s  ETA=1201s
+[  89/100]  loss=0.04084  |p|_rec=374.6  |p|_true=393.7  elapsed=8892s  ETA=1099s
+[  90/100]  loss=0.05751  |p|_rec=356.7  |p|_true=359.7  elapsed=9032s  ETA=1004s
+[  91/100]  loss=0.04561  |p|_rec=315.2  |p|_true=322.6  elapsed=9136s  ETA=904s
+[  92/100]  loss=0.03510  |p|_rec=419.5  |p|_true=420.7  elapsed=9259s  ETA=805s
+[  93/100]  loss=0.02434  |p|_rec=348.1  |p|_true=362.3  elapsed=9343s  ETA=703s
+[  94/100]  loss=0.03869  |p|_rec=417.3  |p|_true=423.1  elapsed=9451s  ETA=603s
+[  95/100]  loss=0.04999  |p|_rec=436.8  |p|_true=423.5  elapsed=9539s  ETA=502s
+[  96/100]  loss=0.04316  |p|_rec=409.0  |p|_true=412.4  elapsed=9664s  ETA=403s
+[  97/100]  loss=0.01169  |p|_rec=329.0  |p|_true=317.1  elapsed=9755s  ETA=302s
+[  98/100]  loss=0.04107  |p|_rec=373.8  |p|_true=378.5  elapsed=9860s  ETA=201s
+[  99/100]  loss=0.03682  |p|_rec=373.1  |p|_true=369.6  elapsed=9993s  ETA=101s
+[ 100/100]  loss=0.03015  |p|_rec=406.3  |p|_true=405.0  elapsed=10091s  ETA=0s
+
+All 100 events done in 10091.0s
+
+======================================================================
+SUMMARY  (100 events, 39 iterations)
+======================================================================
+
+Mean loss per step (step 0 = initial, step N = final):
+  Step     Mean loss         Std
+--------------------------------
+     0      8.613202    3.711994
+     3      6.112058    3.243333
+     6      4.147712    3.138187
+     9      2.724636    2.565661
+    12      1.737914    1.886623
+    15      1.051879    1.257619
+    18      0.708741    0.969544
+    21      0.509323    0.882459
+    24      0.340039    0.782358
+    27      0.240958    0.755886
+    30      0.184069    0.692124
+    33      0.169954    0.689468
+    36      0.158685    0.670293
+    39      0.161436    0.685547
+
+Momentum residuals (recovered − truth)  [MeV]:
+              mean         std         MAE         RMS
+----------------------------------------------------
+    px       -1.05       21.58       13.49       21.61
+    py       -1.53      203.31      132.57      203.32
+    pz        7.90      204.11      133.62      204.26
+   |p|       -9.04       15.88       12.28       18.27
+
+Final-step loss:  mean=0.161436  std=0.685547  median=0.041183
+======================================================================
+
+Raw results saved to proj_results/eval_proj_100_results.npz
+
+Generating plots...
+  saved /n/home11/zimani/inference_loop/eval_1000/eval_results/plots/loss_curve.png
+  saved /n/home11/zimani/inference_loop/eval_1000/eval_results/plots/residual_histograms.png
+  saved /n/home11/zimani/inference_loop/eval_1000/eval_results/plots/recovered_vs_truth.png
+  saved /n/home11/zimani/inference_loop/eval_1000/eval_results/plots/loss_distribution.png
+  saved /n/home11/zimani/inference_loop/eval_1000/eval_results/plots/loss_vs_mag_error.png
+  saved /n/home11/zimani/inference_loop/eval_1000/eval_results/plots/loss_vs_momentum.png
+  saved /n/home11/zimani/inference_loop/eval_1000/eval_results/plots/worst_images.png
+  saved /n/home11/zimani/inference_loop/eval_1000/eval_results/plots/best_images.png
+  saved /n/home11/zimani/inference_loop/eval_1000/eval_results/plots/abs_momentum_diff.png
+  saved /n/home11/zimani/inference_loop/eval_1000/eval_results/plots/frac_momentum_diff.png
+Plots saved.
+
+Loading results from proj_results/eval_proj_100_results.npz
+  100 events,  40 steps
+Plotting...
+  saved /n/home11/zimani/inference_loop/eval_1000/proj_results/plots/loss_curve.png
+  saved /n/home11/zimani/inference_loop/eval_1000/proj_results/plots/residual_histograms.png
+  saved /n/home11/zimani/inference_loop/eval_1000/proj_results/plots/recovered_vs_truth.png
+  saved /n/home11/zimani/inference_loop/eval_1000/proj_results/plots/loss_distribution.png
+  saved /n/home11/zimani/inference_loop/eval_1000/proj_results/plots/loss_vs_mag_error.png
+  saved /n/home11/zimani/inference_loop/eval_1000/proj_results/plots/loss_vs_momentum.png
+  saved /n/home11/zimani/inference_loop/eval_1000/proj_results/plots/worst_images.png
+  saved /n/home11/zimani/inference_loop/eval_1000/proj_results/plots/best_images.png
+  saved /n/home11/zimani/inference_loop/eval_1000/proj_results/plots/abs_momentum_diff.png
+  saved /n/home11/zimani/inference_loop/eval_1000/proj_results/plots/frac_momentum_diff.png
+  saved worst 10 events → /n/home11/zimani/inference_loop/eval_1000/proj_results/plots/worst_10_events.npz
+Done. All plots saved to /n/home11/zimani/inference_loop/eval_1000/proj_results/plots/
+
