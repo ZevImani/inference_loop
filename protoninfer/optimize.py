@@ -12,7 +12,8 @@ import torch
 from omegaconf import OmegaConf
 
 from .config import InferenceConfig
-from .initial_guess import convex_hull_initial_guess, perturb_momentum, random_momentum_init, vertex_initial_guess
+from .initial_guess import (convex_hull_initial_guess, pe_initial_guess, perturb_momentum, random_momentum_init,
+                            vertex_initial_guess)
 from .losses import batch_loss, default_min_distance, get_loss_fn
 from .model import DifferentiableLDMGenerator, load_ldm
 from .particles import get_particle
@@ -132,10 +133,17 @@ def _renoise_ddim_steps(t_renoise, t_max, full_steps, min_steps):
     return min(full_steps, max(min_steps, n_intervals + 1))
 
 
-def _momentum_step(prev_mom, cur_mom):
-    """Largest per-track |Δp| (MeV) between two mom_path entries (single or multi-track)."""
+def _momentum_step(prev_mom, cur_mom, track_weights=None):
+    """
+    Largest per-track |Δp| (MeV) between two mom_path entries (single or multi-track).
+    track_weights (one per track) rescale each track's |Δp| before the max; mixed-particle fits use
+    ref_scale / mom_scale so every track is measured in the reference particle's MeV.
+    """
     delta = np.asarray(cur_mom, dtype=float).reshape(-1, 3) - np.asarray(prev_mom, dtype=float).reshape(-1, 3)
-    return float(np.linalg.norm(delta, axis=1).max())
+    norms = np.linalg.norm(delta, axis=1)
+    if track_weights is not None:
+        norms = norms * np.asarray(track_weights, dtype=float)
+    return float(norms.max())
 
 
 def _as_batch(imgs):
@@ -180,6 +188,8 @@ def _run_sgd_core(
     renoise_scale_steps=False,       # if True, scale the gradient DDIM steps with t_renoise / T_max
     renoise_min_steps=2,             # floor on the scaled DDIM steps
     return_renoise_path=False,       # if True, also return the per-step t_renoise list
+    track_ke_bounds=None,            # per-track KE bounds (list of (min, max) or None); overrides ke_bounds
+    step_ref_scale=None,             # mom_scale of the particle renoise_step_ref is in MeV of (default: track 1's)
 ):
     """
     Gradient descent over N sets of (px, py, pz) simultaneously.
@@ -188,6 +198,13 @@ def _run_sgd_core(
     the combined image so gradients propagate to all N momentum triples.
     Each track has its own optimizer so Adam moment accumulators remain
     independent across tracks.
+
+    `generator` is one DifferentiableLDMGenerator shared by every track, or a list with one per
+    track (mixed particles, e.g. proton + electron). Each track is optimised in its own
+    generator's normalised units (momentum / mom_scale) and clamped to its own KE bounds.
+    Renoising: with one shared generator, z_clean is encoded from the combined image and shared
+    by all tracks (as before); with different generators, each track keeps its own z_clean,
+    encoded from its own best sample by its own autoencoder.
 
     Returns
     -------
@@ -205,12 +222,28 @@ def _run_sgd_core(
         raise ValueError("fix_pz cannot be combined with reparam_pmag or newton_pz")
 
     n_tracks = len(initial_momenta)
-    SCALE    = generator.particle.mom_scale   # optimise in the LDM's normalised momentum units
+    if isinstance(generator, (list, tuple)):
+        gens = list(generator)
+        if len(gens) != n_tracks:
+            raise ValueError(f"{len(gens)} generators for {n_tracks} tracks")
+    else:
+        gens = [generator] * n_tracks
+    generator = gens[0]
+    shared_latent = all(g is generator for g in gens)   # one LDM for every track: shared z_clean
+    # optimise each track in its LDM's normalised momentum units
+    scales = [g.particle.mom_scale for g in gens]
     target_img = target_img.to(device)
 
     t_renoise = None
-    z_clean   = None
+    z_clean   = None                 # shared latent (one generator), or a per-track list
     t_max     = generator.model.num_timesteps - 1
+    if any(g.model.num_timesteps != generator.model.num_timesteps for g in gens):
+        raise ValueError("all track generators must share num_timesteps")
+    if any(g.ddim_steps_gradient != generator.ddim_steps_gradient for g in gens):
+        raise ValueError("all track generators must share ddim_steps_gradient")
+    # |Δp| for the 'step' renoise schedule, in MeV of the particle renoise_step_ref is given for
+    ref_scale = step_ref_scale if step_ref_scale is not None else scales[0]
+    step_weights = None if shared_latent else [ref_scale / s for s in scales]
 
     renoise_steps = None
 
@@ -222,6 +255,9 @@ def _run_sgd_core(
         if not renoise_scale_steps:
             return None
         return _renoise_ddim_steps(t, t_max, generator.ddim_steps_gradient, renoise_min_steps)
+
+    def _z_for(t):
+        return z_clean if (shared_latent or z_clean is None) else z_clean[t]
 
     if renoise:
         t_renoise = max(1, int(renoise * t_max))
@@ -235,6 +271,8 @@ def _run_sgd_core(
                               f" (min {renoise_min_steps})")
             print(f"[renoise] enabled: t_renoise={t_renoise} "
                   f"(renoise={renoise:.2f} × {t_max}{sched_str})")
+        if (renoise_truth_init or renoise_truth_every_step) and not shared_latent:
+            raise NotImplementedError("renoise from the truth image needs one shared generator")
         if renoise_truth_init or renoise_truth_every_step:
             with torch.no_grad():
                 x_truth = target_img
@@ -254,7 +292,8 @@ def _run_sgd_core(
     # in a single 2D projection), which is otherwise invisible to d(EMD)/d(pz).
     params_list = []
     sign_pz_list = []
-    for init_mom in initial_momenta:
+    for t, init_mom in enumerate(initial_momenta):
+        SCALE = scales[t]
         px0, py0, pz0 = float(init_mom[0]), float(init_mom[1]), float(init_mom[2])
         if reparam_pmag:
             p3 = np.sqrt(px0**2 + py0**2 + pz0**2)  # |p|
@@ -270,9 +309,11 @@ def _run_sgd_core(
         params_list.append(group)
 
     # Start inside the KE bounds too, so step 0 doesn't query the LDM out of domain
-    pmag_bounds = _pmag_bounds(ke_bounds, SCALE, generator.particle)
-    for group in params_list:
-        _clamp_pmag_(*group, pmag_bounds, reparam_pmag, fix_pz)
+    if track_ke_bounds is None:
+        track_ke_bounds = [ke_bounds] * n_tracks
+    pmag_bounds = [_pmag_bounds(kb, s, g.particle) for kb, s, g in zip(track_ke_bounds, scales, gens)]
+    for group, bounds in zip(params_list, pmag_bounds):
+        _clamp_pmag_(*group, bounds, reparam_pmag, fix_pz)
 
     if reparam_pmag:
         def _pz_derived(group, sign_pz):
@@ -305,14 +346,14 @@ def _run_sgd_core(
             px_n = group[0].item()
             py_n = group[1].item()
             pz_n = _get_pz_np(i, group)
-            moms.append((px_n * SCALE, py_n * SCALE, pz_n * SCALE))
+            moms.append((px_n * scales[i], py_n * scales[i], pz_n * scales[i]))
         moms = tuple(moms)
         return moms[0] if n_tracks == 1 else moms
 
     # Record starting state without grad
     with torch.no_grad():
         init_imgs = [
-            generator(g[0].item() * SCALE, g[1].item() * SCALE, _get_pz_np(i, g) * SCALE)
+            gens[i](g[0].item() * scales[i], g[1].item() * scales[i], _get_pz_np(i, g) * scales[i])
             for i, g in enumerate(params_list)
         ]
         init_combined = sum(init_imgs)
@@ -331,8 +372,10 @@ def _run_sgd_core(
     if verbose:
         for i, g in enumerate(params_list):
             pz_n = _get_pz_np(i, g)
-            pmag_str = f"  |p|={g[2].item()*SCALE:.2f}" if reparam_pmag else ""
-            print(f"Track {i+1} init: ({g[0].item()*SCALE:.2f}, {g[1].item()*SCALE:.2f}, {pz_n*SCALE:.2f}){pmag_str}")
+            S = scales[i]
+            pmag_str = f"  |p|={g[2].item()*S:.2f}" if reparam_pmag else ""
+            name = f" [{gens[i].particle.name}]" if not shared_latent else ""
+            print(f"Track {i+1}{name} init: ({g[0].item()*S:.2f}, {g[1].item()*S:.2f}, {pz_n*S:.2f}){pmag_str}")
         print(f"Initial {loss_type.upper()} loss: {init_loss:.6f}")
         print(f"Starting {n_tracks}-track SGD ({optimizer_type.upper()}, lr={learning_rate})...")
         print("=" * 70)
@@ -346,7 +389,7 @@ def _run_sgd_core(
         current_lr = optimizers[0].param_groups[0]['lr']
 
         # |Δp| of the update just taken: mom_path[-1] is the momentum before it
-        step = _momentum_step(mom_path[-1], _current_mom()) if iteration > 0 else None
+        step = _momentum_step(mom_path[-1], _current_mom(), step_weights) if iteration > 0 else None
         if renoise:
             t_renoise = max(1, int(_renoise_frac(iteration, current_lr, step) * t_max))
             renoise_steps = _steps_for(t_renoise)
@@ -357,11 +400,11 @@ def _run_sgd_core(
         if avg_grad:
             # Generate one batch per track, then sum across tracks element-wise
             batches = [
-                _as_batch(generator(g[0] * SCALE, g[1] * SCALE,
-                                    _pz_derived(g, sign_pz_list[t]) * SCALE,
-                                    batch_size=avg_grad_batch_size,
-                                    z_clean=z_clean, t_renoise=t_renoise,
-                                    renoise_steps=renoise_steps))
+                _as_batch(gens[t](g[0] * scales[t], g[1] * scales[t],
+                                  _pz_derived(g, sign_pz_list[t]) * scales[t],
+                                  batch_size=avg_grad_batch_size,
+                                  z_clean=_z_for(t), t_renoise=t_renoise,
+                                  renoise_steps=renoise_steps))
                 for t, g in enumerate(params_list)
             ]
             losses = batch_loss(loss_fn, sum(batches), target_img)
@@ -383,18 +426,19 @@ def _run_sgd_core(
             else:
                 losses.mean().backward()
             best_idx = losses.detach().argmin().item()
-            combined = sum(batches[t][best_idx] for t in range(n_tracks)).detach().cpu()
+            track_imgs = [batches[t][best_idx].detach() for t in range(n_tracks)]
+            combined = sum(track_imgs).cpu()
             current_loss = losses[best_idx].item()
         else:
-            gens = [
-                generator(g[0] * SCALE, g[1] * SCALE,
-                          _pz_derived(g, sign_pz_list[t]) * SCALE,
-                          fixed_z=fixed_z,
-                          z_clean=z_clean, t_renoise=t_renoise,
-                          renoise_steps=renoise_steps)
+            track_imgs = [
+                gens[t](g[0] * scales[t], g[1] * scales[t],
+                        _pz_derived(g, sign_pz_list[t]) * scales[t],
+                        fixed_z=fixed_z,
+                        z_clean=_z_for(t), t_renoise=t_renoise,
+                        renoise_steps=renoise_steps)
                 for t, g in enumerate(params_list)
             ]
-            combined = sum(gens)
+            combined = sum(track_imgs)
             loss     = loss_fn(combined, target_img)
             if newton_pz:
                 all_params_flat = [p for group in params_list for p in group]
@@ -412,15 +456,20 @@ def _run_sgd_core(
             else:
                 loss.backward()
             current_loss = loss.item()
+            track_imgs = [im.detach() for im in track_imgs]
             combined = combined.detach().cpu()
 
-        # Encode combined image to update z_clean for the next iteration
+        # Encode the best sample to update z_clean for the next iteration: the combined image with
+        # one shared generator, else each track's own image with its own autoencoder
         if t_renoise is not None and not renoise_truth_every_step:
             with torch.no_grad():
-                x_prev = combined.to(device).unsqueeze(0).unsqueeze(0)
-                z_clean = generator.model.get_first_stage_encoding(
-                    generator.model.encode_first_stage(x_prev)
-                )
+                if shared_latent:
+                    x_prev = combined.to(device).unsqueeze(0).unsqueeze(0)
+                    z_clean = generator.model.get_first_stage_encoding(
+                        generator.model.encode_first_stage(x_prev)
+                    )
+                else:
+                    z_clean = [_encode_latent(g, im, device) for g, im in zip(gens, track_imgs)]
 
         # Record the momentum that produced current_loss, before the optimizer moves it
         current_mom = _current_mom()
@@ -439,8 +488,8 @@ def _run_sgd_core(
         for opt, sched in zip(optimizers, schedulers):
             opt.step()
             sched.step()
-        for group in params_list:
-            _clamp_pmag_(*group, pmag_bounds, reparam_pmag, fix_pz)
+        for group, bounds in zip(params_list, pmag_bounds):
+            _clamp_pmag_(*group, bounds, reparam_pmag, fix_pz)
 
         if current_loss < best_loss:
             best_loss    = current_loss
@@ -730,6 +779,8 @@ def run_inference(
     renoise_step_ref=50.0,          # 'step' schedule: |Δp| (MeV) at which the fraction reaches `renoise`
     renoise_scale_steps=True,       # if True, scale the gradient DDIM steps with t_renoise / T_max
     renoise_min_steps=2,            # floor on the scaled DDIM steps
+    particles=None,     # mixed-particle fit: one particle name per track (e.g. ['proton', 'electron'])
+    track_ke_bounds=None,  # with particles: per-track (min, max) KE bounds in MeV; None uses ke_bounds
 ):
     """
     Run gradient-guided LDM inference to recover particle momenta from a detector image.
@@ -842,6 +893,13 @@ def run_inference(
         so it follows the renoise schedule.
     renoise_min_steps : int
         Floor on the scaled DDIM steps (>= 2; 2 is a single DDIM update).
+    particles : list of str or None
+        Mixed-particle fit: one particle per track, e.g. ['proton', 'electron'] (n_tracks is then
+        len(particles)). Each track uses its own LDM, momentum scale and KE bounds, and keeps its
+        own renoise latent. `generator` may then be a dict {particle name: generator}; missing
+        ones are loaded. `particle` still sets the units of renoise_step_ref (MeV of that particle).
+    track_ke_bounds : list of (float, float) or None
+        Per-track KE bounds (MeV) for a mixed-particle fit; None uses ke_bounds for every track.
 
     Returns
     -------
@@ -857,7 +915,14 @@ def run_inference(
     """
     start_time = time.time()
     particle = get_particle(particle)
-    if generator is not None and generator.particle != particle:
+    if particles is not None:
+        if dual_projection:
+            raise NotImplementedError("mixed-particle fits are single-view only")
+        particles = [get_particle(p) for p in particles]
+        n_tracks = len(particles)
+        if track_ke_bounds is not None and len(track_ke_bounds) != n_tracks:
+            raise ValueError(f"{len(track_ke_bounds)} track_ke_bounds for {n_tracks} tracks")
+    elif generator is not None and generator.particle != particle:
         raise ValueError(f"generator was built for {generator.particle.name!r} but particle={particle.name!r}")
 
     if min_distance is None:
@@ -1006,7 +1071,7 @@ def run_inference(
     if initial_momenta is None:
         initial_momenta = []
         for i in range(n_tracks):
-            p, mag = _default_random_init(particle)
+            p, mag = _default_random_init(particles[i] if particles is not None else particle)
             if verbose:
                 print(f"Random init track {i+1}: ({p[0]:.1f}, {p[1]:.1f}, {p[2]:.1f})  |p|={mag:.1f}")
             initial_momenta.append(p)
@@ -1021,17 +1086,30 @@ def run_inference(
                       f"→ init ({px:.1f}, {py:.1f}, {pz:.1f})")
 
     # Load LDM (skip if caller passed a pre-loaded generator)
-    if generator is None:
-        generator = DifferentiableLDMGenerator(
-            load_ldm(device, particle=particle.name), device=str(device),
+    def _load(p):
+        return DifferentiableLDMGenerator(
+            load_ldm(device, particle=p.name), device=str(device),
             ddim_steps_standard=ddim_steps_standard,
             ddim_steps_gradient=ddim_steps_gradient,
-            particle=particle,
+            particle=p,
         )
+
+    if particles is not None:
+        loaded = dict(generator) if isinstance(generator, dict) else {}
+        for p in particles:
+            if p.name not in loaded:
+                loaded[p.name] = _load(p)
+            if loaded[p.name].particle != p:
+                raise ValueError(f"generator for {p.name!r} was built for {loaded[p.name].particle.name!r}")
+        track_generators = [loaded[p.name] for p in particles]
+    else:
+        if generator is None:
+            generator = _load(particle)
+        track_generators = generator
 
     # Run inference
     img_path, dist_path, mom_path, explore_path, lr_path, renoise_path = _run_sgd_core(
-        generator=generator,
+        generator=track_generators,
         target_img=xy_tensor,
         initial_momenta=initial_momenta,
         n_iterations=n_iterations,
@@ -1060,6 +1138,8 @@ def run_inference(
         renoise_scale_steps=renoise_scale_steps,
         renoise_min_steps=renoise_min_steps,
         return_renoise_path=True,
+        track_ke_bounds=track_ke_bounds if particles is not None else None,
+        step_ref_scale=particle.mom_scale,
     )
 
     elapsed = time.time() - start_time
@@ -1135,7 +1215,7 @@ def infer(
     target_img : (H, W) array or tensor — detector image (xy projection if xz_img is given)
     true_momentum : truth for diagnostics/plots, or None for real data
     cfg : InferenceConfig, DictConfig, or None for defaults
-    n_tracks : number of tracks to fit
+    n_tracks : number of tracks to fit (cfg.tracks, when set, overrides it)
     initial_momenta : explicit starting guesses; otherwise chosen by cfg.init.method
     xz_img : xz projection; when given, fits one track against both projections
     generator : pre-loaded DifferentiableLDMGenerator (loaded from paths.yaml if None)
@@ -1147,8 +1227,10 @@ def infer(
     elif OmegaConf.is_config(cfg):
         cfg = OmegaConf.to_object(cfg)
 
+    n_tracks = cfg.n_tracks(n_tracks)
     initial_momenta = _initial_guess(target_img, cfg.init, n_tracks, initial_momenta, verbose,
-                                     true_momentum=true_momentum, particle=cfg.particle, xz_img=xz_img)
+                                     true_momentum=true_momentum, particle=cfg.particle, xz_img=xz_img,
+                                     tracks=cfg.mixed_particles())
     kwargs = cfg.to_kwargs()
     kwargs['init_pz'] = None   # already applied by _initial_guess
 
@@ -1177,7 +1259,7 @@ def _default_random_init(particle):
 
 
 def _initial_guess(target_img, init, n_tracks, initial_momenta, verbose, true_momentum=None,
-                   particle='proton', xz_img=None):
+                   particle='proton', xz_img=None, tracks=None):
     """
     Starting momenta from an InitConfig: hull, vertex or random, then fixed_pmag, then init_pz, then
     the pmag_scale / pmag_jitter / angle_jitter_deg perturbations, then truth_pz.
@@ -1197,6 +1279,16 @@ def _initial_guess(target_img, init, n_tracks, initial_momenta, verbose, true_mo
                 px0, py0, pz0 = initial_momenta[0]
                 print(f"[vertex] init{' (xy+xz)' if xz_img is not None else ''}: ({px0:.1f}, {py0:.1f}, {pz0:.1f})"
                       f"  |p|={float(np.sqrt(px0**2 + py0**2 + pz0**2)):.1f}")
+        elif use_guess and init.method == 'pe':
+            if xz_img is not None:
+                raise ValueError("init.method=pe is single-view only")
+            initial_momenta = pe_initial_guess(target_img)
+            if initial_momenta is None and verbose:
+                print("[pe] no proton or electron pixels — falling back to random init")
+            elif verbose:
+                for name, (px0, py0, pz0) in zip(('p', 'e'), initial_momenta):
+                    print(f"[pe] init {name}: ({px0:.1f}, {py0:.1f}, {pz0:.1f})"
+                          f"  |p|={float(np.sqrt(px0**2 + py0**2 + pz0**2)):.1f}")
         elif use_guess:
             initial_momenta = convex_hull_initial_guess(
                 target_img, n_tracks=n_tracks, use_pmag_estimate=init.use_pmag, particle=particle,
@@ -1208,7 +1300,15 @@ def _initial_guess(target_img, init, n_tracks, initial_momenta, verbose, true_mo
                     tag = (f"  |p|={float(np.sqrt(px0**2 + py0**2 + pz0**2)):.1f}"
                            if init.use_pmag else "")
                     print(f"[hull] init t{ti+1}: ({px0:.1f}, {py0:.1f}, {pz0:.1f}){tag}")
-        if initial_momenta is None:
+        if initial_momenta is None and tracks is not None:
+            # mixed particles: each track's |p| in [0.2, 1] × its own mom_scale
+            initial_momenta = [
+                random_momentum_init(0.2 * get_particle(p).mom_scale, get_particle(p).mom_scale,
+                                     component_range=0.6 * get_particle(p).mom_scale,
+                                     seed=int(rng.integers(2**31)))[0]
+                for p in tracks
+            ]
+        elif initial_momenta is None:
             initial_momenta = [
                 random_momentum_init(init.random_pmin, init.random_pmax,
                                      seed=int(rng.integers(2**31)))[0]

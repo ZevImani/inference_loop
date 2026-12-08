@@ -19,7 +19,7 @@ file and override still wins:
 import functools
 import os
 from dataclasses import dataclass, field
-from typing import Any, Dict, Optional
+from typing import Any, Dict, List, Optional
 
 from omegaconf import OmegaConf
 
@@ -31,7 +31,7 @@ INFERENCE_DEFAULTS  = os.path.join(REPO_ROOT, 'configs', 'inference', 'default.y
 PARTICLE_CONFIG_DIR = os.path.join(REPO_ROOT, 'configs', 'inference', 'particles')
 
 OPTIMIZERS        = ('SGD', 'adam', 'adamw')
-INIT_METHODS      = ('hull', 'vertex', 'random')
+INIT_METHODS      = ('hull', 'vertex', 'pe', 'random')
 RENOISE_SCHEDULES = ('constant', 'fixed', 'lr', 'step', 'linear', 'cosine')
 
 
@@ -81,8 +81,9 @@ class LossConfig:
 
 @dataclass
 class InitConfig:
-    method: str = 'hull'           # hull | vertex (single particle from a known start point; electrons) | random;
-                                   #   hull and vertex fall back to random if they fail
+    method: str = 'hull'           # hull | vertex (single particle from a known start point; electrons) |
+                                   #   pe (tracks [proton, electron] from a common vertex) | random;
+                                   #   hull, vertex and pe fall back to random if they fail
     use_pmag: bool = False         # set the hull guess's |p| from the image energy estimate (vertex always does)
     fixed_pmag: Optional[float] = None  # rescale every starting guess to this |p| (MeV), keeping its direction
     init_pz: Optional[float] = None  # override every track's starting pz (MeV)
@@ -127,6 +128,10 @@ class RenoiseConfig:
 @dataclass
 class InferenceConfig:
     particle: str = 'proton'       # which LDM (models.<particle> in paths.yaml); see protoninfer.particles
+    tracks: Optional[List[str]] = None  # particles fitted, one per track (e.g. [proton, electron]); sets the
+                                   #   number of tracks. null: the study's own track count, all `particle`.
+                                   #   Tracks of another particle use that particle's LDM and KE bounds
+                                   #   (particles/<p>.yaml); every other setting comes from this config
     n_iterations: int = 40         # frames in the output, including step 0
     init_only: bool = False        # no optimization: render + score the initial guess only (n_iterations -> 1)
     min_distance: Optional[float] = None  # early-stop threshold; None = per-loss default (emd 0.056, sw 0.14), x2 for dual xy + xz fits
@@ -138,6 +143,37 @@ class InferenceConfig:
 
     def __post_init__(self):
         _check_choice('particle', self.particle, tuple(PARTICLES))
+        if self.tracks is not None:
+            if not self.tracks:
+                raise ValueError("tracks=[]; expected null or at least one particle")
+            for p in self.tracks:
+                _check_choice('tracks', p, tuple(PARTICLES))
+        if self.init.method == 'pe' and list(self.tracks or []) != ['proton', 'electron']:
+            raise ValueError(f"init.method=pe needs tracks=[proton, electron]; got tracks={self.tracks}")
+        if self.mixed_particles() is not None and self.init.method in ('hull', 'vertex'):
+            raise ValueError(f"init.method={self.init.method} fits one particle type; "
+                             f"tracks={self.tracks} needs init.method=pe or random")
+
+    def mixed_particles(self):
+        """The per-track particle list when tracks mixes particles (or differs from `particle`), else None."""
+        if self.tracks is None or all(p == self.particle for p in self.tracks):
+            return None
+        return list(self.tracks)
+
+    def n_tracks(self, default=1):
+        """Tracks to fit: len(tracks) if set, else `default` (the study event's own count)."""
+        return len(self.tracks) if self.tracks is not None else default
+
+    def track_ke_bounds(self):
+        """
+        Per-track (ke_min, ke_max) for a mixed fit: this config's optimizer bounds for tracks of
+        `particle`, and for any other particle the bounds in its particles/<p>.yaml (proton: the
+        OptimizerConfig defaults), so key=value overrides of optimizer.ke_* apply to `particle` only.
+        """
+        if self.tracks is None:
+            return None
+        return [(self.optimizer.ke_min, self.optimizer.ke_max) if p == self.particle else particle_ke_bounds(p)
+                for p in self.tracks]
 
     def resolved_min_distance(self, dual=False):
         """
@@ -184,6 +220,8 @@ class InferenceConfig:
             renoise_truth_every_step = self.renoise.truth_every_step,
             renoise_scale_steps      = self.renoise.scale_steps,
             renoise_min_steps        = self.renoise.min_steps,
+            particles                = self.mixed_particles(),
+            track_ke_bounds          = self.track_ke_bounds() if self.mixed_particles() else None,
         )
 
 
@@ -200,6 +238,15 @@ def merge_configs(schema, sources=(), overrides=()):
     if overrides:
         cfg = OmegaConf.merge(cfg, OmegaConf.from_dotlist(list(overrides)))
     return cfg
+
+
+def particle_ke_bounds(particle):
+    """(ke_min, ke_max) of a particle's defaults: OptimizerConfig, then its particles/<p>.yaml."""
+    opt = OmegaConf.structured(OptimizerConfig)
+    path = particle_config_file(particle)
+    if path is not None:
+        opt = OmegaConf.merge(opt, OmegaConf.load(path).get('optimizer', {}))
+    return (opt.ke_min, opt.ke_max)
 
 
 def particle_config_file(particle):

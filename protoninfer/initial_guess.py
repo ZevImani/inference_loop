@@ -275,6 +275,67 @@ def vertex_initial_guess(img, xz_img=None, particle='electron'):
     return [tuple(float(v) for v in pmag * u)]
 
 
+# ── Proton + electron from a common vertex (init.method=pe) ────────────────────
+
+# Pixels above this (MeV) are taken as proton: on val, they hold 86% of a proton's energy and ~0% of
+# an electron's (an electron MIP pixel is ~0.6 MeV).
+PE_PROTON_THRESHOLD = 1.5
+_PE_PROTON_EDEP_FRAC = 0.86   # median fraction of proton edep above PE_PROTON_THRESHOLD (val, 2026-12-08)
+
+
+def pe_initial_guess(img, proton_threshold=PE_PROTON_THRESHOLD, electron_clip=0.4, electron_extra=2.0):
+    """
+    [(proton px, py, pz), (electron px, py, pz)] for a p+e image whose particles share the vertex at
+    the electron vertex-guess point (31.5, 31.5), or None if either part is empty.
+
+    Proton  : pixels > proton_threshold. Direction = their energy-weighted centroid from the vertex;
+              |p| = the proton power law on their sum / 0.86; pT = farthest such pixel × hull_scale
+              (capped at |p|), so pz = sqrt(|p|² − pT²).
+    Electron: direction = energy-weighted centroid (pixels > 0.05 MeV) of the pixels outside the
+              proton mask (dilated by 1 px) within the proton's length + electron_extra px of the
+              vertex; sinθ and |p| come from the electron vertex guess on the image clipped at
+              electron_clip MeV, which flattens the proton to a MIP-like track.
+
+    On the 128 pe_val overlays (datasets/pe_dataset, 2026-12-08), median xy direction errors are
+    proton 1.7° and electron 4.5° (co-linear 6.0°, wide 3.4°; the electron vertex guess on the
+    unmasked sum gets 9.8°), and median | |p| ratio − 1 | is 0.06 and 0.26.
+    """
+    from scipy.ndimage import binary_dilation
+
+    if hasattr(img, 'cpu'):
+        img = img.detach().cpu().numpy()
+    img = np.asarray(img, dtype=np.float32)
+    proton, electron = get_particle('proton'), get_particle('electron')
+    drow, dcol, rad = _vertex_offsets(img.shape, electron.vertex_guess.vertex)
+
+    pmask = img > proton_threshold
+    if not pmask.any():
+        return None
+    w = img * pmask
+    g = np.array([(w * drow).sum(), (w * dcol).sum()], dtype=np.float64)
+    if np.linalg.norm(g) == 0:
+        return None
+    g /= np.linalg.norm(g)
+    p_pmag = proton.pmag_pl_scale * (float(w.sum()) / _PE_PROTON_EDEP_FRAC) ** proton.pmag_pl_exponent
+    p_pt = min(float(rad[pmask].max()) * proton.hull_scale, 0.999 * p_pmag)
+    p_guess = (float(g[0] * p_pt), float(g[1] * p_pt), float(np.sqrt(p_pmag**2 - p_pt**2)))
+
+    keep = ~binary_dilation(pmask, iterations=1)
+    lit = img * keep * (img > electron.vertex_guess.dir_threshold)
+    w = lit * (rad < max(electron.vertex_guess.dir_radius, float(rad[pmask].max()) + electron_extra))
+    if not w.any():
+        w = lit
+    g = np.array([(w * drow).sum(), (w * dcol).sum()], dtype=np.float64)
+    base = vertex_initial_guess(np.minimum(img, electron_clip), particle=electron)
+    if np.linalg.norm(g) == 0 or base is None:
+        return None
+    g /= np.linalg.norm(g)
+    e_pmag = float(np.linalg.norm(base[0]))
+    sin = float(np.hypot(base[0][0], base[0][1])) / e_pmag
+    e_guess = (float(e_pmag * sin * g[0]), float(e_pmag * sin * g[1]), float(e_pmag * np.sqrt(max(1 - sin**2, 0.0))))
+    return [p_guess, e_guess]
+
+
 def random_momentum_init(p_min=100, p_max=500, component_range=300, seed=None):
     """Sample a random (px, py, pz) with |p| in [p_min, p_max]."""
     rng = np.random.default_rng(seed)

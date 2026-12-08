@@ -4,7 +4,9 @@
 # These are the proton defaults; particle=electron also merges configs/inference/particles/electron.yaml
 # right after this file (later files and overrides still win).
 
-particle: proton          # proton | electron: which LDM (models.<particle> in configs/paths.yaml) and particle constants
+particle: proton          # proton | electron | photon: which LDM (models.<particle> in configs/paths.yaml) and particle constants
+tracks: null              # particles fitted, one per track, e.g. [proton, electron] (mixed: one LDM per track, each with its
+                          #   particles/<p>.yaml KE bounds); null = the study's own track count, all `particle`
 n_iterations: 40          # frames in the output, including step 0
 init_only: false          # true = no optimization: generate + score the initial guess only (output has step 0 only)
 min_distance: null        # early-stop once the best loss drops below this; null = per-loss default (emd 0.056, sw 0.14, others 0.05), doubled for dual xy + xz fits
@@ -32,7 +34,8 @@ loss:
   kwargs: {}              # passed to the loss, e.g. {n_proj: 128} for sw, {blur: 0.05, reach: 10} for uemd, {lam: 3} for sw_mass / sliced_uw1
 
 init:
-  method: hull            # hull | vertex (single particle from a known start point; electrons) | random; hull and vertex fall back to random if they fail
+  method: hull            # hull | vertex (single particle from a known start point; electrons) | pe (tracks [proton, electron]
+                          #   from a common vertex) | random; hull, vertex and pe fall back to random if they fail
   use_pmag: false         # set the hull guess's |p| from the image energy estimate (vertex always does)
   fixed_pmag: null        # rescale every starting guess to this |p| (MeV), keeping its direction (applied before init_pz)
   init_pz: null           # override every track's starting pz (MeV), e.g. 100 to leave the pz=0 saddle

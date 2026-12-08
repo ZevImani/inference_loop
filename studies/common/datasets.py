@@ -1,7 +1,7 @@
 """Event loaders for each study; see registry.py for which study uses which loader."""
 import os
 from dataclasses import dataclass
-from typing import Any, Optional
+from typing import Any, List, Optional
 
 import numpy as np
 
@@ -13,6 +13,7 @@ class Event:
     n_tracks: int = 1
     angle: Optional[float] = None       # track separation in degrees (angles study)
     xz_img: Optional[np.ndarray] = None # xz projection (dual_proj study)
+    particles: Optional[List[str]] = None  # true particle per track for mixed events (e.g. ['proton', 'electron'])
 
 
 # ── Loaders returning (raw_img, true_momentum) lists ────────────────────────────
@@ -215,3 +216,41 @@ def load_dual_proj_events(dataset_dir, n_events, event_offset=0):
             xz_img=xz[e_idx].astype(np.float32),
         ))
     return events
+
+
+def _slice(total, n_events, event_offset, label):
+    if event_offset >= total:
+        raise RuntimeError(f"event_offset={event_offset} >= {label} size={total}")
+    end = min(event_offset + n_events, total)
+    if end - event_offset < n_events:
+        print(f"[info] only {end - event_offset} {label} events after offset (requested {n_events}) — using all.")
+    return range(event_offset, end)
+
+
+def load_pe_events(path, n_events, event_offset=0, angle_max=None):
+    """
+    Proton + electron overlays (datasets/pe_dataset/build_pe_dataset.py; sorted by 3D opening angle).
+    truth = [proton (px,py,pz), electron (px,py,pz)]; angle = 3D opening angle (deg).
+    angle_max (deg) keeps only events with a smaller 3D opening angle, before the offset is applied.
+    """
+    d = np.load(path)
+    keep = np.flatnonzero(d['angle3d'] < angle_max) if angle_max is not None else np.arange(len(d['angle3d']))
+    return [
+        Event(img=d['images'][k].astype(np.float32),
+              truth=[tuple(float(v) for v in d['mom_p'][k]), tuple(float(v) for v in d['mom_e'][k])],
+              n_tracks=2, angle=float(d['angle3d'][k]), particles=['proton', 'electron'])
+        for k in keep[list(_slice(len(keep), n_events, event_offset, 'p+e'))]
+    ]
+
+
+def load_pe_photon_events(path, n_events, event_offset=0):
+    """
+    Photons matched by SW1 to the co-linear p+e overlays (studies/study_scripts/match_photons.py).
+    angle = the matched p+e event's 3D opening angle, so the two sets line up in angle plots.
+    """
+    d = np.load(path)
+    return [
+        Event(img=d['images'][k].astype(np.float32), truth=tuple(float(v) for v in d['mom'][k]),
+              n_tracks=1, angle=float(d['pe_angle3d'][k]), particles=['photon'])
+        for k in _slice(len(d['mom']), n_events, event_offset, 'matched-photon')
+    ]

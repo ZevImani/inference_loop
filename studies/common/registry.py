@@ -67,6 +67,19 @@ def _load_dual_kinked(data, n_events, event_offset):
     return {'': ds.load_dual_kinked_events(path, n_events, event_offset)}
 
 
+def _load_pe(data, n_events, event_offset):
+    path = resolve_path(data['path'])
+    print(f"Loading {n_events} p+e overlay events (offset={event_offset}, 3D angle < {data.get('angle_max')}) "
+          f"from:\n  {path}\n")
+    return {'': ds.load_pe_events(path, n_events, event_offset, angle_max=data.get('angle_max'))}
+
+
+def _load_pe_photons(data, n_events, event_offset):
+    path = resolve_path(data['path'])
+    print(f"Loading {n_events} SW1-matched photon events (offset={event_offset}) from:\n  {path}\n")
+    return {'': ds.load_pe_photon_events(path, n_events, event_offset)}
+
+
 STUDIES = {
     'val':         Study(_npz_study(ds.load_single_track_events, 'single-track'), '1track'),
     'kinked':      Study(_npz_study(ds.load_kinked_events, 'kinked-track'), 'kinked'),
@@ -76,4 +89,6 @@ STUDIES = {
     'angles':      Study(_load_angles, '2track'),
     'dual_proj':   Study(_load_dual_proj, 'dual_proj'),
     'dual_kinked': Study(_load_dual_kinked, 'dual_kinked'),
+    'pe':          Study(_load_pe, 'pe'),
+    'pe_photons':  Study(_load_pe_photons, 'pe_photons'),
 }

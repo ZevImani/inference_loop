@@ -36,9 +36,14 @@ def run_events(events, cfg, generator, device, events_dir):
         suffix = f"  (separation = {ev.angle:.2f} deg)" if ev.angle is not None else ""
         print(f"Event {ev_i + 1}/{len(events)}{suffix}")
 
+        # The fitted hypothesis can differ from the event (e.g. a photon fitted to a p+e event): its
+        # per-event plots are then skipped, but the event's truth is still kept in summary.npz.
+        n_fit = cfg.inference.n_tracks(ev.n_tracks)
+        mixed = cfg.inference.mixed_particles()
+        same_hypothesis = n_fit == ev.n_tracks and (mixed is None or list(mixed) == list(ev.particles or mixed))
         results = infer(
-            ev.img, ev.truth, cfg.inference,
-            n_tracks   = ev.n_tracks,
+            ev.img, ev.truth if same_hypothesis else None, cfg.inference,
+            n_tracks   = n_fit,
             xz_img     = ev.xz_img,
             generator  = generator,
             device     = str(device),
@@ -72,6 +77,21 @@ def run_events(events, cfg, generator, device, events_dir):
     )
 
 
+def build_generators(inference_cfg, device):
+    """The study's generator: one DifferentiableLDMGenerator, or {particle: generator} for a mixed fit."""
+    def build(p):
+        return DifferentiableLDMGenerator(
+            load_ldm(device, particle=p), device=str(device),
+            ddim_steps_standard=inference_cfg.sampling.ddim_steps_standard,
+            ddim_steps_gradient=inference_cfg.sampling.ddim_steps_gradient,
+            particle=p,
+        )
+    mixed = inference_cfg.mixed_particles()
+    if mixed is None:
+        return build(inference_cfg.particle)
+    return {p: build(p) for p in dict.fromkeys(mixed)}
+
+
 def resolve_min_distance(cfg, subsets):
     """Set cfg.inference.min_distance to the threshold these events' fits use (doubled default
     when they are dual xy + xz fits) and return it."""
@@ -92,6 +112,8 @@ def run_study(cfg):
 
     if cfg.run_name is None:
         particle = '' if cfg.inference.particle == 'proton' else f"{cfg.inference.particle}_"
+        if cfg.inference.mixed_particles():
+            particle = ''.join(p[0] for p in cfg.inference.mixed_particles()) + '_'
         cfg.run_name = f"{particle}{study.prefix(cfg.data)}_{time.strftime('%Y%m%d_%H%M%S')}"
     run_root    = os.path.join(resolve_path(cfg.output_dir), cfg.run_name)
     summary_dir = os.path.join(run_root, 'summary')
@@ -102,12 +124,7 @@ def run_study(cfg):
 
     device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
     print(f"Device      : {device}\n")
-    generator = DifferentiableLDMGenerator(
-        load_ldm(device, particle=cfg.inference.particle), device=str(device),
-        ddim_steps_standard=cfg.inference.sampling.ddim_steps_standard,
-        ddim_steps_gradient=cfg.inference.sampling.ddim_steps_gradient,
-        particle=cfg.inference.particle,
-    )
+    generator = build_generators(cfg.inference, device)
 
     results = {}
     for name, events in subsets.items():
