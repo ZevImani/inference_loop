@@ -4,7 +4,9 @@ Each section lists the claim it makes, the figure or table that shows it, the sc
 
 **Scope set by the user 2026-11-29** (sections 2–9 follow that plan, in order). Sections marked **(TBD)** are wanted but depend on results not yet in hand. **[added]** marks material Claude proposed to fill gaps; the user can drop any of it.
 
-**Draft:** `overleaf/inference-loop-paper/main.tex` (separate git repo, synced to Overleaf; revtex4-2, APS). The working title is "Conditional Generation and Inference of Single Particle LArTPC Events Using Latent Diffusion Models", by Imani, Wongjirad and Aeron. As of 2026-11-29 it is a section skeleton with an abstract. On 2026-12-02 Claude drafted §3 (Methods) in it: Claude-written text is coloured (`\cl`, `claudeblock`), `[explore]` numbers carry a superscript E (`\clexp`), and open questions are `\clnote`. Figures go in its `images/` folder. The first paper (score-based diffusion for LArTPC images, PRD) is in `old_diffusion_paper/`. Its evaluation methods are reused in §2. `paper_plots/pseudocode/pseudocode.tex` predates the current defaults (it still says Sinkhorn EMD, SGD and tolerance 0.05).
+**Draft:** `paper/main.tex` (separate git repo, synced to Overleaf; revtex4-2, APS). The working title is "Conditional Generation and Inference of Single Particle LArTPC Events Using Latent Diffusion Models", by Imani, Wongjirad and Aeron. As of 2026-11-29 it is a section skeleton with an abstract. On 2026-12-02 Claude drafted §3 (Methods) in it: Claude-written text is coloured (`\cl`, `claudeblock`), `[explore]` numbers carry a superscript E (`\clexp`), and open questions are `\clnote`. Figures go in its `images/` folder. The first paper (score-based diffusion for LArTPC images, PRD) is in `old_diffusion_paper/`. Its evaluation methods are reused in §2. `paper_plots/pseudocode/pseudocode.tex` predates the current defaults (it still says Sinkhorn EMD, SGD and tolerance 0.05); since 2026-12-09 it is kept for reference only (header lists the differences), and Algorithm 1 in the draft is checked against `optimize.py`.
+
+**Placement decided 2026-12-09 (user):** §2 fidelity goes in the draft's LDM section (III D); §7 two-projection material appears in every data and results section (Datasets intro, V A, V D); §7b electrons and photons are in scope (II C–D, V D).
 
 Figure status: **✓** paper-grade data exists · **~** a figure exists, but the data is exploratory or out of date · **✗** not made yet.
 
@@ -30,7 +32,7 @@ Use the same evaluation as the first paper (SSNet, FID, charge, length and width
 | **Conditioning is faithful**: an independent regressor (reco ResNet) on generated images recovers the conditioning momentum about as well as on real images | Scatter, residuals | `paper_plots/pz_degeneracy/test_reco/` (`full_val_generated.png`) | ~ |
 | [added] Tails: kink rate and other rare topologies in generated vs real samples. This motivates renoising in §5 | Rate table | ✗ | ✗ |
 | [added] Stochasticity: spread of samples at fixed p vs the spread of real events at the same p. This is what the gradient averaging relies on | Figure | ✗ | ✗ |
-| Photons: LDM in training | — | — | ✗ (blocked on training) |
+| Photons: LDM trained (epoch 150): direction right, energy ~12% low (`ldm_check.py`, FINDINGS §4 2026-12-01) | `studies/study_plots/ldm_check/photon_final/` | `ldm_check.py` | ~ (conversion observables still owed) |
 
 ## 3. Inference loop, and why an OT loss
 | Claim | Figure / table | Script / source | Status |
@@ -72,31 +74,31 @@ Use the same evaluation as the first paper (SSNet, FID, charge, length and width
 ## 7. Dual projection recovers pz
 | Claim | Figure / table | Script / source | Status |
 |---|---|---|---|
-| A single view gets |pz| at best (from energy, through the unbalanced loss), never its sign. Fitting xy + xz together gets the full 3D momentum | 3D residuals, sign accuracy, 3D angle | `dual_*` studies, `edep_protons64_xy_xz` | ~ (old config) |
-| **Dual (SW or suw1) vs single-view suw1 on the same events**: compare on |pz| error (fair to single view) and on signed pz / 3D angle | Paired table | ✗ (new study) | ✗ |
-| Dual on kinked | Same | `dual_kinked` config exists; no submit script | ✗ |
+| A single view gets |pz| at best (from energy, through the unbalanced loss), never its sign. Fitting xy + xz together gets the full 3D momentum | 3D residuals, sign accuracy, 3D angle | `dual_*` studies, `edep_protons64_xy_xz` | ✓ data on current code (2026-12-10, FINDINGS §5: single-view SW flattens steep tracks, with |pz|/|p| 0.47 low for |pz|/|p| ≥ 0.5; suw1 within 2%; dual unbiased in every bin) |
+| **Dual (SW or suw1) vs single-view suw1 on the same events**: compare on |pz| error (fair to single view) and on signed pz / 3D angle | Paired table | `submit_dual_vs_single.sh` (`heldout_val256/`, `heldout_kinked256/`); report `dual_vs_single_report.py` → `studies/study_plots/dual_proton/` | ✓ data (2026-12-10, jobs 892386 + 1104297, held out, 2 seeds, FINDINGS §5: suw1 dual − single |Δp| −32.9 ± 4.2 val / −32.5 ± 3.0 kinked, pz sign 100% val / 97–98% kinked). Paper figure (`paper_plots/`) and `tab:single` columns owed |
+| Dual on kinked | Same | `submit_dual_vs_single.sh` (`heldout_kinked256/`) | ✓ data (2026-12-10, same jobs; events seen by the kinked512 sweeps) |
 
 ## 7b. Single electrons and photons (D3)
 | Claim | Figure / table | Script / source | Status |
 |---|---|---|---|
 | The vertex initial guess is already strong (median xy direction error 0.97°) | Guess-vs-truth | `paper_plots/electron_inital_guess/` | ✓ |
-| **For electrons, the true momentum does not minimise the image loss.** The fit lowers the loss below its value at the truth while moving away from the true \|p\|. So the limit is in the objective (LDM + loss), not the optimizer | loss(truth) vs loss(fit) per event; loss vs \|p\|/\|p_true\| scan, with protons as the control, SW vs suw1 | ✗ (new study, ROADMAP P7b) | ✗ (hint: best-of-32 SW1 0.98 at the true \|p\| vs 0.78 at 1.3×) |
+| **For electrons, the true momentum does not minimise the image loss.** The fit lowers the loss below its value at the truth while moving away from the true \|p\|. So the limit is in the objective (LDM + loss), not the optimizer | loss(truth) vs loss(fit) per event; loss vs \|p\|/\|p_true\| scan, with protons as the control, SW vs suw1 | `paper_plots/loss_at_truth/loss_at_truth.py` (truth/init/fit part); \|p\| scan ✗ | ~ (2026-12-09, job 827103: suw1 fit < truth in 71% for electrons, photons flat. **Reframe:** fit < truth is expected of any fit and survives a proper score (job 837857); the defensible claim is that the loss can't tell a 38%-off initial guess from the truth. Geant4 oracle (2026-12-10, `studies/edep_bench/oracle_report.txt`): physics showers also tie init and truth and also favor the fit, so the limit is the information per image under these losses, not the LDM. Candidate figure: LDM vs Geant4 log-ratio table / bars) |
 | Inference recovers vertex-quality direction from weak (30°) starts | Weak-start plot | `electron_power_report.py` | ~ |
 | The unbalanced loss + renoise trade angle for \|p\| | Trade-off plot | `electron_power_report.py`, `electron_all_runs.py` | ~ |
-| Photons: same metrics once the LDM is trained | — | — | ✗ (blocked) |
+| Photons: same metrics. Fits don't beat the vertex start (λ10 +4.3 ± 2.3° 3D paired; dual +17.9°); random starts reach ~10° xy / ~20° 3D; \|p\| runs to `ke_max` | Per-arm init→final table; weak-start plot (`photon_val128_init/plot_photon_tuning.png`) | `tuning_report.py`, `studies/temp_plots/photon_first_paired.py` | ~ (job 767283, 2026-12-09, one seed, `[explore]`; loss-at-truth check owed, as for electrons) |
 
 ## 8. Multi-particle inference: proton + electron (TBD)
 Needs new code (see ROADMAP pillar 7): one generator per track, per-track particle constants and KE bounds, a per-track renoise latent (the two AEs have different latent spaces), mixed initial guesses, and a mixed p+e dataset.
 | Claim | Figure / table | Script / source | Status |
 |---|---|---|---|
-| p + e from a common vertex: both momenta recovered vs opening angle | As §6 | `pe_vs_photon_report.py` (accuracy table) on `pe_*_pe128_hpe` | ~ (code and data ready 2026-12-08; full runs pending) |
+| p + e from a common vertex: both momenta recovered vs opening angle | As §6 | `pe_vs_photon_report.py` (accuracy table) on `pe_*_pe128_hpe` | ~ (full runs done, job 42196, 2026-12-08; one seed; final λ pending D7) |
 | One loss for both particles (protons prefer suw1 λ=3, electrons λ=10) | Ablation | ✗ | ✗ |
 
 ## 9. Particle-hypothesis comparison (TBD)
 | Claim | Figure / table | Script / source | Status |
 |---|---|---|---|
 | **Model order from the loss** (D6): 1→2 tracks gives a large loss drop on a 2-track image, while 2→3 adds little. The elbow picks the number of tracks | Loss vs number of fitted tracks for known 1/2/3-track events; confusion matrix of chosen vs true order vs opening angle | ✗ (p+p first: data and code exist) | ✗ |
-| Particle type at equal order: does e + an overlapping p look like a γ (e⁺e⁻ V)? At which opening angles does it fail? | Example events + per-type loss distributions; ΔL = L(γ) − L(p+e) vs angle, AUC vs SW1-matched photons | `match_photons.py`, `hypothesis_rescore.py`, `pe_vs_photon_report.py` | ~ (smoke-tested 2026-12-08; full runs pending. Shape-only SW1 is the headline: photons deposit < ~70 MeV vs 73–149 for p+e, so energy alone separates them) |
+| Particle type at equal order: does e + an overlapping p look like a γ (e⁺e⁻ V)? At which opening angles does it fail? | Example events + per-type loss distributions; ΔL = L(γ) − L(p+e) vs angle, AUC vs SW1-matched photons | `match_photons.py`, `hypothesis_rescore.py`, `pe_vs_photon_report.py` | ~ (energy-matched set, job 829433, 2026-12-10: SW AUC 0.84 [0.77, 0.91] vs dE/dx V3 0.79 / V1 0.94 / boosted rings 0.98; energy-aware scoring invalid there (γ LDM energy-starved); figures `studies/study_plots/pe_vs_photon/ematched_sw/`. Original set, job 42196, 2026-12-08: SW AUC 0.70 [0.61, 0.79], suw1 0.997; figures `studies/study_plots/pe_vs_photon/sw/plot_pe_vs_photon_{delta,examples}.png`; second seed owed. Shape-only SW1 is the headline: photons deposit < ~70 MeV vs 73–149 for p+e, so energy alone separates them) |
 | Calibration: the elbow threshold is set on events of known order. Type comparisons use per-type loss distributions, since the loss floor differs by particle (the electron SW floor at truth is ~10× the proton one). One loss for all particles (D7) | Method text | ✗ | ✗ |
 
 ## 10. Cost, limitations, outlook

@@ -18,7 +18,8 @@
 # The bar, as for electrons: beat the vertex start (init.method=vertex: xy 3.4°, 3D 13° folded,
 # |p| ±26% median; particles.py).
 #
-# BEFORE SUBMITTING:
+# BEFORE SUBMITTING (all three done: 1 on 2026-12-02, 2 in job 65274381, 3 as photon_val12_first; script
+# re-checked against the p+e code on 2026-12-09, and the photon pixel cut 0.005 MeV matches the data):
 #   1. Photon LDM training (job 65096616) has finished, and models.photon.ldm_checkpoint in
 #      configs/paths.yaml points at the chosen checkpoint, not the moving last.ckpt (the script refuses
 #      to start while a submit_ldm_photons.sh job is in the queue).
@@ -47,9 +48,10 @@
 # first: the dual run sets the wall time (3.05 h) -> -t 3.5 h (1.15x). A run left unfinished is picked up
 # by resubmitting this script (finished runs are skipped).
 # --mem: 4 packed electron runs peaked at 8.04 GB MaxRSS (job 60387155) -> 10G (1.15x, rounded up).
+# -c 4: one core per run; job 60387155 used 3.5-3.8 cores (TotalCPU / Elapsed) of 4.
 # GPU memory: 3 single runs + 1 dual ~46 GB -> needs a 40 GB+ card; iaifi_gpu A100s are 80 GB.
 # Disk: events/ kept (PACK_EVENTS=0) for the threshold replay: ~37 MB per run, ~0.35 GB in all
-# (home had 14 GB free on 2026-12-01).
+# (home had 41 GB free on 2026-12-09).
 #
 # Shared queue and resubmission: see renoise_sweep_lib.sh. Per-run logs:
 #   studies/logs/log_photon_first_<jobid>_<root>_<TAG>.log
