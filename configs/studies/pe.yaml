@@ -4,6 +4,9 @@
 #   p+e : inference.tracks=[proton,electron] inference.init.method=pe
 #   γ   : inference.particle=photon inference.tracks=[photon]
 study: pe
+inference:
+  target_threshold: null   # mixed-particle fits refuse a whole-target cut (the overlay's proton image is cut
+                           #   at 0.05 before summing); kept null for the γ hypothesis too, so both fit the same target
 data:
   path: ${paths.datasets.pe_val}
   angle_max: null     # keep only events with a 3D opening angle below this (deg), e.g. 10 for the co-linear set

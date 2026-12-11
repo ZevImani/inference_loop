@@ -7,6 +7,7 @@
 # Settings given in MeV are rescaled by the same factor of 5.
 
 particle: electron
+target_threshold: null    # the electron generator cuts at 0.005 MeV, like the data; the 0.05 default is for protons
 
 optimizer:
   ke_min: 8.0             # electron KE bounds (MeV): training range is 10–100 MeV,

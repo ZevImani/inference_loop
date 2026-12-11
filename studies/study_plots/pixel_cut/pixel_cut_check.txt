@@ -1,0 +1,27 @@
+pixel_cut_check.py: does cutting proton *targets* at the generator's 0.05 MeV pixel threshold change
+where the image loss puts |p|?
+
+Targets cut at 0.05 MeV vs raw; |p| scan s = [0.9, 0.95, 1.0, 1.05, 1.1]; paired over events.
+
+== val: 256 events, B = 32, seed 1000, root studies/results/val256_joint/suw1_l3-s10_e04
+   energy below the cut: median 0.25%, p90 0.37%, max 0.79%
+   sw:
+     L(truth) cut/raw: mean log ratio -0.0006 +- 0.0003  (cut lower in 55%)
+     s* raw: median 0.991  ((s*-1)|p| mean -3.6 +- 0.4 MeV/c)
+     s* cut - s* raw: mean +0.03 +- 0.00 MeV/c, median +0.03 MeV/c, |Δ| p90 0.09 MeV/c; mean relative +0.007%
+   suw1_l3:
+     L(truth) cut/raw: mean log ratio -0.0102 +- 0.0006  (cut lower in 93%)
+     s* raw: median 0.991  ((s*-1)|p| mean -3.3 +- 0.3 MeV/c)
+     s* cut - s* raw: mean +0.01 +- 0.00 MeV/c, median +0.01 MeV/c, |Δ| p90 0.10 MeV/c; mean relative +0.002%
+
+== kinked: 256 events, B = 32, seed 1000, root studies/results/kinked256_joint/suw1_l3-s10_e04
+   energy below the cut: median 0.31%, p90 0.43%, max 0.78%
+   sw:
+     L(truth) cut/raw: mean log ratio -0.0004 +- 0.0002  (cut lower in 55%)
+     s* raw: median 0.983  ((s*-1)|p| mean -9.1 +- 0.6 MeV/c)
+     s* cut - s* raw: mean +0.06 +- 0.00 MeV/c, median +0.05 MeV/c, |Δ| p90 0.12 MeV/c; mean relative +0.015%
+   suw1_l3:
+     L(truth) cut/raw: mean log ratio -0.0013 +- 0.0002  (cut lower in 58%)
+     s* raw: median 0.974  ((s*-1)|p| mean -14.2 +- 0.8 MeV/c)
+     s* cut - s* raw: mean +0.09 +- 0.01 MeV/c, median +0.08 MeV/c, |Δ| p90 0.19 MeV/c; mean relative +0.022%
+

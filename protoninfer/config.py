@@ -135,6 +135,11 @@ class InferenceConfig:
     n_iterations: int = 40         # frames in the output, including step 0
     init_only: bool = False        # no optimization: render + score the initial guess only (n_iterations -> 1)
     min_distance: Optional[float] = None  # early-stop threshold; None = per-loss default (emd 0.056, sw 0.14), x2 for dual xy + xz fits
+    target_threshold: Optional[float] = 0.05  # zero target pixels below this (MeV), xy and xz, before the initial
+                                   #   guess and the fit; 0.05 matches the proton generator's pixel cut (data are
+                                   #   cut at 0.005; proton default since 2026-12-10, particles/electron|photon.yaml
+                                   #   set None). None = no cut. Single-particle fits only: a p+e overlay needs its
+                                   #   proton image cut before summing (build_pe_dataset.py), so mixed fits set None
     optimizer: OptimizerConfig = field(default_factory=OptimizerConfig)
     sampling: SamplingConfig = field(default_factory=SamplingConfig)
     loss: LossConfig = field(default_factory=LossConfig)
@@ -143,6 +148,8 @@ class InferenceConfig:
 
     def __post_init__(self):
         _check_choice('particle', self.particle, tuple(PARTICLES))
+        if self.target_threshold is not None and self.target_threshold < 0:
+            raise ValueError(f"target_threshold={self.target_threshold}; expected null or >= 0 (MeV)")
         if self.tracks is not None:
             if not self.tracks:
                 raise ValueError("tracks=[]; expected null or at least one particle")
@@ -150,6 +157,10 @@ class InferenceConfig:
                 _check_choice('tracks', p, tuple(PARTICLES))
         if self.init.method == 'pe' and list(self.tracks or []) != ['proton', 'electron']:
             raise ValueError(f"init.method=pe needs tracks=[proton, electron]; got tracks={self.tracks}")
+        if self.target_threshold is not None and self.mixed_particles() is not None:
+            raise ValueError("target_threshold cuts the whole target, but mixed-particle tracks use different "
+                             "generator cuts; cut each particle's image before summing instead and set "
+                             "target_threshold=null (configs/studies/pe.yaml does)")
         if self.mixed_particles() is not None and self.init.method in ('hull', 'vertex'):
             raise ValueError(f"init.method={self.init.method} fits one particle type; "
                              f"tracks={self.tracks} needs init.method=pe or random")

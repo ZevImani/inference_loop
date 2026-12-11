@@ -1227,6 +1227,13 @@ def infer(
     elif OmegaConf.is_config(cfg):
         cfg = OmegaConf.to_object(cfg)
 
+    if cfg.target_threshold is not None:
+        # Match the generator's pixel cut (e.g. 0.05 MeV for protons; the data are cut at 0.005)
+        target_img = _cut_below(target_img, cfg.target_threshold)
+        xz_img = _cut_below(xz_img, cfg.target_threshold)
+        if verbose:
+            print(f"Target pixels below {cfg.target_threshold} MeV set to zero")
+
     n_tracks = cfg.n_tracks(n_tracks)
     initial_momenta = _initial_guess(target_img, cfg.init, n_tracks, initial_momenta, verbose,
                                      true_momentum=true_momentum, particle=cfg.particle, xz_img=xz_img,
@@ -1249,6 +1256,16 @@ def infer(
         verbose         = verbose,
         **kwargs,
     )
+
+
+def _cut_below(img, threshold):
+    """Copy of img (array or tensor, or None) with pixels below threshold set to zero."""
+    if img is None:
+        return None
+    if torch.is_tensor(img):
+        return img * (img >= threshold)
+    img = np.asarray(img)
+    return img * (img >= threshold)
 
 
 def _default_random_init(particle):

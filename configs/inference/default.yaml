@@ -10,6 +10,10 @@ tracks: null              # particles fitted, one per track, e.g. [proton, elect
 n_iterations: 40          # frames in the output, including step 0
 init_only: false          # true = no optimization: generate + score the initial guess only (output has step 0 only)
 min_distance: null        # early-stop once the best loss drops below this; null = per-loss default (emd 0.056, sw 0.14, others 0.05), doubled for dual xy + xz fits
+target_threshold: 0.05    # zero target pixels below this (MeV) before the initial guess and fit; 0.05 matches the proton
+                          #   generator's pixel cut (the data are cut at 0.005; final proton config, Zev 2026-12-10);
+                          #   null = no cut (electron/photon files set null); single-particle fits only, so mixed-particle
+                          #   fits must set null
 
 optimizer:
   name: adamw               # SGD | adam | adamw  (adam and adamw both use AdamW)

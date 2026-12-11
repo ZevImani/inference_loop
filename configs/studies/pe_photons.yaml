@@ -1,5 +1,8 @@
 # Photons64 val events matched by SW1 (normalised shape) to the co-linear p+e overlays
 # (studies/study_scripts/match_photons.py). Fit with the same hypothesis overrides as configs/studies/pe.yaml.
 study: pe_photons
+inference:
+  target_threshold: null   # mixed-particle fits refuse a whole-target cut (the overlay's proton image is cut
+                           #   at 0.05 before summing); kept null for the γ hypothesis too, so both fit the same target
 data:
   path: ${paths.datasets.pe_photons}
