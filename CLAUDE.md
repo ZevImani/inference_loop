@@ -11,7 +11,7 @@ Cluster, Python and Slurm rules are in `~/.claude/CLAUDE.md` and apply here. The
 | `docs/FINDINGS.md` | Every reviewed result, with date, job ID, results root and report path | Before quoting or re-deriving any number. Numbers live here, not in memory |
 | `docs/PAPER.md` | Paper outline: each claim → figure → script → data status | When planning studies or figures |
 | `README.md` | How to use the library and run studies | Usage questions. Keep it about usage; findings go in `docs/FINDINGS.md` |
-| `overleaf/inference-loop-paper/main.tex` | The paper draft: a separate git repo synced to Overleaf, gitignored here. Figures go in its `images/`. The first paper is in `old_diffusion_paper/` | Writing or adding figures. Commit and push in that repo only when the user asks |
+| `paper/main.tex` | The paper draft. `paper/` is its own git repo (github.com/ZevImani/inference-loop-paper, synced to Overleaf), gitignored here. Figures go in `paper/images/`; the first paper is in `paper/old_diffusion_paper/`; Claude's notes are in `paper/notes/` (ignored by the paper repo) | Writing or adding figures. Commit and push in that repo only when the user asks |
 | `paper_plots/references/renoising_related_work.md` | Renoising method and related-work notes | Method / related-work writing |
 
 ## Run
@@ -52,6 +52,10 @@ python -m protoninfer event.npy [--truth px py pz] [key=value ...]              
 - When code changes a documented default or number, update `README.md` (usage) and `docs/FINDINGS.md` (what the change invalidates) in the same commit.
 - One commit per logical change, and only when the user asks. Push only when the user says so.
 - PNG names: `plot_<script>.png` (global rule).
+
+## The paper draft
+- Writing, discussing or editing the draft (its text, claims, figures or references) uses the `/paper` skill (`.claude/skills/paper/SKILL.md`). Its memory lives in `paper/notes/` (local only, never pushed): `DRAFT.md` (draft map, status, open issues), `REFERENCES.md` (one entry per bib key, with verification), `LOG.md` (dated decisions and edits), `STYLE.md` (voice, terminology, markup). Read those before answering, and update them before the session ends.
+- `paper/`, `refs/` (downloaded papers) and `.claude/skills/paper/` are gitignored, as in emd_paper (Zev, 2026-12-08). Build the PDF with `.claude/skills/paper/build.sh` (login node is fine).
 
 ## Claude tooling in this repo
 - `/infer-manage [focus]`: one project-management pass (orient, set goals, audit, plan, apply, plan compute, update the roadmap).

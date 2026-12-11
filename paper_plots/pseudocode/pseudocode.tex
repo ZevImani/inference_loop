@@ -1,3 +1,13 @@
+% REFERENCE ONLY (Zev, 2026-12-09): more detailed than the paper needs; kept for reference.
+% The paper's algorithm is Algorithm 1 (alg:inference) in paper/main.tex, checked against
+% protoninfer/optimize.py on 2026-12-09. This file predates the current code and differs from it:
+%   - loss: Sinkhorn EMD here; the code and paper use sliced EMD (SW1) / sliced unbalanced EMD (SUW1)
+%   - estimate: best-loss momentum here; the code reports the last iterate (mom_path[-1] = p^(K-1))
+%   - renoise: always S DDIM steps here; the code shortens the chain to keep the timestep spacing
+%     (renoise.scale_steps, Eq. renoise_steps), with the 'step' schedule of Eq. step_schedule
+%   - iterations: n_iterations = 40 counts the initial guess, so the loop runs K = 39 iterations
+%   - |p| is projected onto the KE bounds after every step (not shown here); tolerance 0.05 is
+%     replaced by per-loss early-stop thresholds, and final runs use min_distance = 0
 \documentclass[reprint,onecolumn,amsmath,amssymb,aps,nofootinbib]{revtex4-2}
 
 \usepackage{float}

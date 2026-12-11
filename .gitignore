@@ -16,5 +16,9 @@ studies/results/
 studies/logs/
 inference_results/
 
-# Paper draft: separate git repo (github.com/ZevImani/inference-loop-paper, synced to Overleaf)
-overleaf/
+# paper/ is its own git repo (github.com/ZevImani/inference-loop-paper, synced to Overleaf);
+# its notes/, _build/, _snapshots/ are local only (ignored by the paper repo too)
+paper/
+# Downloaded references and the /paper skill, local only
+refs/
+.claude/skills/paper/
