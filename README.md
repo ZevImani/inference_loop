@@ -232,6 +232,8 @@ python studies/study_scripts/pe_vs_photon_report.py --label sw --pe-hpe ... --pe
 
 The p+e overlays come from `datasets/pe_dataset/build_pe_dataset.py`. Proton and electron val images share the vertex pixel, the axes and the MeV units, so their sum is a p+e event from one vertex. The look-alike photons are the SW1-nearest photons64 val events to the co-linear overlays (`studies/study_scripts/match_photons.py`). Photons deposit far less energy than p+e, so a mass-aware loss (suw1) separates the two on energy alone, while SW1 compares shape only.
 
+Energy-matched variant: `build_pe_dataset.py --max-edep-sum 85 --tag ematched` keeps overlays that deposit ≤ 85 MeV (a p+e deposits at least ~62 MeV, a photon at most ~95). `match_photons.py --tag ematched --edep-tol 0.05` then picks, for each one, the SW1-nearest photon among those within ±5% of its deposit. Fit it with `sbatch -J pe_vs_photon_ematched --export=ALL,EVSET=ematched studies/submit_scripts/submit_pe_vs_photon.sh` (results `pe_vs_photon_ematched/`). The conventional baseline is `dedx_benchmark.py [--tag ematched]`.
+
 Studies nest these settings under `inference.`, for example `inference.optimizer.lr=0.05`.
 
 ## Running studies

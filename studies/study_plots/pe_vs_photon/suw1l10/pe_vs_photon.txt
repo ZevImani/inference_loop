@@ -1,0 +1,22 @@
+γ vs p+e hypothesis test — arm 'suw1l10', best-of-B fresh samples (hypothesis_rescore.py)
+  pe-hpe  studies/results/pe_vs_photon/pe_suw1l10_pe128_hpe  (128 events, B=64)
+  pe-hg   studies/results/pe_vs_photon/pe_suw1l10_pe128_hg  (128 events, B=64)
+  g-hpe   studies/results/pe_vs_photon/pe_suw1l10_g64_hpe  (64 events, B=64)
+  g-hg    studies/results/pe_vs_photon/pe_suw1l10_g64_hg  (64 events, B=64)
+  p+e: /n/home11/zimani/inference_loop/datasets/pe_dataset/pe_val.npz; matches: /n/home11/zimani/inference_loop/datasets/pe_dataset/pe_photon_matches.npz
+  events with both hypotheses: 128 p+e (64 co-linear), 64 photons, 64 photon/p+e pairs
+
+ΔL = L(γ) − L(p+e); ΔL > 0 calls p+e.  co-linear = p+e with 3D angle < 10°
+score      AUC col  AUC all  acc p+e col   acc γ  pair ok   median ΔL: p+e col / p+e wide / γ
+sw           0.989    0.984         0.97    0.95     1.00   +1.8875 / +1.7590 / -1.7274
+suw1_l3      1.000    0.999         0.98    0.98     1.00   +1.3993 / +1.1376 / -2.7257
+suw1_l10     1.000    0.998         1.00    0.98     1.00   +3.4640 / +2.7344 / -6.7111
+
+Loss at truth under the true hypothesis (floor), median: sw: p+e 0.4612 γ 1.0123, suw1_l10: p+e 0.5362 γ 1.5099
+
+p+e fit accuracy on p+e events (medians; pz folded, single view): init → fit
+3D angle       n       p ||p|/t−1|          p xy°          p 3D°      e ||p|/t−1|          e xy°          e 3D°
+[  0,  10)    64      0.08 →  0.04    1.4 →   1.9   20.7 →   9.8     0.25 →  0.30    6.0 →  10.3   27.0 →  19.3
+[ 10,  30)    16      0.03 →  0.02    2.0 →   3.0   28.3 →   8.5     0.21 →  0.28    4.2 →   8.0   34.0 →  16.9
+[ 30,  90)    48      0.03 →  0.03    2.3 →   3.8   20.2 →   9.2     0.29 →  0.33    3.2 →   6.6   37.6 →  16.8
+[  0,  90)   128      0.05 →  0.03    1.7 →   2.8   21.7 →   9.7     0.26 →  0.30    4.5 →   8.6   32.8 →  17.7

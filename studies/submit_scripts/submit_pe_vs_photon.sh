@@ -69,6 +69,13 @@
 # Resubmit (same command): finished fits (summary/eval.npz) are skipped, a root whose rescore.npz is newer
 # than its summary.npz isn't rescored again, and the report is always redrawn. A second submission exits
 # while the first is still queued or running. One arm only: sbatch --array=0 --export=ALL,ARMS=suw1l10 ...
+# Energy-matched event set (EVSET=ematched): the same grid on pe_val_ematched.npz (p+e deposit <= 85 MeV,
+#   build_pe_dataset.py --max-edep-sum 85 --tag ematched) and pe_photon_matches_ematched.npz (photons with
+#   the same deposit to ±5%, then SW1-nearest; match_photons.py --tag ematched --edep-tol 0.05). Results root
+#   pe_vs_photon_ematched/, reports study_plots/pe_vs_photon/ematched_<arm>/. Give it its own job name so the
+#   duplicate check doesn't see the base set:
+#     sbatch -J pe_vs_photon_ematched --export=ALL,EVSET=ematched studies/submit_scripts/submit_pe_vs_photon.sh
+#   Same 128 + 64 events per arm, so the same time and memory.
 # Per-run logs: studies/logs/log_pe_vs_photon_<jobid>_pe_vs_photon_<tag>.log
 # By hand (rescore: GPU; report: CPU, seconds), e.g. for the sw arm:
 #   R=studies/results/pe_vs_photon
@@ -79,13 +86,19 @@
 cd /n/home11/zimani/inference_loop
 source studies/submit_scripts/renoise_sweep_lib.sh
 
-NAME=pe_vs_photon
+EVSET=${EVSET:-}       # '' (pe_val.npz) or ematched (pe_val_ematched.npz)
+SFX=${EVSET:+_$EVSET}
+NAME=pe_vs_photon$SFX  # = the job name (-J pe_vs_photon_ematched for EVSET=ematched)
 N_EVENTS=128          # per run: RUN_NEV below
 SEED=0
 PACK_EVENTS=0         # the rescore reads events/
-ROOT=pe_vs_photon
-PE_DATA=datasets/pe_dataset/pe_val.npz
-G_DATA=datasets/pe_dataset/pe_photon_matches.npz
+ROOT=pe_vs_photon$SFX
+PE_DATA=datasets/pe_dataset/pe_val$SFX.npz
+G_DATA=datasets/pe_dataset/pe_photon_matches$SFX.npz
+for f in $PE_DATA $G_DATA; do [ -f $f ] || { echo "missing $f (EVSET=$EVSET)" >&2; exit 1; }; done
+if [ "$SLURM_JOB_NAME" != "$NAME" ]; then
+    echo "job name '$SLURM_JOB_NAME' != '$NAME': submit with -J $NAME (the duplicate check uses it)" >&2; exit 1
+fi
 ARMS=(${ARMS:-sw suw1l10})
 ARM=${ARMS[$SLURM_ARRAY_TASK_ID]}
 case $ARM in
@@ -154,7 +167,9 @@ for R in "${RUNS[@]}"; do
         || { echo "rescore of $R FAILED, see $RLOG"; exit 1; }
     echo "$(date '+%m-%d %H:%M') rescored $R in $(( ($(date +%s) - T0) / 60 )) min"
 done
-echo "$(date '+%m-%d %H:%M') report -> studies/study_plots/pe_vs_photon/$ARM/"
-conda run --no-capture-output -n ldm python3 -u studies/study_scripts/pe_vs_photon_report.py --label $ARM \
+LABEL=${EVSET:+${EVSET}_}$ARM
+echo "$(date '+%m-%d %H:%M') report -> studies/study_plots/pe_vs_photon/$LABEL/"
+conda run --no-capture-output -n ldm python3 -u studies/study_scripts/pe_vs_photon_report.py --label $LABEL \
+    --pe $PE_DATA --matches $G_DATA \
     --pe-hpe ${RUNS[0]} --pe-hg ${RUNS[1]} --g-hpe ${RUNS[2]} --g-hg ${RUNS[3]} >> $RLOG 2>&1 \
     && echo "report done (log $RLOG)" || echo "report FAILED, see $RLOG"

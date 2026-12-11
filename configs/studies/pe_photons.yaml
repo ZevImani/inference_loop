@@ -6,3 +6,4 @@ inference:
                            #   at 0.05 before summing); kept null for the γ hypothesis too, so both fit the same target
 data:
   path: ${paths.datasets.pe_photons}
+  indices: null       # explicit event indices in the dataset file (e.g. [0,8,16]); n_events still caps the count

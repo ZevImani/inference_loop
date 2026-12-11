@@ -71,13 +71,14 @@ def _load_pe(data, n_events, event_offset):
     path = resolve_path(data['path'])
     print(f"Loading {n_events} p+e overlay events (offset={event_offset}, 3D angle < {data.get('angle_max')}) "
           f"from:\n  {path}\n")
-    return {'': ds.load_pe_events(path, n_events, event_offset, angle_max=data.get('angle_max'))}
+    return {'': ds.load_pe_events(path, n_events, event_offset, angle_max=data.get('angle_max'),
+                                  indices=data.get('indices'))}
 
 
 def _load_pe_photons(data, n_events, event_offset):
     path = resolve_path(data['path'])
     print(f"Loading {n_events} SW1-matched photon events (offset={event_offset}) from:\n  {path}\n")
-    return {'': ds.load_pe_photon_events(path, n_events, event_offset)}
+    return {'': ds.load_pe_photon_events(path, n_events, event_offset, indices=data.get('indices'))}
 
 
 STUDIES = {

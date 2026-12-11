@@ -227,14 +227,20 @@ def _slice(total, n_events, event_offset, label):
     return range(event_offset, end)
 
 
-def load_pe_events(path, n_events, event_offset=0, angle_max=None):
+def load_pe_events(path, n_events, event_offset=0, angle_max=None, indices=None):
     """
     Proton + electron overlays (datasets/pe_dataset/build_pe_dataset.py; sorted by 3D opening angle).
     truth = [proton (px,py,pz), electron (px,py,pz)]; angle = 3D opening angle (deg).
     angle_max (deg) keeps only events with a smaller 3D opening angle, before the offset is applied.
+    indices (dataset indices) selects events explicitly, in that order, instead of angle_max.
     """
     d = np.load(path)
-    keep = np.flatnonzero(d['angle3d'] < angle_max) if angle_max is not None else np.arange(len(d['angle3d']))
+    if indices is not None:
+        keep = np.asarray(list(indices), dtype=int)
+    elif angle_max is not None:
+        keep = np.flatnonzero(d['angle3d'] < angle_max)
+    else:
+        keep = np.arange(len(d['angle3d']))
     return [
         Event(img=d['images'][k].astype(np.float32),
               truth=[tuple(float(v) for v in d['mom_p'][k]), tuple(float(v) for v in d['mom_e'][k])],
@@ -243,14 +249,16 @@ def load_pe_events(path, n_events, event_offset=0, angle_max=None):
     ]
 
 
-def load_pe_photon_events(path, n_events, event_offset=0):
+def load_pe_photon_events(path, n_events, event_offset=0, indices=None):
     """
     Photons matched by SW1 to the co-linear p+e overlays (studies/study_scripts/match_photons.py).
     angle = the matched p+e event's 3D opening angle, so the two sets line up in angle plots.
+    indices (photon indices in the matches file) selects events explicitly, in that order.
     """
     d = np.load(path)
+    keep = np.asarray(list(indices), dtype=int) if indices is not None else np.arange(len(d['mom']))
     return [
         Event(img=d['images'][k].astype(np.float32), truth=tuple(float(v) for v in d['mom'][k]),
               n_tracks=1, angle=float(d['pe_angle3d'][k]), particles=['photon'])
-        for k in _slice(len(d['mom']), n_events, event_offset, 'matched-photon')
+        for k in keep[list(_slice(len(keep), n_events, event_offset, 'matched-photon'))]
     ]

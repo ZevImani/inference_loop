@@ -11,6 +11,11 @@ Pairs are chosen on the true 3D opening angle between the two momenta, stratifie
 Sources are val batches >= --first-batch (held out from all tuning, which used the first 512 events);
 each source event is used at most once.
 
+--max-edep-sum E keeps only pairs whose summed deposit (proton + electron, MeV in the crop) is <= E, for an
+energy-matched photon comparison: a p+e deposits >= ~62 MeV (proton KE 50-100 MeV, fully contained) and a
+10-100 MeV photon at most ~95, so the two only overlap at 62-95 MeV. With --tag T the outputs are
+pe_val_T.npz, build_pe_dataset_T.txt and plot_build_pe_dataset_T.png (the defaults stay pe_val.npz etc.).
+
 Output (.npz):
   images (N,64,64) sum   img_p, img_e (N,64,64)   mom_p, mom_e (N,3) MeV
   angle3d (N,) deg       angle_xy (N,) projected opening angle in the xy image, deg
@@ -20,6 +25,7 @@ build_pe_dataset.txt (counts and energy table).
 
 Usage (seconds, login node is fine):
     python datasets/pe_dataset/build_pe_dataset.py
+    python datasets/pe_dataset/build_pe_dataset.py --max-edep-sum 85 --tag ematched   # energy-matched set
 """
 import argparse
 import os
@@ -54,8 +60,9 @@ def angle_deg(u, v):
     return np.degrees(np.arccos(np.clip((unit(u) * unit(v)).sum(-1), -1.0, 1.0)))
 
 
-def build_pairs(mom_p, mom_e, bins, per_bin, rng):
-    """For each angle bin, pair random unused electrons with an unused proton whose 3D angle falls in it."""
+def build_pairs(mom_p, mom_e, bins, per_bin, rng, edep_p=None, edep_e=None, max_sum=None):
+    """For each angle bin, pair random unused electrons with an unused proton whose 3D angle falls in it.
+    With max_sum (and edep_p, edep_e), the proton must also keep edep_p + edep_e <= max_sum."""
     up, ue = unit(mom_p), unit(mom_e)
     free_p = np.ones(len(up), bool)
     free_e = np.ones(len(ue), bool)
@@ -68,7 +75,10 @@ def build_pairs(mom_p, mom_e, bins, per_bin, rng):
             if not free_e[ie]:
                 continue
             ang = np.degrees(np.arccos(np.clip(up @ ue[ie], -1.0, 1.0)))
-            cand = np.flatnonzero(free_p & (ang >= lo) & (ang < hi))
+            ok = free_p & (ang >= lo) & (ang < hi)
+            if max_sum is not None:
+                ok &= edep_p + edep_e[ie] <= max_sum
+            cand = np.flatnonzero(ok)
             if len(cand) == 0:
                 continue
             ip = int(rng.choice(cand))
@@ -93,8 +103,14 @@ def main():
     ap.add_argument('--n-colinear', type=int, default=64)
     ap.add_argument('--n-wide', type=int, default=64)
     ap.add_argument('--seed', type=int, default=0)
-    ap.add_argument('--output', default=os.path.join(SCRIPT_DIR, 'pe_val.npz'))
+    ap.add_argument('--max-edep-sum', type=float, default=None,
+                    help='keep pairs with proton + electron deposit <= this (MeV); default: no cut')
+    ap.add_argument('--tag', default='', help='output suffix: pe_val_<tag>.npz, build_pe_dataset_<tag>.txt/png')
+    ap.add_argument('--output', default=None, help='default: pe_val[_<tag>].npz next to this script')
     args = ap.parse_args()
+    sfx = f'_{args.tag}' if args.tag else ''
+    if args.output is None:
+        args.output = os.path.join(SCRIPT_DIR, f'pe_val{sfx}.npz')
 
     img_p, mom_p, src_p = load_batches(PROTON_DIR, args.first_batch, args.n_batches)
     img_e, mom_e, src_e = load_batches(ELECTRON_DIR, args.first_batch, args.n_batches)
@@ -104,7 +120,8 @@ def main():
     bins = [(a, a + 1) for a in range(10)] + [(a, a + 10) for a in range(10, 90, 10)]
     bins[-1] = (80, 90.0001)
     per_bin = np.concatenate([split(args.n_colinear, 10), split(args.n_wide, 8)])
-    pairs = build_pairs(mom_p, mom_e, bins, per_bin, np.random.default_rng(args.seed))
+    pairs = build_pairs(mom_p, mom_e, bins, per_bin, np.random.default_rng(args.seed),
+                        img_p.sum((1, 2)), img_e.sum((1, 2)), args.max_edep_sum)
     ip, ie = map(np.array, zip(*pairs))
 
     out = dict(
@@ -128,6 +145,7 @@ def main():
         f"p+e overlay dataset: {args.output}",
         f"sources: {PROTON_DIR} + {ELECTRON_DIR}, batches {args.first_batch}-{args.first_batch + args.n_batches - 1}, seed {args.seed}",
         f"events: {len(a3)}  (3D angle < 10 deg: {(a3 < 10).sum()}, >= 10 deg: {(a3 >= 10).sum()})",
+        f"proton + electron deposit cut: {'<= %g MeV' % args.max_edep_sum if args.max_edep_sum else 'none'}",
         f"projected xy angle <= 10 deg: {(axy <= 10).sum()}  (of which 3D < 10: {((axy <= 10) & (a3 < 10)).sum()})",
         "",
         "edep (MeV)     p5     p50    p95",
@@ -139,7 +157,7 @@ def main():
     for lo, hi in bins:
         m = (a3 >= lo) & (a3 < hi)
         lines.append(f"[{lo:>4.0f}, {hi:>3.0f})  {m.sum():4d}   {np.median(axy[m]) if m.any() else float('nan'):6.1f}")
-    txt = os.path.join(SCRIPT_DIR, 'build_pe_dataset.txt')
+    txt = os.path.join(SCRIPT_DIR, f'build_pe_dataset{sfx}.txt')
     with open(txt, 'w') as f:
         f.write('\n'.join(lines) + '\n')
     print('\n'.join(lines))
@@ -158,7 +176,7 @@ def main():
         axes[r, 0].set_ylabel(f"3D {a3[k]:.1f}°\nxy {axy[k]:.1f}°", fontsize=9)
     fig.suptitle('p+e overlays (log colour, MeV)', y=1.0)
     fig.tight_layout()
-    png = os.path.join(SCRIPT_DIR, 'plot_build_pe_dataset.png')
+    png = os.path.join(SCRIPT_DIR, f'plot_build_pe_dataset{sfx}.png')
     fig.savefig(png, dpi=110, bbox_inches='tight')
     print(f"Saved {png}")
 

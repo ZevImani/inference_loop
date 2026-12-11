@@ -10,3 +10,4 @@ inference:
 data:
   path: ${paths.datasets.pe_val}
   angle_max: null     # keep only events with a 3D opening angle below this (deg), e.g. 10 for the co-linear set
+  indices: null       # explicit event indices in the dataset file (e.g. [0,8,16]); n_events still caps the count
