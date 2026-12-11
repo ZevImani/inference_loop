@@ -46,6 +46,13 @@
 # 256 events -> 5.0 / 4.0 / 3.4 / 3.0 / 3.1 h per run, ~94 slot-hours in total. 3 GPUs x 4 slots,
 # most expensive first: makespan ~10 h incl. loads -> -t 12h (1.2x).
 # With only 2 GPUs: sbatch --array=0-1 -t 0-16:00 submit_proton_joint.sh (~13 h).
+# 2026-12-10 resubmission: 20 of 26 finished (job 60387188); left are suw1_l3-s10_e03, sw-s10_e01,
+# suw1_l3-s10_e01 x {val, kinked}, plus the repro run below = 7 runs, one wave on 2 GPUs (4 + 3 slots).
+# Measured at 4/GPU: s10_e04 runs took 3.6-4.4 h, and e03/e01 use fewer DDIM steps -> <= 4.4 h -> 1.15x:
+#   sbatch --array=0-1 -t 0-05:15 --mem=10G studies/submit_scripts/submit_proton_joint.sh
+# (--mem: 4 packed runs peaked at 8.6 GiB MaxRSS, job 60387188.) The time guard counts only runs that
+# finished in this submission, so the old 5.9 h runs don't block anything.
+# Job 1259631 was submitted before NOCUT was added (below): it would fit cut targets. Resubmit it.
 # --mem: 4 packed proton runs peaked at 9.25 GiB (job 59356039) -> 12G.
 # Disk: events/ kept (PACK_EVENTS=0) for the threshold replay and the reports, ~80 MB per run, ~2 GB.
 # GPU budget: lambda2 (2 GPUs, ~2 h) is queued; to stay within 3 GPUs submit with
@@ -84,8 +91,12 @@ renoise_ovr() {   # $1 = renoise tag -> overrides
     esac
 }
 
+# The 20 finished runs fitted uncut targets; the proton default became target_threshold=0.05 on
+# 2026-12-10 (commit 0849f2c). Keep this study uncut so the new runs and the repro pair with the old ones.
+NOCUT="inference.target_threshold=null"
+
 jrun() {   # $1 = loss tag, $2 = renoise tag, $3 = extra tag (optional: pmag); both datasets, kinked first
-    local TAG=$1-$2${3:+-$3} OVR="inference.min_distance=0 $(loss_ovr $1) $(renoise_ovr $2)"
+    local TAG=$1-$2${3:+-$3} OVR="inference.min_distance=0 $NOCUT $(loss_ovr $1) $(renoise_ovr $2)"
     [ "$3" = pmag ] && OVR+=" inference.init.use_pmag=true"
     STUDY=kinked; DATA=$KNK_DATA; add_run $KNK $TAG "$OVR"
     STUDY=val;    DATA=$VAL_DATA; add_run $VAL $TAG "$OVR"
@@ -103,6 +114,14 @@ for R in s10_e03 s10_e01; do
     jrun sw $R
     jrun suw1_l$P_LAM $R
 done
+
+# Reproducibility check (added 2026-12-10): the 20 finished runs ran on the 2026-11-14 working tree, before
+# a month of code was committed (c9cfe46, fd425c7, 2026-12-08); the 6 missing runs use the current code.
+# Rerun one finished config into its own root and compare it event by event with
+# val256_joint/suw1_l3-s10_e04 (same events, same seed): if the fits agree, the new runs pair with the old.
+# Its own root keeps it out of joint_proton_report.py / tuning_report.py.
+STUDY=val; DATA=$VAL_DATA
+add_run val256_joint_repro suw1_l3-s10_e04 "inference.min_distance=0 $NOCUT $(loss_ovr suw1_l3) $(renoise_ovr s10_e04)"
 
 PLOT_CMDS+=("studies/study_scripts/joint_proton_report.py $RESULTS/$VAL $RESULTS/$KNK"
             "studies/study_scripts/tuning_report.py $RESULTS/$VAL $RESULTS/$KNK")
