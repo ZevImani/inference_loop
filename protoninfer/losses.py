@@ -399,6 +399,56 @@ def sliced_unbalanced_w1_loss(generated_img, target_img, n_proj=64, lam=10.0, bi
     return out.squeeze(0) if generated_img.ndim == 2 else out
 
 
+def _energy_score(base, kwargs, generated_img, target_img, n_shifts, unbalanced):
+    """
+    Per-sample energy-score terms for a batch of generated images x_1..x_B against one target y:
+        l_b = D(x_b, y) - 1/2 * P_b,   P_b = mean over shifts s of D(x_b, x_{b+s mod B})
+    so mean_b l_b = mean D(x, y) - 1/2 mean D(x, x'), the energy score (Gneiting & Raftery 2007).
+    Unlike mean D(x, y) alone, it is a proper scoring rule when D is a metric of negative type
+    (true for SW1, an average of 1D W1 = L1 distances between CDFs; not established for the
+    sliced unbalanced W1): in expectation it is lowest when the generator's distribution of images
+    matches the data's, so a momentum is not rewarded for producing less variable images.
+
+    The losses detach their target, so P_b's gradient reaches only the first image of each pair;
+    with a symmetric set of shifts that is half the true gradient, so l_b = D - P + P.detach()/2 has
+    the energy score's value and its exact gradient. n_shifts=None uses every shift 1..B-1 (all
+    ordered pairs: B-1 extra batched calls); otherwise shifts ±1, ±2, ... (n_shifts of them).
+    unbalanced: D(a, b) = KR(a - b) / |y| (suw1 normalizes by the target's mass), so the pair term
+    is base(y + x_b - x_b', y), which also stays finite for near-empty samples.
+    A single [H, W] image (or B = 1) returns plain D(x, y).
+    """
+    obs = base(generated_img, target_img, **kwargs)
+    if generated_img.ndim == 2 or generated_img.shape[0] < 2:
+        return obs
+    B = generated_img.shape[0]
+    if n_shifts is None:
+        shifts = list(range(1, B))
+    else:
+        shifts = [s for k in range(1, B) for s in (k, -k)][:max(2, int(n_shifts) // 2 * 2)]
+    tgt = target_img.detach().reshape(*generated_img.shape[-2:])
+    P = 0
+    for s in shifts:
+        other = generated_img.roll(-s, dims=0).detach()
+        if unbalanced:
+            P = P + base(tgt + generated_img - other, tgt, **kwargs)
+        else:
+            P = P + base(generated_img, other, **kwargs)
+    P = P / len(shifts)
+    return obs - P + 0.5 * P.detach()
+
+
+def energy_score_sw_loss(generated_img, target_img, n_proj=64, n_shifts=None):
+    """Energy score with D = SW1 (normalized images: shape only). See _energy_score."""
+    return _energy_score(sliced_wasserstein_loss, dict(n_proj=n_proj), generated_img, target_img,
+                         n_shifts, unbalanced=False)
+
+
+def energy_score_suw1_loss(generated_img, target_img, n_proj=64, lam=10.0, bin_width=1.0, n_shifts=None):
+    """Energy score with D = sliced unbalanced W1 (shape + energy). See _energy_score."""
+    return _energy_score(sliced_unbalanced_w1_loss, dict(n_proj=n_proj, lam=lam, bin_width=bin_width),
+                         generated_img, target_img, n_shifts, unbalanced=True)
+
+
 def l2_loss_with_gradients(generated_img, target_img):
     """
     Mean squared error between generated and target images.
@@ -430,6 +480,8 @@ _LOSS_REGISTRY = {
     'sw_mass':       sliced_wasserstein_mass_loss,
     'sliced_uw1':    sliced_unbalanced_w1_loss,
     'suw1':          sliced_unbalanced_w1_loss,
+    'es_sw':         energy_score_sw_loss,
+    'es_suw1':       energy_score_suw1_loss,
     'l2':            l2_loss_with_gradients,
     'mse':           l2_loss_with_gradients,
 }
@@ -437,7 +489,8 @@ _LOSS_REGISTRY = {
 LOSS_NAMES = list(_LOSS_REGISTRY.keys())
 
 # Losses that accept a [B, H, W] batch against one [H, W] target and return [B]
-_BATCHED_LOSSES = {sliced_wasserstein_loss, sliced_wasserstein_mass_loss, sliced_unbalanced_w1_loss}
+_BATCHED_LOSSES = {sliced_wasserstein_loss, sliced_wasserstein_mass_loss, sliced_unbalanced_w1_loss,
+                   energy_score_sw_loss, energy_score_suw1_loss}
 
 
 def batch_loss(loss_fn, generated_batch, target_img):
@@ -469,6 +522,8 @@ def get_loss_fn(name_or_callable):
                      'sliced_w'/'sw'/'swd' (param: n_proj),
                      'sw_mass' (SW1 + mass penalty, params: n_proj, lam),
                      'sliced_uw1'/'suw1' (sliced unbalanced W1, params: n_proj, lam, bin_width),
+                     'es_sw', 'es_suw1' (energy score of a batch: SW1 / suw1 minus half the mean
+                         distance between samples; same params plus n_shifts),
                      'l2'/'mse'.
 
     A callable is returned unchanged, so callers can pass in custom functions.
