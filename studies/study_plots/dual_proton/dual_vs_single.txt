@@ -1,0 +1,104 @@
+Proton two-projection (xy + xz) vs single view (xy), paired on the same events. See the script docstring for definitions.
+
+══ val: studies/results/heldout_val256 (256 events) ══
+truth: median |p| 388 MeV/c, median |pz| 199, |pz| ≤ 20: 5% (excluded from pz sign)
+runs: 8 finished; not finished (skipped): none
+inference config differences beyond loss/seed: none
+
+Per run (folded unless noted; medians; mean ± SEM; pz sign ± binomial SE; init3D = median folded 3D angle of the start):
+run                               med|Δp|       mean|Δp|  med3D       mean3D med|pz|e |p|bias        pz sign 3D sgn    Δpz init3D  s/ev
+---------------------------------------------------------------------------------------------------------------------------------------
+single-suw1_l3-s10_e04-seed0         37.1    61.6 ±  4.6  5.37°  9.60 ±0.84°     29.6   +0.4%   43.8% ± 3.2% 25.25°   +3.7  32.6°    58
+single-suw1_l3-s10_e04-seed1         35.5    62.5 ±  4.7  5.51°  9.77 ±0.86°     29.5   +0.4%   45.0% ± 3.2% 24.49°   +2.4  32.6°    58
+dual-suw1_l3-s10_e04-seed0           16.2    29.7 ±  2.2  2.36°  4.28 ±0.32°      7.8   +0.2%  100.0% ± 0.0%  2.38°   +1.4  32.6°   115
+dual-suw1_l3-s10_e04-seed1           15.0    28.6 ±  2.2  2.27°  4.12 ±0.31°      8.2   +0.1%  100.0% ± 0.0%  2.27°   +0.6  32.6°   115
+single-sw-s10_e04-seed0             112.1   145.0 ±  7.0 17.87° 23.17 ±1.20°    106.7   -4.0%   44.2% ± 3.2% 33.26°   +2.7  32.6°    57
+single-sw-s10_e04-seed1             116.8   143.6 ±  6.9 18.05° 22.99 ±1.20°    112.5   -4.1%   45.5% ± 3.2% 32.18°   +7.6  32.6°    57
+dual-sw-s10_e04-seed0                14.7    33.1 ±  2.5  2.16°  4.76 ±0.36°      6.8   -0.5%   99.2% ± 0.6%  2.20°   +1.8  32.6°   115
+dual-sw-s10_e04-seed1                16.2    31.5 ±  2.3  2.39°  4.55 ±0.34°      8.3   -0.4%   98.3% ± 0.8%  2.39°   +2.4  32.6°   113
+(single-view pz sign and 3D sgn are the chance reference: one xy view can't tell the sign.)
+
+pz-sign accuracy by |pz_true| (MeV/c), dual runs:
+run                                       (20,50]         (50,100]        (100,200]        (200,inf]
+dual-suw1_l3-s10_e04-seed0         100.0% (n= 18)   100.0% (n= 37)   100.0% (n= 60)   100.0% (n=127)
+dual-suw1_l3-s10_e04-seed1         100.0% (n= 18)   100.0% (n= 37)   100.0% (n= 60)   100.0% (n=127)
+dual-sw-s10_e04-seed0               88.9% (n= 18)   100.0% (n= 37)   100.0% (n= 60)   100.0% (n=127)
+dual-sw-s10_e04-seed1               94.4% (n= 18)    91.9% (n= 37)   100.0% (n= 60)   100.0% (n=127)
+
+Paired Δ = A − B, dual − single (folded; mean ± SEM; negative = dual better):
+                                 metric           seed 0           seed 1         seed avg P(A better)   med A   med B
+suw1_l3: dual − single       |Δp| MeV/c    -31.93 ± 4.19    -33.89 ± 4.46  -32.91 ± 4.17        1.000   17.11   37.31
+suw1_l3: dual − single             3D °     -5.32 ± 0.75     -5.65 ± 0.80   -5.48 ± 0.76        1.000    2.50    5.67
+suw1_l3: dual − single   |pz| err MeV/c    -39.41 ± 3.91    -40.37 ± 3.98  -39.89 ± 3.83        1.000    8.32   30.59
+sw: dual − single            |Δp| MeV/c   -111.90 ± 5.95   -112.08 ± 5.92 -111.99 ± 5.83        1.000   16.40  113.58
+sw: dual − single                  3D °    -18.41 ± 1.05    -18.45 ± 1.05  -18.43 ± 1.04        1.000    2.34   17.86
+sw: dual − single        |pz| err MeV/c   -120.07 ± 6.31   -118.65 ± 6.24 -119.36 ± 6.20        1.000    8.41  109.13
+
+Paired Δ = A − B, suw1_l3 − sw within a view (folded, plus unfolded for dual; negative = suw1 better):
+                                 metric           seed 0           seed 1         seed avg P(A better)   med A   med B
+single: suw1 − sw            |Δp| MeV/c    -83.43 ± 6.70    -81.13 ± 6.49  -82.28 ± 6.46        1.000   37.31  113.58
+single: suw1 − sw                  3D °    -13.57 ± 1.11    -13.22 ± 1.09  -13.40 ± 1.08        1.000    5.67   17.86
+single: suw1 − sw        |pz| err MeV/c    -80.82 ± 6.36    -78.56 ± 6.11  -79.69 ± 6.11        1.000   30.59  109.13
+dual: suw1 − sw              |Δp| MeV/c     -3.46 ± 1.94     -2.94 ± 1.67   -3.20 ± 1.53        0.980   17.11   16.40
+dual: suw1 − sw                    3D °     -0.48 ± 0.28     -0.42 ± 0.24   -0.45 ± 0.22        0.977    2.50    2.34
+dual: suw1 − sw          |pz| err MeV/c     -0.16 ± 0.88     -0.28 ± 0.75   -0.22 ± 0.63        0.643    8.32    8.41
+dual: suw1 − sw          |Δp| unf MeV/c     -3.81 ± 1.94     -3.74 ± 1.76   -3.77 ± 1.57        0.990   17.11   16.40
+dual: suw1 − sw                3D unf °     -0.53 ± 0.28     -0.53 ± 0.26   -0.53 ± 0.23        0.987    2.50    2.35
+
+Seed agreement (seed 0 vs 1): median angle between the fits, same pz sign
+  single suw1_l3   2.14°  same sign 94% (folded angle; sign arbitrary)
+  dual   suw1_l3   1.44°  same sign 100%
+  single sw        1.79°  same sign 96% (folded angle; sign arbitrary)
+  dual   sw        1.58°  same sign 97%
+
+══ kinked: studies/results/heldout_kinked256 (256 events) ══
+truth: median |p| 408 MeV/c, median |pz| 93, |pz| ≤ 20: 9% (excluded from pz sign)
+runs: 8 finished; not finished (skipped): none
+inference config differences beyond loss/seed: none
+
+Per run (folded unless noted; medians; mean ± SEM; pz sign ± binomial SE; init3D = median folded 3D angle of the start):
+run                               med|Δp|       mean|Δp|  med3D       mean3D med|pz|e |p|bias        pz sign 3D sgn    Δpz init3D  s/ev
+---------------------------------------------------------------------------------------------------------------------------------------
+single-suw1_l3-s10_e04-seed0         63.7    76.1 ±  3.9  9.13° 10.87 ±0.65°     45.5   +0.1%   46.1% ± 3.3% 20.32°  -27.6  20.1°    58
+single-suw1_l3-s10_e04-seed1         66.3    77.8 ±  3.5  9.47° 11.05 ±0.52°     48.6   +0.2%   44.8% ± 3.3% 21.11°  -17.5  20.1°    58
+dual-suw1_l3-s10_e04-seed0           25.2    43.8 ±  2.9  3.55°  6.24 ±0.42°     11.6   -0.4%   97.4% ± 1.0%  3.57°   +1.9  20.1°   113
+dual-suw1_l3-s10_e04-seed1           28.9    45.0 ±  2.9  4.01°  6.40 ±0.42°      9.9   -0.4%   98.3% ± 0.9%  4.03°   +2.3  20.1°   112
+single-sw-s10_e04-seed0              70.8    81.1 ±  3.5  9.92° 11.52 ±0.52°     59.0   -0.7%   47.8% ± 3.3% 18.91°  -19.6  20.1°    57
+single-sw-s10_e04-seed1              70.4    80.6 ±  3.3  9.89° 11.48 ±0.49°     59.6   -0.7%   45.7% ± 3.3% 19.25°  -12.3  20.1°    57
+dual-sw-s10_e04-seed0                27.3    43.4 ±  2.7  3.74°  6.15 ±0.40°     11.6   -0.8%   97.4% ± 1.0%  3.87°   +3.3  20.1°   112
+dual-sw-s10_e04-seed1                28.4    44.6 ±  2.8  4.07°  6.33 ±0.41°     11.9   -1.0%   97.8% ± 1.0%  4.13°   +2.0  20.1°   114
+(single-view pz sign and 3D sgn are the chance reference: one xy view can't tell the sign.)
+
+pz-sign accuracy by |pz_true| (MeV/c), dual runs:
+run                                       (20,50]         (50,100]        (100,200]        (200,inf]
+dual-suw1_l3-s10_e04-seed0          93.2% (n= 44)    96.9% (n= 65)    99.2% (n=123)                —
+dual-suw1_l3-s10_e04-seed1          97.7% (n= 44)    96.9% (n= 65)    99.2% (n=123)                —
+dual-sw-s10_e04-seed0               90.9% (n= 44)    98.5% (n= 65)    99.2% (n=123)                —
+dual-sw-s10_e04-seed1               93.2% (n= 44)    98.5% (n= 65)    99.2% (n=123)                —
+
+Paired Δ = A − B, dual − single (folded; mean ± SEM; negative = dual better):
+                                 metric           seed 0           seed 1         seed avg P(A better)   med A   med B
+suw1_l3: dual − single       |Δp| MeV/c    -32.26 ± 3.28    -32.76 ± 3.04  -32.51 ± 2.96        1.000   28.58   65.52
+suw1_l3: dual − single             3D °     -4.64 ± 0.55     -4.65 ± 0.44   -4.64 ± 0.46        1.000    4.01    9.05
+suw1_l3: dual − single   |pz| err MeV/c    -37.66 ± 3.12    -41.97 ± 2.94  -39.81 ± 2.85        1.000   11.17   46.92
+sw: dual − single            |Δp| MeV/c    -37.78 ± 3.40    -36.00 ± 3.41  -36.89 ± 3.16        1.000   29.60   71.83
+sw: dual − single                  3D °     -5.37 ± 0.49     -5.15 ± 0.49   -5.26 ± 0.46        1.000    4.17   10.07
+sw: dual − single        |pz| err MeV/c    -47.88 ± 3.27    -45.93 ± 3.20  -46.90 ± 3.02        1.000   12.34   60.59
+
+Paired Δ = A − B, suw1_l3 − sw within a view (folded, plus unfolded for dual; negative = suw1 better):
+                                 metric           seed 0           seed 1         seed avg P(A better)   med A   med B
+single: suw1 − sw            |Δp| MeV/c     -5.07 ± 3.29     -2.81 ± 3.10   -3.94 ± 2.91        0.913   65.52   71.83
+single: suw1 − sw                  3D °     -0.65 ± 0.54     -0.43 ± 0.44   -0.54 ± 0.45        0.888    9.05   10.07
+single: suw1 − sw        |pz| err MeV/c     -9.95 ± 3.18     -4.95 ± 3.30   -7.45 ± 2.98        0.994   46.92   60.59
+dual: suw1 − sw              |Δp| MeV/c     +0.46 ± 1.63     +0.44 ± 1.77   +0.45 ± 1.42        0.379   28.58   29.60
+dual: suw1 − sw                    3D °     +0.09 ± 0.23     +0.07 ± 0.25   +0.08 ± 0.20        0.347    4.01    4.17
+dual: suw1 − sw          |pz| err MeV/c     +0.26 ± 1.07     -0.99 ± 1.09   -0.36 ± 0.85        0.668   11.17   12.34
+dual: suw1 − sw          |Δp| unf MeV/c     +0.40 ± 1.80     +1.19 ± 1.91   +0.79 ± 1.59        0.313   28.65   30.73
+dual: suw1 − sw                3D unf °     +0.08 ± 0.25     +0.18 ± 0.27   +0.13 ± 0.22        0.287    4.02    4.37
+
+Seed agreement (seed 0 vs 1): median angle between the fits, same pz sign
+  single suw1_l3   2.87°  same sign 93% (folded angle; sign arbitrary)
+  dual   suw1_l3   1.55°  same sign 96%
+  single sw        2.52°  same sign 93% (folded angle; sign arbitrary)
+  dual   sw        1.84°  same sign 96%
+
