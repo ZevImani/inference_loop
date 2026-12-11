@@ -266,7 +266,7 @@ First compiled 2026-11-29 from Claude's auto-memory notes and the README. Entrie
   - Evidence: `datasets/pe_dataset/{build_pe_dataset.txt, plot_build_pe_dataset.png, pe_photon_matches.npz}` and `studies/study_plots/pe_vs_photon/{match_photons.txt, plot_match_photons.png}`. `[explore]`.
 - **2026-12-08 · Mixed-particle fit code verified** (`inference.tracks`, GPU job 27803).
   - **Regression:** 1-track proton (`val`), 1-track electron (`electron_val`) and p+p (`angles`, shared-latent path) were each run on 2 events (seed 0, 12 steps) with the old code (`639e775`, git worktree) and the new code. `mom_path` and `dist_path` are **bit-identical**, and peak GPU memory is unchanged.
-  - **Smoke test:** 2 p+e and 2 matched-γ events, each under the γ and p+e hypotheses, then `hypothesis_rescore.py` and `pe_vs_photon_report.py` end to end. Outputs: `studies/temp_plots/pe_dev/results/smoke_*` and `studies/study_plots/pe_vs_photon/smoke/`. N = 2, so there are no conclusions.
+  - **Smoke test:** 2 p+e and 2 matched-γ events, each under the γ and p+e hypotheses, then `hypothesis_rescore.py` and `pe_vs_photon_report.py` end to end. Outputs: `studies/temp_plots/pe_dev/results/smoke_*` (the report folder `studies/study_plots/pe_vs_photon/smoke/` was deleted 2026-12-10). N = 2, so there are no conclusions.
   - **`init.method: pe` on the 128 overlays** (CPU, no LDM), median errors:
 
     | Track | xy direction | 3D direction, folded | \| \|p\| ratio − 1 \| |
