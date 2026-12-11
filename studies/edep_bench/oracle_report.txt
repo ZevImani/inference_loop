@@ -1,0 +1,23 @@
+oracle_report: truth / init / fit scored with independent Geant4 showers (K per momentum) vs the real event
+Mean log ratios over events, ± SEM. Compare with the LDM numbers from loss_at_truth (same events).
+
+electron: 126 events (deposited ≥ 0.1, ≥ 8 showers at each momentum)
+  sw           Geant4: init vs truth -0.002 ± 0.021 (first lower in 54%);  fit vs truth -0.142 ± 0.027 (first lower in 69%)
+               LDM:    init vs truth +0.005 ± 0.023 (first lower in 45%);  fit vs truth -0.097 ± 0.028 (first lower in 63%)
+  suw1_l10     Geant4: init vs truth +0.069 ± 0.033 (first lower in 49%);  fit vs truth -0.236 ± 0.040 (first lower in 74%)
+               LDM:    init vs truth +0.037 ± 0.029 (first lower in 46%);  fit vs truth -0.189 ± 0.034 (first lower in 71%)
+  es_sw        Geant4: init vs truth -0.061 ± 0.033 (first lower in 54%);  fit vs truth -0.197 ± 0.041 (first lower in 65%)
+               LDM:    init vs truth -0.059 ± 0.036 (first lower in 53%);  fit vs truth -0.113 ± 0.043 (first lower in 55%)
+  es_suw1_l10  Geant4: init vs truth +0.030 ± 0.044 (first lower in 52%);  fit vs truth -0.353 ± 0.049 (first lower in 79%)
+               LDM:    init vs truth -0.027 ± 0.039 (first lower in 55%);  fit vs truth -0.271 ± 0.044 (first lower in 71%)
+
+photon: 114 events (deposited ≥ 0.1, ≥ 8 showers at each momentum)
+  sw           Geant4: init vs truth -0.021 ± 0.026 (first lower in 54%);  fit vs truth -0.027 ± 0.026 (first lower in 54%)
+               LDM:    init vs truth -0.000 ± 0.018 (first lower in 50%);  fit vs truth -0.008 ± 0.024 (first lower in 49%)
+  suw1_l10     Geant4: init vs truth +0.074 ± 0.030 (first lower in 45%);  fit vs truth +0.024 ± 0.032 (first lower in 46%)
+               LDM:    init vs truth +0.054 ± 0.020 (first lower in 39%);  fit vs truth +0.017 ± 0.023 (first lower in 52%)
+  es_sw        Geant4: init vs truth +0.006 ± 0.038 (first lower in 49%);  fit vs truth -0.015 ± 0.037 (first lower in 46%)
+               LDM:    init vs truth -0.011 ± 0.033 (first lower in 51%);  fit vs truth -0.007 ± 0.036 (first lower in 50%)
+  es_suw1_l10  Geant4: init vs truth +0.101 ± 0.043 (first lower in 43%);  fit vs truth -0.017 ± 0.045 (first lower in 56%)
+               LDM:    init vs truth +0.026 ± 0.031 (first lower in 43%);  fit vs truth -0.024 ± 0.035 (first lower in 54%)
+

@@ -1,0 +1,400 @@
+/edep/random/randomSeed 20261211
+/edep/db/set/saveAllPrimTraj true
+/edep/db/set/lengthThreshold 0.5 mm
+/edep/db/set/trajectoryAccuracy 0.5 mm
+/edep/db/set/neutronThreshold 10 MeV
+/edep/db/set/gammaThreshold 5.0 MeV
+/edep/hitLength LArD 0.5 mm
+/edep/hitLength drift 0.5 mm
+/edep/hitLength cryo 0.5 mm
+/edep/phys/allCuts 0.5 mm
+/edep/update
+/gps/particle e-
+/gps/position 0.0 0.0 0.0 cm
+/gps/ene/type Mono
+/run/initialize
+/process/inactivate Cerenkov
+/gps/direction 0.2797391 -0.2495041 0.9270889
+/gps/energy 11.88161 MeV
+/run/beamOn 32
+/gps/direction -0.5283171 0.1703502 0.8317823
+/gps/energy 18.23303 MeV
+/run/beamOn 32
+/gps/direction 0.3324278 -0.7386249 -0.5864512
+/gps/energy 78.37127 MeV
+/run/beamOn 32
+/gps/direction 0.4305125 -0.4942696 0.7552195
+/gps/energy 105.71587 MeV
+/run/beamOn 32
+/gps/direction 0.7284773 0.6837302 -0.0428233
+/gps/energy 62.57132 MeV
+/run/beamOn 32
+/gps/direction 0.5606449 -0.7390236 -0.3735255
+/gps/energy 36.98406 MeV
+/run/beamOn 32
+/gps/direction 0.2350937 -0.9659447 -0.1080823
+/gps/energy 106.98588 MeV
+/run/beamOn 32
+/gps/direction -0.3684844 0.2943486 0.8818039
+/gps/energy 73.71972 MeV
+/run/beamOn 32
+/gps/direction 0.7749092 0.3817336 -0.5037809
+/gps/energy 104.09875 MeV
+/run/beamOn 32
+/gps/direction -0.8731366 0.4453991 -0.1981216
+/gps/energy 17.69758 MeV
+/run/beamOn 32
+/gps/direction 0.0086873 -0.9922104 0.1242700
+/gps/energy 85.90339 MeV
+/run/beamOn 32
+/gps/direction 0.7835878 0.5613085 0.2663137
+/gps/energy 38.69657 MeV
+/run/beamOn 32
+/gps/direction -0.1617339 0.3196321 0.9336367
+/gps/energy 56.65132 MeV
+/run/beamOn 32
+/gps/direction 0.1595076 0.5195702 -0.8394070
+/gps/energy 103.33666 MeV
+/run/beamOn 32
+/gps/direction 0.5555879 -0.8232530 0.1165182
+/gps/energy 29.72781 MeV
+/run/beamOn 32
+/gps/direction 0.0585527 -0.9571895 -0.2834781
+/gps/energy 15.55892 MeV
+/run/beamOn 32
+/gps/direction 0.0236823 -0.2566807 -0.9662061
+/gps/energy 100.46115 MeV
+/run/beamOn 32
+/gps/direction 0.1708125 0.2352705 -0.9568024
+/gps/energy 100.10286 MeV
+/run/beamOn 32
+/gps/direction 0.2973261 -0.4366256 0.8490909
+/gps/energy 79.78118 MeV
+/run/beamOn 32
+/gps/direction -0.0630965 -0.7857440 0.6153252
+/gps/energy 77.32164 MeV
+/run/beamOn 32
+/gps/direction 0.7847771 -0.5757692 0.2293791
+/gps/energy 30.78827 MeV
+/run/beamOn 32
+/gps/direction 0.8102703 -0.5032339 0.3003626
+/gps/energy 67.38286 MeV
+/run/beamOn 32
+/gps/direction -0.0689679 0.9964186 -0.0489215
+/gps/energy 12.49418 MeV
+/run/beamOn 32
+/gps/direction 0.8826268 -0.3614428 -0.3005480
+/gps/energy 80.88804 MeV
+/run/beamOn 32
+/gps/direction 0.6883705 -0.5613338 0.4594023
+/gps/energy 42.33909 MeV
+/run/beamOn 32
+/gps/direction 0.4889392 0.8719129 -0.0265763
+/gps/energy 108.30621 MeV
+/run/beamOn 32
+/gps/direction 0.0783505 0.3101568 -0.9474513
+/gps/energy 15.65524 MeV
+/run/beamOn 32
+/gps/direction -0.6778137 -0.4537406 0.5785223
+/gps/energy 48.21319 MeV
+/run/beamOn 32
+/gps/direction 0.8914213 0.2357331 0.3870375
+/gps/energy 70.24377 MeV
+/run/beamOn 32
+/gps/direction 0.8499597 -0.0116192 0.5267195
+/gps/energy 47.50243 MeV
+/run/beamOn 32
+/gps/direction -0.1957927 0.0544159 0.9791344
+/gps/energy 10.11886 MeV
+/run/beamOn 32
+/gps/direction 0.1920792 -0.9547038 0.2272579
+/gps/energy 10.76473 MeV
+/run/beamOn 32
+/gps/direction 0.5822232 -0.7734336 -0.2506324
+/gps/energy 35.10886 MeV
+/run/beamOn 32
+/gps/direction 0.0429356 -0.8359872 -0.5470667
+/gps/energy 31.15210 MeV
+/run/beamOn 32
+/gps/direction 0.1108272 0.4890611 -0.8651801
+/gps/energy 66.72578 MeV
+/run/beamOn 32
+/gps/direction 0.6618839 -0.5603768 0.4978831
+/gps/energy 63.73959 MeV
+/run/beamOn 32
+/gps/direction -0.6969404 0.4872364 0.5261888
+/gps/energy 8.00000 MeV
+/run/beamOn 32
+/gps/direction -0.4981250 -0.8666787 0.0271946
+/gps/energy 16.17295 MeV
+/run/beamOn 32
+/gps/direction 0.2764974 -0.7909405 0.5458592
+/gps/energy 15.71686 MeV
+/run/beamOn 32
+/gps/direction 0.0846609 -0.7644212 0.6391344
+/gps/energy 10.24400 MeV
+/run/beamOn 32
+/gps/direction -0.0411398 -0.2921328 -0.9554925
+/gps/energy 26.18542 MeV
+/run/beamOn 32
+/gps/direction 0.1314858 -0.8817809 -0.4529613
+/gps/energy 49.35776 MeV
+/run/beamOn 32
+/gps/direction 0.2586636 0.9236517 -0.2827733
+/gps/energy 64.18432 MeV
+/run/beamOn 32
+/gps/direction 0.7025024 -0.7114629 -0.0176303
+/gps/energy 109.81568 MeV
+/run/beamOn 32
+/gps/direction 0.7328737 -0.2159220 0.6451929
+/gps/energy 27.99186 MeV
+/run/beamOn 32
+/gps/direction 0.0782365 0.6283934 0.7739514
+/gps/energy 20.15352 MeV
+/run/beamOn 32
+/gps/direction 0.7155494 0.6497574 0.2565235
+/gps/energy 91.79621 MeV
+/run/beamOn 32
+/gps/direction -0.1114003 0.9838670 0.1399850
+/gps/energy 18.94673 MeV
+/run/beamOn 32
+/gps/direction 0.5458729 -0.4477131 -0.7082202
+/gps/energy 76.42921 MeV
+/run/beamOn 32
+/gps/direction 0.6249679 0.0405872 -0.7795946
+/gps/energy 23.05768 MeV
+/run/beamOn 32
+/gps/direction 0.8536662 -0.4802841 -0.2014479
+/gps/energy 47.91288 MeV
+/run/beamOn 32
+/gps/direction 0.2678364 0.6606301 -0.7013071
+/gps/energy 45.18840 MeV
+/run/beamOn 32
+/gps/direction 0.1135078 -0.9906423 -0.0757884
+/gps/energy 31.88489 MeV
+/run/beamOn 32
+/gps/direction 0.0377489 -0.0081997 -0.9992536
+/gps/energy 110.00000 MeV
+/run/beamOn 32
+/gps/direction 0.1400193 0.8535659 -0.5018166
+/gps/energy 13.49477 MeV
+/run/beamOn 32
+/gps/direction -0.0500319 -0.0248962 0.9984373
+/gps/energy 13.56371 MeV
+/run/beamOn 32
+/gps/direction 0.8853025 -0.1979451 0.4207817
+/gps/energy 45.26909 MeV
+/run/beamOn 32
+/gps/direction 0.0963339 0.4011251 0.9109437
+/gps/energy 27.10449 MeV
+/run/beamOn 32
+/gps/direction 0.1776673 -0.2070995 -0.9620520
+/gps/energy 55.77629 MeV
+/run/beamOn 32
+/gps/direction 0.7792089 -0.0660874 -0.6232703
+/gps/energy 32.29910 MeV
+/run/beamOn 32
+/gps/direction -0.2635538 -0.9586411 -0.1074555
+/gps/energy 101.37656 MeV
+/run/beamOn 32
+/gps/direction 0.9097415 -0.3670188 -0.1940817
+/gps/energy 50.33937 MeV
+/run/beamOn 32
+/gps/direction 0.8948084 -0.0165808 -0.4461424
+/gps/energy 21.93961 MeV
+/run/beamOn 32
+/gps/direction 0.6647266 -0.7465887 0.0272733
+/gps/energy 46.13762 MeV
+/run/beamOn 32
+/gps/direction 0.7938908 0.3569107 0.4922927
+/gps/energy 35.78588 MeV
+/run/beamOn 32
+/gps/direction -0.4011800 0.8433706 0.3574640
+/gps/energy 79.29073 MeV
+/run/beamOn 32
+/gps/direction 0.9317349 0.2186084 -0.2899662
+/gps/energy 39.91922 MeV
+/run/beamOn 32
+/gps/direction 0.0488775 -0.3825362 0.9226468
+/gps/energy 35.97187 MeV
+/run/beamOn 32
+/gps/direction 0.7789159 -0.3424453 0.5253773
+/gps/energy 42.16587 MeV
+/run/beamOn 32
+/gps/direction -0.6357432 -0.6527811 -0.4119556
+/gps/energy 110.00000 MeV
+/run/beamOn 32
+/gps/direction 0.9950753 0.0126054 0.0983168
+/gps/energy 66.58067 MeV
+/run/beamOn 32
+/gps/direction 0.6484116 0.6616418 0.3765535
+/gps/energy 45.31669 MeV
+/run/beamOn 32
+/gps/direction 0.1697866 0.0209905 -0.9852573
+/gps/energy 107.65449 MeV
+/run/beamOn 32
+/gps/direction 0.1978745 0.6912346 -0.6950111
+/gps/energy 73.72782 MeV
+/run/beamOn 32
+/gps/direction 0.3264782 -0.9440768 0.0461632
+/gps/energy 108.98545 MeV
+/run/beamOn 32
+/gps/direction 0.8685178 -0.4554811 -0.1954835
+/gps/energy 67.76963 MeV
+/run/beamOn 32
+/gps/direction -0.0516814 0.6137387 -0.7878159
+/gps/energy 24.36345 MeV
+/run/beamOn 32
+/gps/direction 0.5990485 0.6351320 0.4875943
+/gps/energy 84.22042 MeV
+/run/beamOn 32
+/gps/direction 0.8501282 -0.1013462 -0.5167311
+/gps/energy 65.25812 MeV
+/run/beamOn 32
+/gps/direction 0.3188753 -0.8691629 0.3779873
+/gps/energy 16.59770 MeV
+/run/beamOn 32
+/gps/direction 0.9082167 0.3694343 -0.1966232
+/gps/energy 55.03574 MeV
+/run/beamOn 32
+/gps/direction 0.8675786 0.4190168 0.2678289
+/gps/energy 55.44166 MeV
+/run/beamOn 32
+/gps/direction 0.3700437 -0.7747250 0.5127074
+/gps/energy 95.37303 MeV
+/run/beamOn 32
+/gps/direction 0.6623694 -0.3733306 -0.6495314
+/gps/energy 36.12728 MeV
+/run/beamOn 32
+/gps/direction -0.0173217 -0.0903059 0.9957634
+/gps/energy 110.00000 MeV
+/run/beamOn 32
+/gps/direction 0.2028479 0.0729136 0.9764919
+/gps/energy 29.68821 MeV
+/run/beamOn 32
+/gps/direction -0.1813606 -0.5995586 0.7795113
+/gps/energy 33.93889 MeV
+/run/beamOn 32
+/gps/direction 0.5178154 -0.8107968 0.2729025
+/gps/energy 30.83053 MeV
+/run/beamOn 32
+/gps/direction 0.8576615 0.4893779 -0.1578799
+/gps/energy 33.37263 MeV
+/run/beamOn 32
+/gps/direction 0.9193470 0.3921809 -0.0315470
+/gps/energy 51.57211 MeV
+/run/beamOn 32
+/gps/direction 0.8678127 -0.4853120 0.1066461
+/gps/energy 58.21039 MeV
+/run/beamOn 32
+/gps/direction 0.9710116 -0.1070156 -0.2137383
+/gps/energy 41.83926 MeV
+/run/beamOn 32
+/gps/direction 0.1476143 -0.2844472 -0.9472591
+/gps/energy 14.39021 MeV
+/run/beamOn 32
+/gps/direction 0.8884771 -0.0904137 -0.4499265
+/gps/energy 21.39895 MeV
+/run/beamOn 32
+/gps/direction 0.4671565 0.0233543 -0.8838662
+/gps/energy 40.17824 MeV
+/run/beamOn 32
+/gps/direction -0.1196057 0.8269496 -0.5494077
+/gps/energy 15.18248 MeV
+/run/beamOn 32
+/gps/direction 0.2873966 -0.9475246 -0.1400009
+/gps/energy 15.86283 MeV
+/run/beamOn 32
+/gps/direction 0.5606273 0.8209924 -0.1080209
+/gps/energy 8.00000 MeV
+/run/beamOn 32
+/gps/direction -0.0322487 -0.2249462 0.9738374
+/gps/energy 12.42051 MeV
+/run/beamOn 32
+/gps/direction 0.8996677 0.3153330 -0.3019325
+/gps/energy 82.13497 MeV
+/run/beamOn 32
+/gps/direction -0.1107603 0.1648692 0.9800767
+/gps/energy 110.00001 MeV
+/run/beamOn 32
+/gps/direction 0.7323027 -0.0413847 0.6797206
+/gps/energy 28.76184 MeV
+/run/beamOn 32
+/gps/direction 0.0755827 0.0078340 0.9971088
+/gps/energy 32.12898 MeV
+/run/beamOn 32
+/gps/direction 0.6600426 0.7168621 -0.2246164
+/gps/energy 41.62767 MeV
+/run/beamOn 32
+/gps/direction 0.1897062 0.5052055 -0.8418901
+/gps/energy 95.56165 MeV
+/run/beamOn 32
+/gps/direction -0.4622659 0.4590310 -0.7586836
+/gps/energy 106.85937 MeV
+/run/beamOn 32
+/gps/direction 0.2469278 0.2717155 0.9301598
+/gps/energy 32.05926 MeV
+/run/beamOn 32
+/gps/direction 0.0219979 0.9506957 -0.3093440
+/gps/energy 87.80036 MeV
+/run/beamOn 32
+/gps/direction 0.5949068 -0.7921247 -0.1364711
+/gps/energy 109.66805 MeV
+/run/beamOn 32
+/gps/direction 0.9732386 -0.1486285 -0.1752602
+/gps/energy 83.05309 MeV
+/run/beamOn 32
+/gps/direction 0.9373911 0.2666072 0.2240948
+/gps/energy 22.60967 MeV
+/run/beamOn 32
+/gps/direction 0.8573644 -0.2476322 -0.4512257
+/gps/energy 54.33593 MeV
+/run/beamOn 32
+/gps/direction -0.2777742 -0.7507255 -0.5993770
+/gps/energy 8.00000 MeV
+/run/beamOn 32
+/gps/direction -0.0796377 -0.8005786 0.5939123
+/gps/energy 59.88264 MeV
+/run/beamOn 32
+/gps/direction 0.8164313 0.0564483 -0.5746769
+/gps/energy 102.49637 MeV
+/run/beamOn 32
+/gps/direction 0.0625382 -0.9980202 0.0066816
+/gps/energy 29.64978 MeV
+/run/beamOn 32
+/gps/direction -0.5054625 0.1530591 0.8491647
+/gps/energy 41.71270 MeV
+/run/beamOn 32
+/gps/direction 0.0261576 0.3961054 0.9178324
+/gps/energy 89.36876 MeV
+/run/beamOn 32
+/gps/direction 0.0659539 0.6112725 -0.7886673
+/gps/energy 60.62766 MeV
+/run/beamOn 32
+/gps/direction 0.0321203 -0.4625662 0.8860027
+/gps/energy 70.22998 MeV
+/run/beamOn 32
+/gps/direction 0.5281407 -0.0955042 -0.8437691
+/gps/energy 110.00001 MeV
+/run/beamOn 32
+/gps/direction 0.8611882 0.5082859 -0.0005365
+/gps/energy 28.14843 MeV
+/run/beamOn 32
+/gps/direction 0.5896335 0.6400856 0.4925675
+/gps/energy 89.96132 MeV
+/run/beamOn 32
+/gps/direction -0.1375460 -0.4441321 0.8853405
+/gps/energy 108.25073 MeV
+/run/beamOn 32
+/gps/direction 0.1139906 -0.2733124 0.9551474
+/gps/energy 99.91927 MeV
+/run/beamOn 32
+/gps/direction 0.3114649 0.4358611 0.8444020
+/gps/energy 15.84068 MeV
+/run/beamOn 32
+/gps/direction 0.2898768 0.8931519 0.3438765
+/gps/energy 25.36909 MeV
+/run/beamOn 32
+/gps/direction -0.5422961 0.6623400 0.5169339
+/gps/energy 8.00000 MeV
+/run/beamOn 32

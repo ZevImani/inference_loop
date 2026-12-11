@@ -1,0 +1,21 @@
+edep_bench_report: independent Geant4 showers at each val event's true momentum
+
+electron: 4064 Geant4 showers, 127 events with deposited ≥ 0.1, median K = 32
+  1. vertex guess, |Δp|/|p| median (pz folded) and 3D angle median:
+     on the real val events (the fits' start): 0.377, 7.8°
+     on Geant4 showers at the same true momenta: 0.380, 9.0°  (guess failed on 0.0%)
+     within-event spread of |Δp|/|p| (std over K showers at ONE momentum): median 0.193
+  2. deposited fraction Σ/|p|: real median 0.602, Geant4 median 0.620; within-event std of Σ/|p| median 0.147
+  3. sw: loss vs the real event, mean over samples, median over events: Geant4 at truth 3.208, LDM at truth 2.976; log(LDM/Geant4) -0.063 ± 0.011 (LDM lower in 72%); Geant4 self-spread E D(X,X') median 3.424
+  3. suw1_l10: loss vs the real event, mean over samples, median over events: Geant4 at truth 4.190, LDM at truth 3.883; log(LDM/Geant4) -0.093 ± 0.014 (LDM lower in 72%); Geant4 self-spread E D(X,X') median 4.563
+
+photon: 4064 Geant4 showers, 115 events with deposited ≥ 0.1, median K = 32
+  1. vertex guess, |Δp|/|p| median (pz folded) and 3D angle median:
+     on the real val events (the fits' start): 0.359, 10.0°
+     on Geant4 showers at the same true momenta: 0.364, 12.0°  (guess failed on 4.9%)
+     within-event spread of |Δp|/|p| (std over K showers at ONE momentum): median 0.280
+  2. deposited fraction Σ/|p|: real median 0.756, Geant4 median 0.707; within-event std of Σ/|p| median 0.234
+  3. sw: loss vs the real event, mean over samples, median over events: Geant4 at truth 4.723, LDM at truth 4.072; log(LDM/Geant4) -0.089 ± 0.021 (LDM lower in 63%); Geant4 self-spread E D(X,X') median 5.381
+  3. suw1_l10: loss vs the real event, mean over samples, median over events: Geant4 at truth 4.954, LDM at truth 4.943; log(LDM/Geant4) -0.038 ± 0.019 (LDM lower in 56%); Geant4 self-spread E D(X,X') median 5.419
+
+figure: /n/home11/zimani/inference_loop/studies/edep_bench/plot_edep_bench_report.png
