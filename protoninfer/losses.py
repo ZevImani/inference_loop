@@ -550,7 +550,9 @@ def get_loss_fn(name_or_callable):
 _DEFAULT_MIN_DISTANCE = {
     emd_loss_with_gradients: 0.056,
     sliced_wasserstein_loss: 0.14,
-    # Uncalibrated: SW1's value, which both reduce to when the masses match.
+    # SW1's value, which both reduce to when the masses match. For suw1 lam 3 (the proton default) an
+    # offline replay on the joint study supports it: within 1 SEM of no early stop on val256 and kinked256,
+    # ~28% fewer steps (tuning_report.py, FINDINGS §3, 2026-12-11). sw_mass is uncalibrated.
     sliced_wasserstein_mass_loss: 0.14,
     sliced_unbalanced_w1_loss: 0.14,
 }

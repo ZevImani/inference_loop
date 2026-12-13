@@ -10,6 +10,13 @@
 particle: photon
 target_threshold: null    # the photon generator cuts at 0.005 MeV, like the data; the 0.05 default is for protons
 
+# Proton defaults changed to the final proton config on 2026-12-13 (suw1 lam 3, renoise step 1.0 → 0.4).
+# Pinned here to the previous defaults so photon fits don't change: SW1, renoise min 0.1; lam 10 is what a
+# bare loss.name=sliced_uw1 gave before (the function default), and SW drops it.
+loss:
+  name: sw
+  kwargs: {lam: 10}
+
 optimizer:
   ke_min: 8.0             # photon energy bounds (MeV): training range is 10–100 MeV
   ke_max: 110.0
@@ -22,4 +29,5 @@ init:
   random_pmax: 100.0
 
 renoise:
+  min: 0.1                # previous default (see the note above)
   step_ref: 10.0          # |Δp| (MeV) that maps to the full renoise frac (as electrons)

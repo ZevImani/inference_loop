@@ -127,7 +127,9 @@ pe_run() {   # $1 = arm, $2 = event set, $3 = hypothesis
         pe128) STUDY=pe;         DATA=$PE_DATA; local N=128 ;;
         g64)   STUDY=pe_photons; DATA=$G_DATA;  local N=64 ;;
     esac
-    add_run $ROOT pe_$1_$2_$3 "inference.min_distance=0 $(arm_ovr $1) $(hyp_ovr $3)"
+    # renoise.min=0.1: the default until 2026-12-13 (the proton default is now 0.4); pinned so new runs
+    # (e.g. a second seed) pair with the 2026-12-08/10 runs.
+    add_run $ROOT pe_$1_$2_$3 "inference.min_distance=0 inference.renoise.min=0.1 $(arm_ovr $1) $(hyp_ovr $3)"
     RUN_NEV[${#TAGS[@]} - 1]=$N
 }
 

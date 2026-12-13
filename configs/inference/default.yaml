@@ -1,7 +1,7 @@
 # Default inference hyperparameters (schema: protoninfer/config.py::InferenceConfig).
 # Override any key from the command line, e.g. optimizer.lr=0.05 renoise.frac=0.3
 # (prefix with `inference.` when running studies/run_study.py).
-# These are the proton defaults; particle=electron also merges configs/inference/particles/electron.yaml
+# These are the proton defaults, set to the final proton config suw1_l3-s10_e04 on 2026-12-13; particle=electron also merges configs/inference/particles/electron.yaml
 # right after this file (later files and overrides still win).
 
 particle: proton          # proton | electron | photon: which LDM (models.<particle> in configs/paths.yaml) and particle constants
@@ -9,7 +9,8 @@ tracks: null              # particles fitted, one per track, e.g. [proton, elect
                           #   particles/<p>.yaml KE bounds); null = the study's own track count, all `particle`
 n_iterations: 40          # frames in the output, including step 0
 init_only: false          # true = no optimization: generate + score the initial guess only (output has step 0 only)
-min_distance: null        # early-stop once the best loss drops below this; null = per-loss default (emd 0.056, sw 0.14, others 0.05), doubled for dual xy + xz fits
+min_distance: null        # early-stop once the best loss drops below this; null = per-loss default (emd 0.056; sw, sw_mass,
+                          #   suw1 0.14; others 0.05), doubled for dual xy + xz fits
 target_threshold: 0.05    # zero target pixels below this (MeV) before the initial guess and fit; 0.05 matches the proton
                           #   generator's pixel cut (the data are cut at 0.005; final proton config, Zev 2026-12-10);
                           #   null = no cut (electron/photon files set null); single-particle fits only, so mixed-particle
@@ -34,8 +35,9 @@ sampling:
   ddim_steps_gradient: 10 # DDIM steps for gradient-enabled generation
 
 loss:
-  name: sw                # sw/sliced_w (sliced Wasserstein-1, L = n_proj = 64), sw_mass, sliced_uw1/suw1, emd/w1/sinkhorn, unbal_emd/uemd, w2, energy, gaussian_mmd, laplacian_mmd, l2/mse
-  kwargs: {}              # passed to the loss, e.g. {n_proj: 128} for sw, {blur: 0.05, reach: 10} for uemd, {lam: 3} for sw_mass / sliced_uw1
+  name: sliced_uw1        # final proton loss (2026-12-13): sliced unbalanced W1, lam 3 (FINDINGS §3). Choices: sw/sliced_w (sliced Wasserstein-1, L = n_proj = 64), sw_mass, sliced_uw1/suw1, emd/w1/sinkhorn, unbal_emd/uemd, w2, energy, gaussian_mmd, laplacian_mmd, l2/mse
+  kwargs: {lam: 3}        # passed to the loss, e.g. {n_proj: 128} for sw, {blur: 0.05, reach: 10} for uemd, {lam: 3} for sw_mass / sliced_uw1;
+                          #   with loss.name=sw (or any loss without lam) the lam default is dropped (protoninfer/config.py)
 
 init:
   method: hull            # hull | vertex (single particle from a known start point; electrons) | pe (tracks [proton, electron]
@@ -54,7 +56,7 @@ init:
 renoise:
   frac: 1.0               # re-noise fraction in [0, 1]: start each DDIM run from the previous image noised to frac*T_max; 0 disables
   schedule: step          # constant | fixed | lr (track the LR schedule) | step (track the last |Δp|) | linear | cosine
-  min: 0.1                # final fraction for non-constant schedules
+  min: 0.4                # final fraction for non-constant schedules (final proton config 2026-12-13: step 1.0 → 0.4)
   step_ref: 50.0          # schedule=step: previous-step |Δp| (MeV) that maps to the full frac; bigger steps saturate
   truth_init: false       # seed the first step's latent from the truth image
   truth_every_step: false # always renoise from the truth latent

@@ -17,13 +17,14 @@ file and override still wins:
     cfg = load_inference_config(overrides=['particle=electron'])
 """
 import functools
+import inspect
 import os
 from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional
 
 from omegaconf import OmegaConf
 
-from .losses import default_min_distance, get_loss_fn
+from .losses import LOSS_NAMES, default_min_distance, get_loss_fn
 from .particles import PARTICLES
 from .paths import REPO_ROOT
 
@@ -72,11 +73,42 @@ class SamplingConfig:
 
 @dataclass
 class LossConfig:
-    name: str = 'sw'               # see protoninfer.losses.LOSS_NAMES; sw = sliced Wasserstein-1 (n_proj L = 64)
-    kwargs: Dict[str, Any] = field(default_factory=dict)  # e.g. {n_proj: 128} for sw, {blur: 0.05, reach: 10} for uemd, {lam: 10} for sw_mass / sliced_uw1
+    name: str = 'sliced_uw1'       # see protoninfer.losses.LOSS_NAMES; sliced unbalanced W1 (n_proj L = 64), the final
+                                   #   proton loss (2026-12-13); sw = sliced Wasserstein-1
+    kwargs: Dict[str, Any] = field(default_factory=lambda: {'lam': 3})  # e.g. {n_proj: 128} for sw, {blur: 0.05, reach: 10} for uemd, {lam: 3} for sw_mass / sliced_uw1
 
     def __post_init__(self):
-        get_loss_fn(self.name)     # raises on unknown names
+        fn = get_loss_fn(self.name)    # raises on unknown names
+        # OmegaConf merges dicts key by key, so `loss.name=sw` keeps the default {lam: 3} and an empty
+        # kwargs can't clear it. Silently drop parameters this loss doesn't take when another loss does
+        # (lam, reach, ...; each run's config.yaml records the kwargs actually used); anything no loss
+        # takes is a typo and raises.
+        params = _loss_params(fn)
+        if params is None:            # the loss takes **kwargs
+            return
+        dropped = [k for k in self.kwargs if k not in params]
+        unknown = [k for k in dropped if k not in _all_loss_params()]
+        if unknown:
+            raise ValueError(f"loss.kwargs {unknown} are not parameters of loss {self.name!r} "
+                             f"({sorted(params)}) or of any other loss")
+        if dropped:
+            self.kwargs = {k: v for k, v in self.kwargs.items() if k not in dropped}
+
+
+def _loss_params(fn):
+    """Keyword parameters a loss callable takes (not the two images), or None if it takes **kwargs."""
+    sig = inspect.signature(fn).parameters.values()
+    if any(p.kind is inspect.Parameter.VAR_KEYWORD for p in sig):
+        return None
+    return {p.name for p in list(sig)[2:]}
+
+
+@functools.lru_cache(maxsize=None)
+def _all_loss_params():
+    out = set()
+    for name in LOSS_NAMES:
+        out |= _loss_params(get_loss_fn(name)) or set()
+    return frozenset(out)
 
 
 @dataclass
@@ -110,7 +142,7 @@ class InitConfig:
 class RenoiseConfig:
     frac: float = 1.0              # re-noise fraction in [0, 1]; 0 disables
     schedule: str = 'step'         # constant | fixed | lr | step | linear | cosine
-    min: float = 0.1               # final fraction for non-constant schedules
+    min: float = 0.4               # final fraction for non-constant schedules (final proton config, 2026-12-13)
     step_ref: float = 50.0         # schedule=step: previous-step |Δp| (MeV) that maps to the full frac
     truth_init: bool = False       # seed the first step's latent from the truth image
     truth_every_step: bool = False # always renoise from the truth latent
@@ -134,7 +166,7 @@ class InferenceConfig:
                                    #   (particles/<p>.yaml); every other setting comes from this config
     n_iterations: int = 40         # frames in the output, including step 0
     init_only: bool = False        # no optimization: render + score the initial guess only (n_iterations -> 1)
-    min_distance: Optional[float] = None  # early-stop threshold; None = per-loss default (emd 0.056, sw 0.14), x2 for dual xy + xz fits
+    min_distance: Optional[float] = None  # early-stop threshold; None = per-loss default (emd 0.056; sw, sw_mass, suw1 0.14; others 0.05), x2 for dual xy + xz fits
     target_threshold: Optional[float] = 0.05  # zero target pixels below this (MeV), xy and xz, before the initial
                                    #   guess and the fit; 0.05 matches the proton generator's pixel cut (data are
                                    #   cut at 0.005; proton default since 2026-12-10, particles/electron|photon.yaml
