@@ -1,0 +1,36 @@
+baselines_report.py  2026-12-13 03:30
+fit: single-suw1_l3-s10_e04-seed{0,1} (final config); hull = each fit's step 0; reco = /n/home11/zimani/reco_model/checkpoints/ResNet50_edep_v4/ResNet50_epoch100.pt
+pz folded everywhere.
+
+== val (heldout_val256, 256 events) ==
+  fit s0  |Δp| MeV/c 61.6 ± 4.6 (med 37.1)  |Δp|/|p| 0.163 ± 0.013 (med 0.0938)  |p| bias -0.00655 ± 0.003 (med 0.00436)  xy angle ° 3.16 ± 0.5 (med 1.21)  3D angle ° (folded) 9.6 ± 0.84 (med 5.37)
+  fit s1  |Δp| MeV/c 62.5 ± 4.7 (med 35.5)  |Δp|/|p| 0.165 ± 0.013 (med 0.0976)  |p| bias -0.00957 ± 0.003 (med 0.00393)  xy angle ° 3.07 ± 0.49 (med 1.29)  3D angle ° (folded) 9.77 ± 0.86 (med 5.51)
+  hull    |Δp| MeV/c 220 ± 7 (med 205)  |Δp|/|p| 0.573 ± 0.018 (med 0.548)  |p| bias -0.233 ± 0.005 (med -0.239)  xy angle ° 6.61 ± 0.49 (med 4.64)  3D angle ° (folded) 34.7 ± 1.4 (med 32.6)
+  reco    |Δp| MeV/c 17.2 ± 1.3 (med 11.1)  |Δp|/|p| 0.0449 ± 0.0034 (med 0.0303)  |p| bias -0.00247 ± 0.00063 (med -0.00147)  xy angle ° 0.714 ± 0.22 (med 0.183)  3D angle ° (folded) 2.55 ± 0.2 (med 1.74)
+  paired fit − hull (negative = fit better):
+    |Δp| MeV/c           s0 -159 ± 7.3 P 1.00   s1 -158 ± 7.1 P 1.00   avg -158 ± 7.1 P 1.00
+    |Δp|/|p|             s0 -0.41 ± 0.018 P 1.00   s1 -0.408 ± 0.018 P 1.00   avg -0.409 ± 0.018 P 1.00
+    xy angle °           s0 -3.44 ± 0.43 P 1.00   s1 -3.53 ± 0.47 P 1.00   avg -3.49 ± 0.44 P 1.00
+    3D angle ° (folded)  s0 -25.1 ± 1.4 P 1.00   s1 -24.9 ± 1.4 P 1.00   avg -25 ± 1.4 P 1.00
+  paired fit − reco (negative = fit better):
+    |Δp| MeV/c           s0 +44.4 ± 4.6 P 0.00   s1 +45.3 ± 4.7 P 0.00   avg +44.8 ± 4.5 P 0.00
+    |Δp|/|p|             s0 +0.118 ± 0.013 P 0.00   s1 +0.12 ± 0.013 P 0.00   avg +0.119 ± 0.013 P 0.00
+    xy angle °           s0 +2.45 ± 0.36 P 0.00   s1 +2.36 ± 0.35 P 0.00   avg +2.4 ± 0.34 P 0.00
+    3D angle ° (folded)  s0 +7.05 ± 0.83 P 0.00   s1 +7.22 ± 0.86 P 0.00   avg +7.14 ± 0.83 P 0.00
+
+== kinked (heldout_kinked256, 256 events) ==
+  fit s0  |Δp| MeV/c 76.1 ± 3.9 (med 63.7)  |Δp|/|p| 0.189 ± 0.0099 (med 0.16)  |p| bias 0.00399 ± 0.0026 (med 0.00138)  xy angle ° 5 ± 0.62 (med 2.23)  3D angle ° (folded) 10.9 ± 0.65 (med 9.13)
+  fit s1  |Δp| MeV/c 77.8 ± 3.5 (med 66.3)  |Δp|/|p| 0.194 ± 0.0088 (med 0.165)  |p| bias 0.0035 ± 0.0023 (med 0.00246)  xy angle ° 4.73 ± 0.46 (med 2.07)  3D angle ° (folded) 11 ± 0.52 (med 9.47)
+  hull    |Δp| MeV/c 163 ± 4.2 (med 154)  |Δp|/|p| 0.404 ± 0.01 (med 0.394)  |p| bias -0.224 ± 0.0049 (med -0.247)  xy angle ° 14.3 ± 0.76 (med 11.8)  3D angle ° (folded) 21.4 ± 0.8 (med 20.1)
+  reco    |Δp| MeV/c 44.9 ± 2.6 (med 34.7)  |Δp|/|p| 0.11 ± 0.0064 (med 0.0864)  |p| bias -0.00444 ± 0.00044 (med -0.00348)  xy angle ° 0.756 ± 0.15 (med 0.272)  3D angle ° (folded) 6.31 ± 0.37 (med 4.95)
+  paired fit − hull (negative = fit better):
+    |Δp| MeV/c           s0 -87.2 ± 4.4 P 1.00   s1 -85.4 ± 4.5 P 1.00   avg -86.3 ± 4.4 P 1.00
+    |Δp|/|p|             s0 -0.214 ± 0.011 P 1.00   s1 -0.21 ± 0.011 P 1.00   avg -0.212 ± 0.011 P 1.00
+    xy angle °           s0 -9.3 ± 0.32 P 1.00   s1 -9.57 ± 0.47 P 1.00   avg -9.43 ± 0.38 P 1.00
+    3D angle ° (folded)  s0 -10.5 ± 0.71 P 1.00   s1 -10.4 ± 0.78 P 1.00   avg -10.5 ± 0.73 P 1.00
+  paired fit − reco (negative = fit better):
+    |Δp| MeV/c           s0 +31.2 ± 2.8 P 0.00   s1 +32.9 ± 2.7 P 0.00   avg +32 ± 2.6 P 0.00
+    |Δp|/|p|             s0 +0.0793 ± 0.0072 P 0.00   s1 +0.0834 ± 0.0069 P 0.00   avg +0.0813 ± 0.0066 P 0.00
+    xy angle °           s0 +4.24 ± 0.51 P 0.00   s1 +3.97 ± 0.38 P 0.00   avg +4.11 ± 0.43 P 0.00
+    3D angle ° (folded)  s0 +4.56 ± 0.46 P 0.00   s1 +4.74 ± 0.38 P 0.00   avg +4.65 ± 0.39 P 0.00
+

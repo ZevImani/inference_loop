@@ -1,0 +1,117 @@
+LDM fidelity (proton)  2026-12-13 03:29
+config     /n/home11/zimani/inference_loop/latent-diffusion/configs/latent-diffusion/protons64-ldm-kl.yaml
+checkpoint /n/holystore01/LABS/iaifi_lab/Users/zimani/ldm_ckpts/protons64_cLDM/epoch=000075.ckpt  (modified Mon Nov 24 20:40:12 2025)
+val data   /n/holystore01/LABS/iaifi_lab/Users/zimani/datasets/edep_protons64_v2/edep_val, N = 4096, event_offset 0, KE 50.0–100.0 MeV
+train data /n/holystore01/LABS/iaifi_lab/Users/zimani/datasets/edep_protons64_v2/edep_train: floor sample = events 0–4095; NN scan over 400 batch files (51200 images)
+generated: one 50-step DDIM sample (eta 0) per val event at its true momentum, seed 0, chunk 128 (the noise depends on seed and chunk)
+PIXEL CUT: the generator zeroes pixels < 0.05 MeV; real val and training images (stored ≥ 0.005 MeV)
+           get the same 0.05 MeV cut before every comparison (reco 'uncut' line is the only exception)
+timing (s): load data 3, LDM load 65, generation 82, reco 15, ResNet-FD 8, MMD + Sinkhorn 4, nearest neighbors 6, observables (wait after GPU stages) 22, observables (wall, from start) 54
+
+1. Observables, real (val, cut) vs generated, event-matched
+   track observables need ≥ 5 lit pixels; DBSCAN eps 3 largest cluster, unweighted PCA; angle oriented outward from (32, 32)
+   total deposited energy (MeV)  (defined: real 100.0%, gen 100.0%)
+     KE bin (MeV)       n  real med   gen med  gen/real    KS D      KS p
+     all             4096    73.602    71.836     0.976   0.048   0.00015
+     50–60            873    54.664    53.329     0.976   0.176   2.8e-12
+     60–70            854    64.947    63.224     0.973   0.173   1.3e-11
+     70–80            833    74.797    73.136     0.978   0.197   1.6e-14
+     80–90            784    84.930    82.873     0.976   0.210   1.3e-15
+     90–100           752    94.563    92.325     0.976   0.262   4.4e-23
+     event-matched: Pearson r(real, gen) = 0.984; (gen − real)/real mean -0.023 ± 0.001, median -0.023
+   lit pixels (≥ 0.05 MeV)  (defined: real 100.0%, gen 100.0%)
+     KE bin (MeV)       n  real med   gen med  gen/real    KS D      KS p
+     all             4096    36.000    37.000     1.028   0.021      0.31
+     50–60            873    26.000    26.000     1.000   0.054      0.16
+     60–70            854    32.000    33.000     1.031   0.041      0.47
+     70–80            833    40.000    41.000     1.025   0.032      0.77
+     80–90            784    49.000    49.000     1.000   0.028      0.92
+     90–100           752    57.500    58.000     1.009   0.035      0.76
+     event-matched: Pearson r(real, gen) = 0.975; (gen − real)/real mean +0.021 ± 0.002, median +0.000
+   PCA length (px)  (defined: real 100.0%, gen 100.0%)
+     KE bin (MeV)       n  real med   gen med  gen/real    KS D      KS p
+     all             4096    13.077    13.133     1.004   0.015      0.72
+     50–60            873     9.211     9.218     1.001   0.034      0.68
+     60–70            854    11.704    12.038     1.029   0.029      0.86
+     70–80            833    14.866    15.071     1.014   0.034      0.73
+     80–90            784    18.071    18.180     1.006   0.022      0.99
+     90–100           752    21.824    21.918     1.004   0.029       0.9
+     event-matched: Pearson r(real, gen) = 0.981; (gen − real)/real mean +0.016 ± 0.002, median +0.000
+   PCA width (px)  (defined: real 100.0%, gen 100.0%)
+     KE bin (MeV)       n  real med   gen med  gen/real    KS D      KS p
+     all             4096     2.629     2.673     1.017   0.085   2.8e-13
+     50–60            873     2.555     2.583     1.011   0.094    0.0009
+     60–70            854     2.613     2.634     1.008   0.073     0.022
+     70–80            833     2.640     2.682     1.016   0.096   0.00091
+     80–90            784     2.668     2.717     1.019   0.107   0.00024
+     90–100           752     2.701     2.762     1.022   0.112   0.00017
+   projected angle error vs true (px, py) (deg)  (defined: real 100.0%, gen 100.0%)
+     KE bin (MeV)       n  real med   gen med  gen/real    KS D      KS p
+     all             4096     1.994     2.166     1.086   0.040    0.0033
+     50–60            873     2.198     2.216     1.008   0.029      0.87
+     60–70            854     2.029     2.095     1.032   0.042      0.43
+     70–80            833     1.860     2.101     1.130   0.061     0.088
+     80–90            784     1.887     2.273     1.205   0.075     0.024
+     90–100           752     1.964     2.143     1.091   0.057      0.17
+     real: median 1.99°, 68% 3.17°, > 30° 1.07%, > 90° (orientation flip) 0.10%
+     gen: median 2.17°, 68% 3.45°, > 30° 1.22%, > 90° (orientation flip) 0.39%
+   Dijkstra track length (px)  (defined: real 99.7%, gen 100.0%)
+     KE bin (MeV)       n  real med   gen med  gen/real    KS D      KS p
+     all             4096    13.899    14.071     1.012   0.013      0.86
+     50–60            873     9.657     9.828     1.018   0.028      0.86
+     60–70            854    12.414    12.485     1.006   0.030      0.81
+     70–80            833    15.828    16.071     1.015   0.027       0.9
+     80–90            784    19.142    19.243     1.005   0.026      0.94
+     90–100           752    22.971    23.036     1.003   0.035      0.76
+     event-matched: Pearson r(real, gen) = 0.980; (gen − real)/real mean +0.015 ± 0.002, median +0.000
+   χ² PCA length (px)                  27.8 / 26 ndf = 1.07  (p = 0.37; 1 px bins from 0, overflow ≥ 47)
+   χ² PCA width (px)                   84.5 / 19 ndf = 4.45  (p = 3e-10; 0.25 px bins from 0, overflow ≥ 9.75)
+   χ² Dijkstra track length (px)       14.0 / 27 ndf = 0.52  (p = 0.98; 1 px bins from 0, overflow ≥ 47)
+   dE/dx (energy in a 5×5 box per Bresenham point of the PCA line, MeV) vs residual range (px from the far end × true pT/|p|)
+     peak: real 41.101 MeV at 1.5 px, gen 39.869 MeV at 1.5 px (bins with ≥ 50 points in both)
+     residual range  0–3  px: real 37.340, gen 36.095, gen/real 0.967
+     residual range  3–8  px: real 26.526, gen 25.840, gen/real 0.974
+     residual range  8–20 px: real 15.147, gen 14.776, gen/real 0.975
+     residual range 20–40 px: real 9.077, gen 8.937, gen/real 0.985
+     max |gen/real − 1| over those bins: 0.040
+
+2. Kink rates: two-segment kink angle ≥ θ, among tracks with Dijkstra length ≥ 12 px and a defined kink angle
+   eligible: real 2068/4096, gen 2076/4096. Straight tracks give a few degrees from pixelization (up to ~20° for wide tracks)
+   ≥ 15°: real  2.80% ± 0.36% (58/2068), gen  3.37% ± 0.40% (70/2076), gen/real 1.20, z = +1.1
+   ≥ 20°: real  1.50% ± 0.27% (31/2068), gen  1.83% ± 0.29% (38/2076), gen/real 1.22, z = +0.8
+   ≥ 30°: real  0.73% ± 0.19% (15/2068), gen  0.72% ± 0.19% (15/2076), gen/real 1.00, z = -0.0
+   ≥ 45°: real  0.24% ± 0.11% (5/2068), gen  0.24% ± 0.11% (5/2076), gen/real 1.00, z = -0.0
+   kink-angle distribution (all defined): median real 2.7°, gen 3.0°, KS D 0.061 (p 0.00094)
+
+3. Conditioning fidelity: reco ResNet50 (/n/home11/zimani/reco_model/checkpoints/ResNet50_edep_v4/ResNet50_epoch100.pt) vs the true momentum
+   images                      |p| bias  |p| σ68   xy med   xy 68%   3D med   3D 68%   (|p|: (reco − true)/true; angles in deg, 3D pz-folded)
+   real (val, cut)              -0.0028   0.0021     0.22     0.36     1.61     2.68
+   generated                    -0.0141   0.0069     1.41     2.14     5.13     7.25
+   real (val, uncut)            -0.0015   0.0020     0.17     0.27     1.54     2.54
+   train sample (cut)           -0.0028   0.0021     0.23     0.35     1.62     2.70
+   paired reco |p| (gen − real)/true       mean -0.0121 ± 0.0002 (SEM), median -0.0113, P(gen > real) 5.6%
+   paired |abs |p| residual| gen − real    mean +0.0121 ± 0.0002 (SEM), median +0.0111, P(gen > real) 95.4%
+   paired xy angle error gen − real (deg)  mean +1.5453 ± 0.0752 (SEM), median +1.0714, P(gen > real) 87.1%
+   paired 3D angle error gen − real (deg)  mean +3.7581 ± 0.0776 (SEM), median +2.9918, P(gen > real) 85.1%
+
+4. Distribution level (N each; gen↔val is momentum-matched, gen↔train and train↔val are not;
+   train↔val is the floor: what two independent real samples score)
+   ResNet-FD (Fréchet distance of 2048-d avgpool features of the reco ResNet; SSNet-FID analog):
+     gen↔val            0.0007
+     gen↔train          0.0009
+     train↔val          0.0003
+   pixel-space MMD² (unbiased; Gaussian kernel, σ = median pairwise L2 among val images = 24.839 MeV, also σ/2 and 2σ):
+     pair                 σ=12.42       σ=24.84       σ=49.68
+     gen↔val            4.581e-04     1.450e-04    -4.309e-06
+     gen↔train          7.337e-04     2.822e-04     3.165e-05
+     train↔val         -4.364e-05    -4.022e-05    -1.481e-05
+   Sinkhorn divergence (geomloss, debiased, blur = 0.05 × median distance = 1.242 MeV, scaling 0.9):
+     gen↔val        p=2: S = 35.8049 MeV² (√(2S) = 8.462 MeV, W2 analog); p=1: S = 6.3110 MeV (≈ W1)
+     gen↔train      p=2: S = 42.3925 MeV² (√(2S) = 9.208 MeV, W2 analog); p=1: S = 6.9137 MeV (≈ W1)
+     train↔val      p=2: S = 43.3164 MeV² (√(2S) = 9.308 MeV, W2 analog); p=1: S = 7.0363 MeV (≈ W1)
+
+5. Memorization / mode collapse: L2 distance (MeV, cut images) to the nearest of 51200 training images
+   median NN distance: generated 3.068, val 3.091 (gen/val 0.993); KS D 0.028 (p 0.089)
+   1st / 5th percentile: generated 1.052 / 1.431, val 0.953 / 1.329
+   generated closer to a training image than the val 1st percentile (0.953): 0.54% (≈ 1% expected without memorization); min distance gen 0.645, val 0.418
+   neighbor figure: generated events [605, 4054, 3287, 1776, 1555, 2387] (NN-distance quantiles [0, 10, 30, 50, 70, 90]%)
