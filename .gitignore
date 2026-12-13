@@ -22,3 +22,7 @@ paper/
 # Downloaded references and the /paper skill, local only
 refs/
 .claude/skills/paper/
+
+# Scratch (CLAUDE.md: studies/temp_plots/ is scratch)
+studies/temp_plots/
+paper_plots/memory_tests/results/scratch/
