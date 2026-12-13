@@ -1,0 +1,10 @@
+build_multi_proton.py  2026-12-13 02:49  seed 0
+sources: /n/holystore01/LABS/iaifi_lab/Users/zimani/datasets/edep_protons64_v2/edep_val batches 140-199: 7680 protons, 5301 pass extent >= 10.0 px
+p1_val.npz: 256 events, 1 track(s); summed deposit median 80.8 MeV
+p2_val.npz: 256 events, 2 track(s); summed deposit median 159.4 MeV
+  bins (deg): 0-1: 16, 1-2: 16, 2-3: 16, 3-4: 16, 4-5: 16, 5-6: 16, 6-7: 16, 7-8: 16, 8-9: 16, 9-10: 16, 10-20: 12, 20-30: 12, 30-40: 12, 40-50: 12, 50-60: 12, 60-70: 12, 70-80: 12, 80-90: 12
+  3D angle 0.23-89.9 deg; xy angle median 5.3 deg
+p3_val.npz: 128 events, 3 track(s); summed deposit median 240.6 MeV
+  bins (deg): 0-10: 32, 10-20: 32, 20-40: 32, 40-90: 32
+  3D angle 1.71-87.3 deg; xy angle median 11.7 deg
+3531 of 7680 protons used or cut; all sources distinct

@@ -140,6 +140,11 @@ def convex_hull_initial_guess(img, n_tracks=1, momentum_scale=None, pz_init=0.0,
     (caller should fall back to random initialisation).
     """
     particle = get_particle(particle)
+    if n_tracks not in (1, 2):
+        # The hull's inscribed triangle has two tips, so a third track would be silently dropped
+        # (run_inference sizes the fit from the guess). Fail loudly instead (2026-12-13).
+        raise ValueError(f"convex_hull_initial_guess gives 1 or 2 tracks, not {n_tracks}; "
+                         "use init.method=random for more")
     if momentum_scale is None:
         momentum_scale = particle.hull_scale
 

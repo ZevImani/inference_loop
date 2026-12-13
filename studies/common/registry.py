@@ -81,6 +81,14 @@ def _load_pe_photons(data, n_events, event_offset):
     return {'': ds.load_pe_photon_events(path, n_events, event_offset, indices=data.get('indices'))}
 
 
+def _load_multi_proton(data, n_events, event_offset):
+    path = resolve_path(data['path'])
+    print(f"Loading {n_events} multi-proton events (offset={event_offset}, 3D angle "
+          f"[{data.get('angle_min')}, {data.get('angle_max')})) from:\n  {path}\n")
+    return {'': ds.load_multi_proton_events(path, n_events, event_offset,
+                                            angle_min=data.get('angle_min'), angle_max=data.get('angle_max'))}
+
+
 STUDIES = {
     'val':         Study(_npz_study(ds.load_single_track_events, 'single-track'), '1track'),
     'kinked':      Study(_npz_study(ds.load_kinked_events, 'kinked-track'), 'kinked'),
@@ -92,4 +100,5 @@ STUDIES = {
     'dual_kinked': Study(_load_dual_kinked, 'dual_kinked'),
     'pe':          Study(_load_pe, 'pe'),
     'pe_photons':  Study(_load_pe_photons, 'pe_photons'),
+    'multi_proton': Study(_load_multi_proton, 'mp'),
 }

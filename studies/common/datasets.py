@@ -249,6 +249,29 @@ def load_pe_events(path, n_events, event_offset=0, angle_max=None, indices=None)
     ]
 
 
+def load_multi_proton_events(path, n_events, event_offset=0, angle_min=None, angle_max=None):
+    """
+    1-, 2- or 3-proton events (datasets/multi_proton/build_multi_proton.py; held-out val batches 140-199,
+    sorted by angle). truth = (px,py,pz) for 1 track, else a list per track; angle = the pair's 3D
+    opening angle, or a triplet's smallest pairwise 3D angle (deg; None for 1 track).
+    angle_min / angle_max (deg) filter before the offset is applied.
+    """
+    d = np.load(path)
+    mom = d['mom']
+    k = mom.shape[1]
+    keep = np.arange(len(mom))
+    if k > 1 and angle_min is not None:
+        keep = keep[d['angle3d'][keep] >= angle_min]
+    if k > 1 and angle_max is not None:
+        keep = keep[d['angle3d'][keep] < angle_max]
+    out = []
+    for i in keep[list(_slice(len(keep), n_events, event_offset, f'{k}-proton'))]:
+        tracks = [tuple(float(v) for v in m) for m in mom[i]]
+        out.append(Event(img=d['images'][i].astype(np.float32), truth=tracks[0] if k == 1 else tracks,
+                         n_tracks=k, angle=None if k == 1 else float(d['angle3d'][i])))
+    return out
+
+
 def load_pe_photon_events(path, n_events, event_offset=0, indices=None):
     """
     Photons matched by SW1 to the co-linear p+e overlays (studies/study_scripts/match_photons.py).

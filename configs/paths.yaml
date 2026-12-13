@@ -32,6 +32,7 @@ datasets:
   val: /n/holystore01/LABS/iaifi_lab/Users/zimani/datasets/edep_protons64_v2/edep_val
   dual_proj: /n/holystore01/LABS/iaifi_lab/Users/zimani/datasets/edep_protons64_xy_xz
   angle_pairs: datasets/angle_dataset/angle_pairs_val.npy
+  multi_proton: datasets/multi_proton   # p1_val / p2_val / p3_val.npz (build_multi_proton.py, val batches 140-199)
   pz_degeneracy: pz_degeneracy/pz_degeneracy_dataset/pz_degeneracy_dataset.npz
   kinked: datasets/kinked_tracks/kinked_tracks
   dual_kinked: datasets/kinked_tracks/kinked_tracks
