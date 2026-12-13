@@ -28,9 +28,9 @@ Use the same evaluation as the first paper (SSNet, FID, charge, length and width
 |---|---|---|---|
 | Architecture and training: per-particle AE (16×16×3) + momentum-conditioned LDM; training ranges (p: KE 50–100, e: KE 10–100, γ: ?) | Table | latent-diffusion configs | ✗ |
 | Generated vs real images at matched momenta (p, e, γ) | Event-display grid | `paper_plots/ring/ring_images.py`, `datasets/inspect_dataset.py` | ~ |
-| **Physics observables match**: track length vs KE (range–energy), total deposited energy vs KE, dE/dx profile (Bragg peak for protons), track width, projected angle; electron shower size; γ conversion opening angle | Real-vs-generated distributions + ratio panels, per particle | `Proton64_Analysis` submodule (length, width, angle, energy deposition) | ✗ |
-| **Conditioning is faithful**: an independent regressor (reco ResNet) on generated images recovers the conditioning momentum about as well as on real images | Scatter, residuals | `paper_plots/pz_degeneracy/test_reco/` (`full_val_generated.png`) | ~ |
-| [added] Tails: kink rate and other rare topologies in generated vs real samples. This motivates renoising in §5 | Rate table | ✗ | ✗ |
+| **Physics observables match**: track length vs KE (range–energy), total deposited energy vs KE, dE/dx profile (Bragg peak for protons), track width, projected angle; electron shower size; γ conversion opening angle | Real-vs-generated distributions + ratio panels, per particle | `paper_plots/ldm_fidelity/ldm_fidelity.py` (protons) | ~ (protons ✓ data 2026-12-13, job 2145433, FINDINGS §7: lengths match, energy 2.3% low, width 1.7% wider, Bragg peak in place; `plot_ldm_fidelity_{observables,dedx,vs_ke}.png`. Electrons, photons ✗) |
+| **Conditioning is faithful**: an independent regressor (reco ResNet) on generated images recovers the conditioning momentum about as well as on real images | Scatter, residuals | `paper_plots/ldm_fidelity/plot_ldm_fidelity_reco.png` | ✓ data, protons (2026-12-13, FINDINGS §7). **Not "about as well":** 3D median 5.1° generated vs 1.6° real, |p| −1.2%; reword the claim |
+| [added] Tails: kink rate and other rare topologies in generated vs real samples. This motivates renoising in §5 | Rate table | `ldm_fidelity.py` §2 | ✓ data, protons (rates match: ≥ 30° 0.72% vs 0.73%; so §5 argues rarity, not under-production) |
 | [added] Stochasticity: spread of samples at fixed p vs the spread of real events at the same p. This is what the gradient averaging relies on | Figure | ✗ | ✗ |
 | Photons: LDM trained (epoch 150): direction right, energy ~12% low (`ldm_check.py`, FINDINGS §4 2026-12-01) | `studies/study_plots/ldm_check/photon_final/` | `ldm_check.py` | ~ (conversion observables still owed) |
 
@@ -38,8 +38,8 @@ Use the same evaluation as the first paper (SSNet, FID, charge, length and width
 | Claim | Figure / table | Script / source | Status |
 |---|---|---|---|
 | Algorithm: differentiable DDIM, gradient averaging over B samples, KE projection, initial guess | Algorithms 1–3 | `paper_plots/pseudocode/pseudocode.tex` | ~ (update to final config) |
-| **L2 fails**: for thin tracks, pixel-wise L2 is flat once generated and target tracks stop overlapping, so its gradient vanishes or points the wrong way. OT moves mass across pixels and gives a smooth basin | Loss vs momentum offset (L2, SW, EMD) + gradient direction | `paper_plots/compare_losses/l2_vs_emd/` (Jun 2026) | ~ (redo with current LDM + losses) |
-| [added] L2 vs SW in actual inference, same events, final config otherwise | Paired table | ✗ (`loss.name=l2` exists) | ✗ |
+| **L2 fails**: for thin tracks, pixel-wise L2 is flat once generated and target tracks stop overlapping, so its gradient vanishes or points the wrong way. OT moves mass across pixels and gives a smooth basin | Loss vs momentum offset (L2, SW, EMD) + gradient direction | `paper_plots/compare_losses/l2_vs_emd/` (Jun 2026, current proton checkpoint) | ✓ (Zev 2026-12-11: sufficient, no further L2 study; in the draft as `fig:l2_vs_emd`, FINDINGS §1; re-rendered 2026-12-11 by `l2_vs_emd_paper.py`) |
+| [added] L2 vs SW in actual inference, same events, final config otherwise | Paired table | `submit_dual_vs_single.sh` L2 arm; `dual_vs_single_report.py` "OT loss − L2" block | ✓ data (2026-12-11, job 1259632, held out, 2 seeds, FINDINGS §1: suw1 − L2 |Δp| −116.2 ± 7.1 val / −52.2 ± 5.5 kinked; SW − L2 −33.9 ± 3.8 / −48.3 ± 5.5; L2 \|p\| 8–15% low). Table/figure in `paper_plots/` owed |
 | SW1 approximates EMD at a fraction of the cost | Agreement + timing | `paper_plots/compare_losses/slicedW_vs_emd/` | ~ |
 | Normalised losses discard total energy (|p|); unbalanced sliced W1 restores it and sharpens the pz/|p| basins 40–70% | Momentum sweeps, agreement with exact KR | `paper_plots/compare_losses/unbalanced_sliced/` | ✓ |
 | Initial guess: convex hull (protons), vertex (electrons) | Guess-vs-truth | `paper_plots/initial_guess/`, `paper_plots/electron_inital_guess/` | ~ / ✓ |
@@ -47,10 +47,10 @@ Use the same evaluation as the first paper (SSNet, FID, charge, length and width
 ## 4. Single-proton inference
 | Claim | Figure / table | Script / source | Status |
 |---|---|---|---|
-| Config selection: loss × renoise jointly on val + kinked, one config for both | Heatmap, Pareto | `studies/study_scripts/joint_proton_report.py` | ~ (6 runs missing) |
+| Config selection: loss × renoise jointly on val + kinked, one config for both | Heatmap, Pareto | `studies/study_scripts/joint_proton_report.py` | ~ (all 26 runs done 2026-12-11, job 1259631; best-of-grid on tuning events) |
 | **Headline**: recovered vs truth, residuals (px, py, \|pz\|, \|p\|, angle) on held-out val, final config, 2 seeds | Scatter + residuals + numbers table | `studies/common/summary.py` | ✗ |
 | [added] Resolution vs KE and vs dip angle (large \|pz\| means a short projected track) | Binned resolution curves | ✗ | ✗ |
-| [added] Baselines on the same events: initial guess and reco ResNet (direct regression) | Table | `paper_plots/initial_guess/reco_model_val/run_reco_val.py` | ~ (Aug runs, old config) |
+| [added] Baselines on the same events: initial guess and reco ResNet (direct regression) | Table | `studies/study_scripts/baselines_report.py` → `studies/study_plots/baselines/` | ✓ data (2026-12-13, job 2145433, held out, 2 seeds, FINDINGS §3: fit − reco +44.8 ± 4.5 MeV/c val, +32.0 ± 2.6 kinked; fit − hull −158 ± 7 val). Framing open (ROADMAP D4) |
 | [added] Robustness to the start: random / perturbed initial guesses converge | Figure | `init.*_jitter`, `random_frac` options exist | ✗ for protons (done for electrons) |
 | pz degeneracy of one view: loss valley in pz, sign unidentifiable (sets up §7) | Loss surface | `paper_plots/pz_degeneracy/pz_loss_surface/` | ~ |
 
@@ -67,9 +67,9 @@ Use the same evaluation as the first paper (SSNet, FID, charge, length and width
 ## 6. Two-proton inference, including small opening angles
 | Claim | Figure / table | Script / source | Status |
 |---|---|---|---|
-| Both momenta recovered vs opening angle, down to small angles | |Δp| and angle error vs opening angle (permutation-matched) | `angles` study, `datasets/angle_dataset/` | ~ (`angle_test_0to25deg` is pre-refactor) |
+| Both momenta recovered vs opening angle, down to small angles | |Δp| and angle error vs opening angle (permutation-matched) | `studies/study_scripts/proton_pairs_report.py` → `studies/study_plots/proton_pairs/` | ✓ data (2026-12-13, job 2145493, 256 pairs, 2 seeds, FINDINGS §5: no renoise 74–79 MeV/c per track, flat from < 2° to 90°); paper figure owed |
 | Initial guess for two tracks vs separation | Figure | `paper_plots/initial_guess/convex_hull_guess/plot_ang_error_vs_sep.png` | ~ |
-| [added] Renoising with two tracks: today the shared `z_clean` comes from the summed image. Check that it doesn't pull each track toward the pair | Ablation renoise on/off | ✗ | ✗ |
+| [added] Renoising with two tracks: today the shared `z_clean` comes from the summed image. Check that it doesn't pull each track toward the pair | Ablation renoise on/off | `proton_pairs_report.py` | ~ (2026-12-13, job 2145493: shared latent hurts, −17.3 ± 2.0 MeV/c for none; per-track latent owed) |
 
 ## 7. Dual projection recovers pz
 | Claim | Figure / table | Script / source | Status |
