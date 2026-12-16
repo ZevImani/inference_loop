@@ -7,7 +7,7 @@ Living goal tracker, maintained by `/infer-manage` (`.claude/skills/infer-manage
 ## Critical path
 Rewritten 2026-12-16. The earlier blockers (final proton config, multi-particle code, photon LDM) are done. What's left is mostly turning `[explore]` results into `[paper]` ones:
 1. **Renoising on vs off, held out, 2 seeds (P5):** Sec. V B still rests on tuning events and one seed.
-2. **Two-view hull guess (P7):** steep tracks get stuck and inflate the two-projection errors. Small code change, then rerun the dual arm.
+2. ~~Two-view hull guess (P7)~~ Dropped 2026-12-16 (Zev): not needed, no reruns.
 3. **Electrons and photons, held out, 2 seeds (P7b).**
 4. **Counting protons by shape alone (P9):** jobs 2925249 + 2925252, then decide on 3-track fits.
 5. **Draft text (`/paper`):** per-track renoising in the two-proton sections.
@@ -15,7 +15,7 @@ Rewritten 2026-12-16. The earlier blockers (final proton config, multi-particle 
 **Don't change `protoninfer/`, `configs/` or `studies/common/` while jobs are queued:** they run the working tree as it is when each run starts.
 
 ## Running / waiting on
-- 2026-12-16: **two submit scripts ready, not submitted** (Zev). One GPU each, one after the other, next to the model-order jobs' 2 GPUs:
+- 2026-12-16: **heldout_renoise submitted (Zev): job 2927886.** heldout_em is next, with `--dependency=afterany:2927886`. One GPU each, one after the other, next to the model-order jobs' 2 GPUs:
   `sbatch studies/submit_scripts/submit_heldout_renoise.sh` (P5: no-renoising arm, 8 runs, ~12.0 h est. from measured times, `-t 14:00`);
   `sbatch --dependency=afterany:<heldout_renoise job id> studies/submit_scripts/submit_heldout_em.sh` (P7b + P2: 18 e/γ runs and the generated-image dumps, ~15.5 h est., `-t 20:30`; the two-projection times are modeled at 2.0× single, and the length is set by the lib's time guard).
   Not yet tested on a GPU: `ldm_check.py --save_images --n_scan 0` (the pre-step; if it fails, the fits still run). Owed after the first job: a paired none-vs-renoised report (`dual_vs_single_report.py` ignores the `-none-` tags). Then `/infer-review` each.
@@ -109,7 +109,7 @@ Rewritten 2026-12-16. The earlier blockers (final proton config, multi-particle 
 - [x] Commit the `per_track_latent` switch (`341c394`, 2026-12-16).
 
 ### P7: Dual projection gets pz
-- [ ] **Two-view hull guess (found 2026-12-16; FINDINGS §5).** The hull guess uses only xy, so tracks along z start 67° off and 41% of their two-view fits end > 10° off (3% for the mirror-image tracks along y). Give dual proton fits a guess from both views, as `vertex_initial_guess` does, make it an option so the finished runs stay reproducible, check the start errors on the login node, then rerun the 4 SUW₁ dual runs. **Code change: wait until 2925249, 2925252 and the two held-out scripts have finished.** Needs Zev's OK.
+- [x] **Dropped 2026-12-16 (Zev): one view guesses x and y well enough, and no reruns. The finished two-projection runs stand; the paper can state the steep-track limitation (`/paper`).** Original item: two-view hull guess (found 2026-12-16; FINDINGS §5). The hull guess uses only xy, so tracks along z start 67° off and 41% of their two-view fits end > 10° off (3% for the mirror-image tracks along y). Give dual proton fits a guess from both views, as `vertex_initial_guess` does, make it an option so the finished runs stay reproducible, check the start errors on the login node, then rerun the 4 SUW₁ dual runs. **Code change: wait until 2925249, 2925252 and the two held-out scripts have finished.**
 - [x] **Proton two-projection study (paper V A; self-contained task, open for any session, added 2026-12-10).** **Done 2026-12-10 (jobs 892386 + 1104297; FINDINGS §5; `studies/study_plots/dual_proton/`).** Still owed from it: the xz-width caveat probe (below) and the `/paper` handoff for V A and `tab:single`. The draft's Single Proton section has a *Two projections* paragraph with no numbers, and `tab:single` should gain two-projection columns (paper/notes/DRAFT.md issue 21; docs/PAPER.md §7). No current-code result exists: `dual_proj128_default`, `dual_val128_threshold` and `dual_kinked64_*` are pre-refactor and on the FINDINGS backfill list (use them only as a sanity comparison).
   - **Question:** on the same events, how much does adding the xz view improve the proton fit over the xy view alone, and does it get the sign of pz right?
   - **Events (checked 2026-12-10):** `edep_protons64_xy_xz` (study `dual_proj`, `paths.datasets.dual_proj`) has 121 batches × 128 = 15 488 events, and its `batch_N` xy images and `batch_mom_N` are **bit-identical** to `edep_protons64_v2/edep_val` (study `val`) for batches 0–7 (events 0–1023). So `val` and `dual_proj` at the same `event_offset` are the same events and pair directly. Use held-out val `event_offset=512 n_events=256` (as the P4 headline). Kinked: `kinked` / `dual_kinked` share `kinked512{,_xz,_mom}.npy`; use events 256–511 (`event_offset=256 n_events=256`; the kinked512 renoise sweeps saw them, so say so).
