@@ -148,6 +148,7 @@ class RenoiseConfig:
     truth_every_step: bool = False # always renoise from the truth latent
     scale_steps: bool = True       # scale the gradient DDIM steps with the renoise level (keeps step spacing)
     min_steps: int = 2             # floor on the scaled DDIM steps (2 = one DDIM update)
+    per_track_latent: bool = True  # multi-track, one LDM: renoise each track from its own image's latent (default since 2026-12-16)
 
     def __post_init__(self):
         _check_choice('renoise.schedule', self.schedule, RENOISE_SCHEDULES)
@@ -263,6 +264,7 @@ class InferenceConfig:
             renoise_truth_every_step = self.renoise.truth_every_step,
             renoise_scale_steps      = self.renoise.scale_steps,
             renoise_min_steps        = self.renoise.min_steps,
+            renoise_per_track_latent = self.renoise.per_track_latent,
             particles                = self.mixed_particles(),
             track_ke_bounds          = self.track_ke_bounds() if self.mixed_particles() else None,
         )

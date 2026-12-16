@@ -187,6 +187,7 @@ def _run_sgd_core(
     renoise_step_ref=50.0,           # 'step' schedule: |Δp| (MeV) at which the fraction reaches `renoise`
     renoise_scale_steps=False,       # if True, scale the gradient DDIM steps with t_renoise / T_max
     renoise_min_steps=2,             # floor on the scaled DDIM steps
+    renoise_per_track_latent=False,  # one shared generator: give each track its own z_clean
     return_renoise_path=False,       # if True, also return the per-step t_renoise list
     track_ke_bounds=None,            # per-track KE bounds (list of (min, max) or None); overrides ke_bounds
     step_ref_scale=None,             # mom_scale of the particle renoise_step_ref is in MeV of (default: track 1's)
@@ -203,8 +204,9 @@ def _run_sgd_core(
     track (mixed particles, e.g. proton + electron). Each track is optimised in its own
     generator's normalised units (momentum / mom_scale) and clamped to its own KE bounds.
     Renoising: with one shared generator, z_clean is encoded from the combined image and shared
-    by all tracks (as before); with different generators, each track keeps its own z_clean,
-    encoded from its own best sample by its own autoencoder.
+    by all tracks (as before), unless renoise_per_track_latent; with different generators (or
+    renoise_per_track_latent), each track keeps its own z_clean, encoded from its own best
+    sample by its own autoencoder.
 
     Returns
     -------
@@ -229,7 +231,9 @@ def _run_sgd_core(
     else:
         gens = [generator] * n_tracks
     generator = gens[0]
-    shared_latent = all(g is generator for g in gens)   # one LDM for every track: shared z_clean
+    shared_gen = all(g is generator for g in gens)      # one LDM for every track
+    # one z_clean encoded from the combined image, unless each track keeps its own
+    shared_latent = shared_gen and not (renoise_per_track_latent and n_tracks > 1)
     # optimise each track in its LDM's normalised momentum units
     scales = [g.particle.mom_scale for g in gens]
     target_img = target_img.to(device)
@@ -243,7 +247,7 @@ def _run_sgd_core(
         raise ValueError("all track generators must share ddim_steps_gradient")
     # |Δp| for the 'step' renoise schedule, in MeV of the particle renoise_step_ref is given for
     ref_scale = step_ref_scale if step_ref_scale is not None else scales[0]
-    step_weights = None if shared_latent else [ref_scale / s for s in scales]
+    step_weights = None if shared_gen else [ref_scale / s for s in scales]
 
     renoise_steps = None
 
@@ -272,7 +276,8 @@ def _run_sgd_core(
             print(f"[renoise] enabled: t_renoise={t_renoise} "
                   f"(renoise={renoise:.2f} × {t_max}{sched_str})")
         if (renoise_truth_init or renoise_truth_every_step) and not shared_latent:
-            raise NotImplementedError("renoise from the truth image needs one shared generator")
+            raise NotImplementedError("renoise from the truth image needs one shared latent "
+                                      "(one generator, renoise_per_track_latent off)")
         if renoise_truth_init or renoise_truth_every_step:
             with torch.no_grad():
                 x_truth = target_img
@@ -374,7 +379,7 @@ def _run_sgd_core(
             pz_n = _get_pz_np(i, g)
             S = scales[i]
             pmag_str = f"  |p|={g[2].item()*S:.2f}" if reparam_pmag else ""
-            name = f" [{gens[i].particle.name}]" if not shared_latent else ""
+            name = f" [{gens[i].particle.name}]" if not shared_gen else ""
             print(f"Track {i+1}{name} init: ({g[0].item()*S:.2f}, {g[1].item()*S:.2f}, {pz_n*S:.2f}){pmag_str}")
         print(f"Initial {loss_type.upper()} loss: {init_loss:.6f}")
         print(f"Starting {n_tracks}-track SGD ({optimizer_type.upper()}, lr={learning_rate})...")
@@ -779,6 +784,7 @@ def run_inference(
     renoise_step_ref=50.0,          # 'step' schedule: |Δp| (MeV) at which the fraction reaches `renoise`
     renoise_scale_steps=True,       # if True, scale the gradient DDIM steps with t_renoise / T_max
     renoise_min_steps=2,            # floor on the scaled DDIM steps
+    renoise_per_track_latent=True,  # multi-track, one LDM: each track renoises from its own latent
     particles=None,     # mixed-particle fit: one particle name per track (e.g. ['proton', 'electron'])
     track_ke_bounds=None,  # with particles: per-track (min, max) KE bounds in MeV; None uses ke_bounds
 ):
@@ -893,6 +899,10 @@ def run_inference(
         so it follows the renoise schedule.
     renoise_min_steps : int
         Floor on the scaled DDIM steps (>= 2; 2 is a single DDIM update).
+    renoise_per_track_latent : bool
+        Multi-track fits with one shared generator: encode each track's own best sample as its
+        renoise latent, instead of one latent from the summed image shared by every track.
+        Mixed-particle fits always do this. Ignored for one track and for dual projection.
     particles : list of str or None
         Mixed-particle fit: one particle per track, e.g. ['proton', 'electron'] (n_tracks is then
         len(particles)). Each track uses its own LDM, momentum scale and KE bounds, and keeps its
@@ -1137,6 +1147,7 @@ def run_inference(
         renoise_step_ref=renoise_step_ref,
         renoise_scale_steps=renoise_scale_steps,
         renoise_min_steps=renoise_min_steps,
+        renoise_per_track_latent=renoise_per_track_latent,
         return_renoise_path=True,
         track_ke_bounds=track_ke_bounds if particles is not None else None,
         step_ref_scale=particle.mom_scale,

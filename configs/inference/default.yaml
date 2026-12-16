@@ -62,3 +62,5 @@ renoise:
   truth_every_step: false # always renoise from the truth latent
   scale_steps: true       # use ~ddim_steps_gradient*frac DDIM steps for the shorter renoised chain (same step spacing)
   min_steps: 2            # floor on the scaled DDIM steps (2 = one DDIM update)
+  per_track_latent: true  # multi-track fits with one LDM: renoise each track from its own image (default since 2026-12-16; false: one
+                          #   latent from the summed image, ~21 MeV/c per track worse on proton pairs, FINDINGS §5). No effect on one track
