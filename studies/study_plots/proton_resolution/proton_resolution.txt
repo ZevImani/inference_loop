@@ -1,0 +1,95 @@
+proton_resolution_report.py: held-out single-proton resolution and bad-fit flags
+Sources:
+  studies/study_plots/baselines/baselines.npz
+  studies/results/heldout_val256/single-sw-s10_e04-seed0/summary/summary.npz
+  studies/results/heldout_val256/single-sw-s10_e04-seed1/summary/summary.npz
+  studies/results/heldout_val256/single-suw1_l3-s10_e04-seed0/summary/summary.npz
+  studies/results/heldout_val256/single-suw1_l3-s10_e04-seed1/summary/summary.npz
+  studies/results/heldout_val256/dual-suw1_l3-s10_e04-seed0/summary/summary.npz
+  studies/results/heldout_val256/dual-suw1_l3-s10_e04-seed1/summary/summary.npz
+  studies/results/heldout_kinked256/single-sw-s10_e04-seed0/summary/summary.npz
+  studies/results/heldout_kinked256/single-sw-s10_e04-seed1/summary/summary.npz
+  studies/results/heldout_kinked256/single-suw1_l3-s10_e04-seed0/summary/summary.npz
+  studies/results/heldout_kinked256/single-suw1_l3-s10_e04-seed1/summary/summary.npz
+  studies/results/heldout_kinked256/dual-suw1_l3-s10_e04-seed0/summary/summary.npz
+  studies/results/heldout_kinked256/dual-suw1_l3-s10_e04-seed1/summary/summary.npz
+
+==============================================================================================================
+validation (heldout_val256, 256 events; KE 50.2-99.7 MeV)
+==============================================================================================================
+
+Binned by KE (MeV): median ± bootstrap SE (|Δp| in MeV/c, 3D angle in deg, |p| bias in %)
+  bin          n  initial guess                               single view SUW1                            two projections                             ResNet                                      
+  50-60       47  156.6 ± 35.5, 30.0 ± 6.8, -14.9 ± 0.9       37.2 ± 4.4, 6.5 ± 0.7, +0.9 ± 0.2           13.9 ± 2.1, 2.4 ± 0.4, +0.4 ± 0.1           10.2 ± 1.6, 1.8 ± 0.3, -0.1 ± 0.0           
+  60-70       46  175.0 ± 18.2, 28.2 ± 3.8, -22.5 ± 0.4       30.3 ± 2.3, 4.8 ± 0.3, +0.9 ± 0.2           11.6 ± 0.7, 1.8 ± 0.1, +0.2 ± 0.1           12.9 ± 2.1, 2.1 ± 0.3, -0.1 ± 0.0           
+  70-80       51  219.2 ± 25.2, 34.9 ± 5.1, -27.1 ± 0.4       29.3 ± 3.2, 4.4 ± 0.5, +0.6 ± 0.4           18.1 ± 1.8, 2.7 ± 0.3, +0.1 ± 0.1           13.5 ± 2.5, 2.0 ± 0.4, -0.2 ± 0.0           
+  80-90       50  216.0 ± 30.7, 30.5 ± 6.0, -30.2 ± 0.9       51.4 ± 5.6, 7.2 ± 0.8, -0.5 ± 0.3           19.9 ± 4.5, 2.7 ± 0.5, +0.0 ± 0.1           12.1 ± 2.5, 1.7 ± 0.4, -0.2 ± 0.0           
+  90-100      62  274.1 ± 29.5, 38.9 ± 4.8, -25.9 ± 3.4       46.5 ± 6.0, 6.1 ± 0.8, +0.0 ± 0.3           20.3 ± 2.7, 2.6 ± 0.3, -0.0 ± 0.1           9.7 ± 1.7, 1.3 ± 0.2, -0.2 ± 0.0            
+
+Binned by dip |pz|/|p|: median ± bootstrap SE (|Δp| in MeV/c, 3D angle in deg, |p| bias in %)
+  bin          n  initial guess                               single view SUW1                            two projections                             ResNet                                      
+  0-0.2       50  89.0 ± 3.2, 7.6 ± 0.6, -20.4 ± 1.6          67.1 ± 5.5, 10.1 ± 0.9, +0.8 ± 0.1          15.0 ± 1.4, 2.2 ± 0.2, +0.2 ± 0.1           34.7 ± 4.9, 4.8 ± 0.6, -0.2 ± 0.0           
+  0.2-0.4     52  137.1 ± 5.9, 19.5 ± 1.0, -21.0 ± 1.9        25.5 ± 3.3, 3.5 ± 0.5, +0.4 ± 0.1           13.3 ± 1.0, 1.9 ± 0.2, +0.1 ± 0.1           16.0 ± 2.3, 2.4 ± 0.4, -0.1 ± 0.0           
+  0.4-0.6     42  199.9 ± 7.0, 30.1 ± 1.4, -24.0 ± 1.3        33.1 ± 4.1, 5.1 ± 0.5, -0.5 ± 0.3           12.1 ± 1.3, 1.7 ± 0.2, +0.1 ± 0.1           13.6 ± 1.5, 2.1 ± 0.2, -0.1 ± 0.0           
+  0.6-0.8     59  273.1 ± 4.8, 45.6 ± 1.0, -26.3 ± 1.4        32.5 ± 2.4, 4.9 ± 0.3, +0.2 ± 0.6           15.1 ± 1.7, 2.4 ± 0.3, +0.3 ± 0.1           7.3 ± 1.6, 1.1 ± 0.2, -0.1 ± 0.0            
+  0.8-1       53  383.0 ± 9.8, 66.7 ± 1.7, -30.9 ± 2.0        46.3 ± 24.1, 6.9 ± 3.2, +0.7 ± 2.4          48.8 ± 11.1, 7.5 ± 1.5, +0.0 ± 0.2          5.7 ± 0.8, 0.8 ± 0.1, -0.2 ± 0.0            
+
+Flags without truth. Bad fit: seed-average |Δp|/|p| > 0.2
+  suw1: 55 bad of 256 (21%); mean |Δp| 62.0 MeV/c
+    loss    Spearman +0.44 (p = 1e-13; at fixed KE +0.44, at fixed dip +0.48); AUC 0.75 [0.66, 0.83]; mean |Δp| after drop 10%: 44.3 (ceiling 42.4); drop 20%: 40.3 (ceiling 34.6)
+    spread  Spearman +0.31 (p = 4e-07; at fixed KE +0.29, at fixed dip +0.32); AUC 0.63 [0.53, 0.71]; mean |Δp| after drop 10%: 57.3 (ceiling 42.4); drop 20%: 53.0 (ceiling 34.6)
+  dual: 19 bad of 256 (7%); mean |Δp| 29.1 MeV/c
+    loss    Spearman +0.59 (p = 6e-25; at fixed KE +0.54, at fixed dip +0.53); AUC 0.87 [0.79, 0.94]; mean |Δp| after drop 10%: 24.4 (ceiling 20.1); drop 20%: 19.2 (ceiling 15.9)
+    spread  Spearman +0.58 (p = 1e-24; at fixed KE +0.55, at fixed dip +0.54); AUC 0.80 [0.69, 0.90]; mean |Δp| after drop 10%: 24.5 (ceiling 20.1); drop 20%: 22.3 (ceiling 15.9)
+
+Restarts: lower-loss seed - seed average (mean ± SEM; negative = better)
+  suw1 dp   -3.97 ± 0.94 MeV/c (ceiling -9.52; picks the better seed in 61%); mean 62.0 -> 58.1
+  suw1 ang3 -0.59 ± 0.14 deg (ceiling -1.40; picks the better seed in 60%); mean 9.7 -> 9.1
+  dual dp   -3.32 ± 0.74 MeV/c (ceiling -6.82; picks the better seed in 63%); mean 29.1 -> 25.8
+  dual ang3 -0.46 ± 0.11 deg (ceiling -1.00; picks the better seed in 64%); mean 4.2 -> 3.7
+
+Two projections, tracks along one axis (|p_i|/|p| > 0.8); medians, fits pooled over seeds
+  along x: n  46, start 3D error  13.6 deg; final loss 0.218; |Δp|  15.1 MeV/c, 3D  2.3 deg, fits > 10 deg off 4%
+  along y: n  48, start 3D error  13.2 deg; final loss 0.215; |Δp|  11.8 MeV/c, 3D  1.7 deg, fits > 10 deg off 3%
+  along z: n  53, start 3D error  66.7 deg; final loss 0.311; |Δp|  48.6 MeV/c, 3D  7.6 deg, fits > 10 deg off 41%
+  final loss along z vs along y: Mann-Whitney p = 9e-08; along z, fits > 10 deg off 0.369, others 0.253; both seeds off 28%
+  mean |Δp|, all events 29.1; without tracks along z 20.5 MeV/c
+
+==============================================================================================================
+kinked (heldout_kinked256, 256 events; KE 65.7-99.9 MeV)
+==============================================================================================================
+
+Binned by KE (MeV): median ± bootstrap SE (|Δp| in MeV/c, 3D angle in deg, |p| bias in %)
+  bin          n  initial guess                               single view SUW1                            two projections                             ResNet                                      
+  50-60        0  (too few)                                   (too few)                                   (too few)                                   (too few)                                   
+  60-70       19  142.3 ± 10.1, 21.1 ± 2.0, -24.2 ± 0.3       102.5 ± 14.5, 16.2 ± 2.3, +0.7 ± 0.5        36.7 ± 8.5, 5.7 ± 1.3, -0.5 ± 0.3           28.5 ± 6.9, 4.4 ± 1.1, -0.2 ± 0.1           
+  70-80       77  151.9 ± 5.8, 19.4 ± 1.7, -27.6 ± 0.3        67.3 ± 7.0, 10.2 ± 1.0, +0.0 ± 0.1          33.3 ± 3.6, 5.0 ± 0.5, -0.6 ± 0.1           31.4 ± 4.2, 4.7 ± 0.6, -0.4 ± 0.0           
+  80-90       78  167.2 ± 11.3, 21.2 ± 2.2, -25.0 ± 1.1       60.6 ± 7.1, 8.4 ± 1.0, +0.2 ± 0.1           25.7 ± 3.5, 3.6 ± 0.5, -0.3 ± 0.1           31.7 ± 6.2, 4.4 ± 0.9, -0.3 ± 0.1           
+  90-100      82  155.5 ± 13.8, 18.3 ± 1.8, -15.5 ± 1.1       59.6 ± 5.7, 7.7 ± 0.8, +0.4 ± 0.1           21.3 ± 2.7, 2.8 ± 0.3, -0.3 ± 0.1           40.2 ± 6.6, 5.3 ± 0.9, -0.4 ± 0.1           
+
+Binned by dip |pz|/|p|: median ± bootstrap SE (|Δp| in MeV/c, 3D angle in deg, |p| bias in %)
+  bin          n  initial guess                               single view SUW1                            two projections                             ResNet                                      
+  0-0.2      114  124.5 ± 3.4, 13.3 ± 0.7, -22.8 ± 1.3        83.7 ± 5.7, 11.8 ± 0.8, +0.5 ± 0.1          25.8 ± 2.0, 3.5 ± 0.3, -0.4 ± 0.1           51.8 ± 4.7, 7.5 ± 0.5, -0.3 ± 0.0           
+  0.2-0.4     89  167.9 ± 3.8, 22.4 ± 0.6, -24.4 ± 0.7        48.4 ± 4.5, 6.8 ± 0.7, +0.1 ± 0.1           28.4 ± 2.4, 3.9 ± 0.4, -0.5 ± 0.1           26.8 ± 3.5, 3.7 ± 0.5, -0.4 ± 0.1           
+  0.4-0.6     53  209.3 ± 3.9, 29.4 ± 0.9, -27.6 ± 0.5        52.3 ± 6.2, 7.5 ± 1.0, -0.4 ± 0.2           33.4 ± 5.0, 5.0 ± 0.7, -0.4 ± 0.2           18.5 ± 3.3, 2.4 ± 0.5, -0.4 ± 0.1           
+  0.6-0.8      0  (too few)                                   (too few)                                   (too few)                                   (too few)                                   
+  0.8-1        0  (too few)                                   (too few)                                   (too few)                                   (too few)                                   
+
+Flags without truth. Bad fit: seed-average |Δp|/|p| > 0.2
+  suw1: 92 bad of 256 (36%); mean |Δp| 76.9 MeV/c
+    loss    Spearman +0.30 (p = 8e-07; at fixed KE +0.26, at fixed dip +0.48); AUC 0.67 [0.60, 0.74]; mean |Δp| after drop 10%: 70.4 (ceiling 63.5); drop 20%: 68.1 (ceiling 56.3)
+    spread  Spearman +0.13 (p = 0.03; at fixed KE +0.11, at fixed dip +0.19); AUC 0.54 [0.46, 0.61]; mean |Δp| after drop 10%: 72.9 (ceiling 63.5); drop 20%: 70.4 (ceiling 56.3)
+  dual: 41 bad of 256 (16%); mean |Δp| 45.8 MeV/c
+    loss    Spearman +0.57 (p = 3e-23; at fixed KE +0.55, at fixed dip +0.57); AUC 0.88 [0.84, 0.93]; mean |Δp| after drop 10%: 37.7 (ceiling 33.0); drop 20%: 34.9 (ceiling 26.2)
+    spread  Spearman +0.34 (p = 4e-08; at fixed KE +0.42, at fixed dip +0.33); AUC 0.66 [0.56, 0.76]; mean |Δp| after drop 10%: 43.6 (ceiling 33.0); drop 20%: 41.2 (ceiling 26.2)
+
+Restarts: lower-loss seed - seed average (mean ± SEM; negative = better)
+  suw1 dp   -2.14 ± 1.00 MeV/c (ceiling -10.52; picks the better seed in 54%); mean 76.9 -> 74.8
+  suw1 ang3 -0.39 ± 0.17 deg (ceiling -1.52; picks the better seed in 55%); mean 11.0 -> 10.6
+  dual dp   -3.45 ± 0.67 MeV/c (ceiling -6.40; picks the better seed in 64%); mean 45.8 -> 42.4
+  dual ang3 -0.48 ± 0.09 deg (ceiling -0.90; picks the better seed in 63%); mean 6.5 -> 6.0
+
+Two projections, tracks along one axis (|p_i|/|p| > 0.8); medians, fits pooled over seeds
+  along x: n  91, start 3D error  18.1 deg; final loss 0.461; |Δp|  30.0 MeV/c, 3D  4.3 deg, fits > 10 deg off 18%
+  along y: n  87, start 3D error  20.3 deg; final loss 0.446; |Δp|  25.2 MeV/c, 3D  3.5 deg, fits > 10 deg off 22%
+
