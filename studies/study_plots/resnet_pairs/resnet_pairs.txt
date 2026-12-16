@@ -1,0 +1,24 @@
+resnet_pairs_report.py  2026-12-14 20:19
+ResNet50_edep_v4 (single-proton regression) on datasets/multi_proton/p{1,2,3}_val.npz; pz folded.
+
+Single protons (n=256): ResNet |Δp| mean 18.5 ± 1.1 (median 12.9) MeV/c; predicted |p| max 444 (true max 445; KE 100 MeV -> 445 MeV/c)
+Pairs (n=256): |Δp| (MeV/c) mean ± SEM (median), by 3D opening angle
+  ResNet vs nearer true track          all 1250.3 ± 37.2 (1197.2); 0-2°  994.7 ± 95.7; 2-5° 1170.8 ± 86.1; 5-10° 1340.0 ± 65.3; 10-30° 1190.4 ± 129.9; 30-90° 1337.1 ± 69.3
+  ResNet vs farther true track         all 1324.4 ± 37.9 (1272.7); 0-2° 1016.2 ± 97.6; 2-5° 1196.8 ± 86.4; 5-10° 1372.8 ± 65.3; 10-30° 1253.8 ± 128.1; 30-90° 1516.3 ± 69.6
+  ResNet vs summed momentum p1+p2      all 1434.5 ± 45.3 (1396.8); 0-2° 1149.3 ± 116.2; 2-5° 1348.1 ± 105.2; 5-10° 1567.5 ± 79.3; 10-30° 1356.4 ± 161.9; 30-90° 1497.0 ± 84.6
+  LDM two-track fit, per track         all   74.9 ±  2.8 ( 63.7); 0-2°   72.7 ±  7.9; 2-5°   66.6 ±  5.1; 5-10°   78.7 ±  6.2; 10-30°   71.2 ±  6.7; 30-90°   78.3 ±  4.8
+  LDM one-track fit vs nearer track    all  140.8 ±  5.7 (132.4); 0-2°  155.2 ± 15.8; 2-5°  148.6 ± 11.9; 5-10°  155.8 ± 11.5; 10-30°  149.2 ± 19.7; 30-90°  109.6 ±  8.4
+  ResNet, half brightness, nearer track all   82.1 ±  4.4 ( 60.4); 0-2°   38.2 ±  5.5; 2-5°   40.9 ±  4.9; 5-10°   56.6 ±  4.9; 10-30°   84.8 ± 10.2; 30-90°  156.6 ±  8.7
+  ResNet, half brightness, farther     all  122.3 ±  6.4 ( 86.5); 0-2°   49.6 ±  6.5; 2-5°   55.7 ±  5.6; 5-10°   78.8 ±  5.4; 10-30°  121.9 ± 11.4; 30-90°  247.6 ± 11.0
+  ResNet predicted |p|: median 1188 MeV/c; fraction above the single-proton maximum 445: 1.00. Ratio predicted / larger true |p| median 2.85; / |p1+p2| median 1.55
+
+Direction (xy angle to the nearer true track, median) and predicted |p| (median), by opening angle:
+  full brightness: 0-2°  77.3° |p|  927; 2-5°  88.1° |p| 1150; 5-10° 117.4° |p| 1199; 10-30°  66.2° |p| 1142; 30-90°  57.6° |p| 1309
+  half brightness: 0-2°   0.4° |p|  377; 2-5°   0.7° |p|  383; 5-10°   2.0° |p|  389; 10-30°   5.9° |p|  380; 30-90°  15.3° |p|  369
+  sanity, track 1 of each pair alone: |Δp| median 11.4 MeV/c, xy angle median 0.13°
+  sanity, track 2 of each pair alone: |Δp| median 13.1 MeV/c, xy angle median 0.15°
+  true |p| medians: larger track 416, smaller 373 MeV/c
+Counting from predicted |p| with pairs/triplets at 1/k brightness: threshold 320, calibration 0.646, test balanced accuracy 0.656; calling every event "2 or more" scores 0.667.
+
+Counting from the ResNet's predicted |p| (cut chosen on even events): threshold 452 MeV/c, calibration 1.000, test balanced accuracy 0.997. Predicted |p| median: singles 397, pairs 1188, triplets 2916 MeV/c.
+  (Like the total-energy cut, this works only because contained single protons are capped at KE 100 MeV; it is a proxy for the deposited energy, not a test of two tracks.)
