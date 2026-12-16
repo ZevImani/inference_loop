@@ -1,0 +1,55 @@
+em_paper.py: fig:em (single electrons and photons). Every plotted number; pz folded throughout.
+Events: first 128 val events per particle, deposited fraction >= 0.1.
+
+── electron (127 events; /n/home11/zimani/inference_loop/paper_plots/loss_at_truth/loss_at_truth_electron.npz) ──
+(a) vertex-guess |Δp|/|p| and 3D angle, medians:
+    real val events (init = mom_path[0] of studies/results/electron_val128_renoise_unbal/suw1_l10-const05): 0.377, 7.8°  (N = 127)
+    Geant4 showers at the true momentum (/n/home11/zimani/inference_loop/studies/edep_bench/data/electron_truth): 0.380, 9.0°  (N = 4032 showers; guess failed on 0 of 4064 matched showers, all events)
+    quantiles (10, 25, 50, 75, 90) |Δp|/|p|: real [0.108, 0.19, 0.377, 0.624, 0.841], Geant4 [0.13, 0.231, 0.38, 0.578, 0.82]
+(b) mean log L(x)/L(truth) ± SEM (fraction of events with L(x) < L(truth)):
+    sw        init LDM (this script, N=127): +0.004 ± 0.023 (0.46); per-event quantiles 10/50/90 [-0.26, 0.01, 0.26]
+                   LDM (oracle_report.txt, N=126): +0.005 ± 0.023 (0.45)
+                   Geant4 (oracle_report.txt, N=126): -0.002 ± 0.021 (0.54)   <- plotted
+    sw        fit  LDM (this script, N=127): -0.098 ± 0.028 (0.63); per-event quantiles 10/50/90 [-0.53, -0.07, 0.26]
+                   LDM (oracle_report.txt, N=126): -0.097 ± 0.028 (0.63)
+                   Geant4 (oracle_report.txt, N=126): -0.142 ± 0.027 (0.69)   <- plotted
+    suw1_l10  init LDM (this script, N=127): +0.038 ± 0.029 (0.46); per-event quantiles 10/50/90 [-0.23, 0.01, 0.44]
+                   LDM (oracle_report.txt, N=126): +0.037 ± 0.029 (0.46)
+                   Geant4 (oracle_report.txt, N=126): +0.069 ± 0.033 (0.49)   <- plotted
+    suw1_l10  fit  LDM (this script, N=127): -0.191 ± 0.034 (0.71); per-event quantiles 10/50/90 [-0.5, -0.09, 0.11]
+                   LDM (oracle_report.txt, N=126): -0.189 ± 0.034 (0.71)
+                   Geant4 (oracle_report.txt, N=126): -0.236 ± 0.040 (0.74)   <- plotted
+(c/d) median 3D angle (deg) and |Δp|/|p| along the fit, start → iter 10 → 20 → final (iter 39):
+    vertex      (studies/results/electron_val128_weak_init/suw1_l10-vertex): 3D 7.8 → 17.1 → 14.9 → 11.4°; |Δp|/|p| 0.377 → 0.437
+    ang30_pm05  (studies/results/electron_val128_weak_init/suw1_l10-ang30_pm05): 3D 20.7 → 18.9 → 15.3 → 11.2°; |Δp|/|p| 0.557 → 0.581
+    random      (studies/results/electron_val128_weak_init/suw1_l10-random): 3D 68.7 → 34.7 → 28.5 → 22.4°; |Δp|/|p| 1.556 → 1.327
+    band: Geant4 vertex-guess median 3D angle 9.0°
+
+── photon (115 events; /n/home11/zimani/inference_loop/paper_plots/loss_at_truth/loss_at_truth_photon.npz) ──
+(a) vertex-guess |Δp|/|p| and 3D angle, medians:
+    real val events (init = mom_path[0] of studies/results/photon_val128_renoise/suw1_l10-const05): 0.359, 10.0°  (N = 115)
+    Geant4 showers at the true momentum (/n/home11/zimani/inference_loop/studies/edep_bench/data/photon_truth): 0.364, 12.0°  (N = 3467 showers; guess failed on 225 of 4064 matched showers, all events)
+    quantiles (10, 25, 50, 75, 90) |Δp|/|p|: real [0.139, 0.216, 0.359, 0.516, 1.134], Geant4 [0.129, 0.221, 0.364, 0.596, 1.127]
+(b) mean log L(x)/L(truth) ± SEM (fraction of events with L(x) < L(truth)):
+    sw        init LDM (this script, N=115): -0.001 ± 0.018 (0.50); per-event quantiles 10/50/90 [-0.24, -0.0, 0.21]
+                   LDM (oracle_report.txt, N=114): -0.000 ± 0.018 (0.50)
+                   Geant4 (oracle_report.txt, N=114): -0.021 ± 0.026 (0.54)   <- plotted
+    sw        fit  LDM (this script, N=115): -0.009 ± 0.024 (0.50); per-event quantiles 10/50/90 [-0.36, 0.0, 0.27]
+                   LDM (oracle_report.txt, N=114): -0.008 ± 0.024 (0.49)
+                   Geant4 (oracle_report.txt, N=114): -0.027 ± 0.026 (0.54)   <- plotted
+    suw1_l10  init LDM (this script, N=115): +0.054 ± 0.020 (0.38); per-event quantiles 10/50/90 [-0.16, 0.04, 0.27]
+                   LDM (oracle_report.txt, N=114): +0.054 ± 0.020 (0.39)
+                   Geant4 (oracle_report.txt, N=114): +0.074 ± 0.030 (0.45)   <- plotted
+    suw1_l10  fit  LDM (this script, N=115): +0.016 ± 0.023 (0.52); per-event quantiles 10/50/90 [-0.16, -0.01, 0.25]
+                   LDM (oracle_report.txt, N=114): +0.017 ± 0.023 (0.52)
+                   Geant4 (oracle_report.txt, N=114): +0.024 ± 0.032 (0.46)   <- plotted
+(c/d) median 3D angle (deg) and |Δp|/|p| along the fit, start → iter 10 → 20 → final (iter 39):
+    vertex      (studies/results/photon_val128_init/suw1_l10-vertex): 3D 10.0 → 16.9 → 17.3 → 20.0°; |Δp|/|p| 0.359 → 0.527
+    ang30_pm05  (studies/results/photon_val128_init/suw1_l10-ang30_pm05): 3D 25.3 → 18.5 → 21.3 → 22.2°; |Δp|/|p| 0.610 → 0.573
+    random      (studies/results/photon_val128_init/suw1_l10-random): 3D 76.9 → 27.7 → 20.2 → 17.0°; |Δp|/|p| 1.587 → 0.639
+    band: Geant4 vertex-guess median 3D angle 12.0°
+
+Plotted in (b): LDM points use all events passing the cut (this script); Geant4 points are the oracle_report.txt
+means (126 e / 114 γ events with ≥ 8 showers at each of truth / init / fit). The oracle LDM lines on that subset
+agree with this script to ≤ 0.01.
+Outputs: /n/home11/zimani/inference_loop/paper/images/plot_em_paper.pdf, /n/home11/zimani/inference_loop/paper_plots/electron_photon/plot_em_paper.png

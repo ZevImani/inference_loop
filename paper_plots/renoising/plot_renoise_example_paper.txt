@@ -1,0 +1,23 @@
+Kinked track renoised at noise fraction f and denoised at its true momentum (renoise_example_paper.py).
+Source: paper_plots/renoising/renoise_example_paper_cache.npz; event 18 of datasets/kinked_tracks/kinked_tracks, p = (-365.3, -158.7, 158.0) MeV/c; target cut at 0.05 MeV; B = 64 samples per f, seed 0 (same noise for every f); gradient-path DDIM, n = 10, n_min = 2.
+Target kink: 39.6 deg at (row, col) = (22.5, 28.0). Autoencoder reconstruction (f -> 0) kink: 39.8 deg.
+'kink kept' = kink angle >= 20 deg and kink within 4 px of the target's; error = binomial sqrt(p(1-p)/B).
+
+    f   t*   n   kept    err  any>=20  med angle  no track
+  0.1   99   2  1.000  0.000    1.000       39.1     0.000
+  0.2  199   3  1.000  0.000    1.000       38.5     0.000
+  0.3  299   4  1.000  0.000    1.000       38.0     0.000
+  0.4  399   5  0.984  0.016    1.000       37.5     0.000
+  0.5  499   6  0.891  0.039    0.922       34.1     0.000
+  0.6  599   7  0.578  0.062    0.641       27.6     0.016
+  0.7  699   8  0.219  0.052    0.250        6.9     0.000
+  0.8  799   9  0.062  0.030    0.078        5.0     0.000
+  0.9  899  10  0.031  0.022    0.047        4.7     0.000
+  1.0  999  10  0.000  0.000    0.031        4.1     0.000
+
+Shown samples (rows 0..2), kink angle (deg):
+  f = 0.1: 41.6, 39.1, 38.4
+  f = 0.3: 43.2, 38.2, 34.6
+  f = 0.5: 45.5, 1.8, 25.2
+  f = 0.8: 48.3, 3.7, 5.8
+  f = 1.0: 3.6, 3.2, 8.1

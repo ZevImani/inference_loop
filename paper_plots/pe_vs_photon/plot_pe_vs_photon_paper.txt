@@ -1,0 +1,216 @@
+pe_vs_photon_paper.py: fig:pe, energy-matched set, SW1 fit + SW1 score (best of 64 fresh samples).
+ΔL = L(γ) − L(p+e) = /n/home11/zimani/inference_loop/studies/results/pe_vs_photon_ematched/pe_sw_pe128_hg/rescore.npz[fit_sw_best] − /n/home11/zimani/inference_loop/studies/results/pe_vs_photon_ematched/pe_sw_pe128_hpe/rescore.npz[fit_sw_best]
+     (photons: pe_sw_g64_hg − pe_sw_g64_hpe). Events: 128 p+e (64 co-linear < 10°), 64 matched photons (/n/home11/zimani/inference_loop/datasets/pe_dataset/pe_photon_matches_ematched.npz).
+
+AUC co-linear p+e vs γ: 0.842 [0.77, 0.91] (95% bootstrap, 4000 resamples, seed 0); all p+e vs γ 0.846
+paired ordering (ΔL of each γ < ΔL of its own p+e partner): 0.84
+accuracy at ΔL = 0: co-linear p+e 0.95, γ 0.53
+median ΔL: co-linear p+e +0.765, wide p+e +1.090, γ -0.014
+
+(a) per event: kind, dataset index, 3D opening angle (deg; photons at their partner), ΔL
+    p+e   0   0.38 -0.3468
+    p+e   1   0.41 +1.2250
+    p+e   2   0.63 -0.4568
+    p+e   3   0.64 +1.1248
+    p+e   4   0.69 +1.3497
+    p+e   5   0.87 +0.9292
+    p+e   6   1.00 +0.2030
+    p+e   7   1.38 +0.6008
+    p+e   8   1.39 +0.5616
+    p+e   9   1.41 +0.5344
+    p+e  10   1.45 +0.3400
+    p+e  11   1.54 +0.8638
+    p+e  12   1.59 +1.0458
+    p+e  13   1.87 +0.7092
+    p+e  14   2.48 +0.0518
+    p+e  15   2.48 +0.9145
+    p+e  16   2.51 +0.8121
+    p+e  17   2.69 +0.5395
+    p+e  18   2.81 +0.4038
+    p+e  19   2.94 +0.7653
+    p+e  20   2.94 +0.4033
+    p+e  21   3.01 +0.4653
+    p+e  22   3.03 +0.2757
+    p+e  23   3.14 +0.7084
+    p+e  24   3.15 +0.9056
+    p+e  25   3.19 +2.1882
+    p+e  26   3.26 +1.3636
+    p+e  27   3.91 +1.0194
+    p+e  28   4.07 +1.4009
+    p+e  29   4.48 +0.5462
+    p+e  30   4.51 +0.9186
+    p+e  31   4.65 +1.1601
+    p+e  32   4.89 +0.6435
+    p+e  33   4.96 +1.1100
+    p+e  34   5.08 +1.7790
+    p+e  35   5.24 +1.3304
+    p+e  36   5.37 +0.5134
+    p+e  37   5.52 +0.3368
+    p+e  38   5.83 +0.6254
+    p+e  39   5.97 +0.1751
+    p+e  40   6.16 +0.3793
+    p+e  41   6.16 +1.2153
+    p+e  42   6.29 +0.6531
+    p+e  43   6.44 +0.8741
+    p+e  44   6.60 +1.2026
+    p+e  45   6.93 +0.9608
+    p+e  46   7.20 +0.6201
+    p+e  47   7.25 +1.2560
+    p+e  48   7.25 +0.9075
+    p+e  49   7.34 +0.4696
+    p+e  50   7.74 +0.2876
+    p+e  51   7.76 +2.5092
+    p+e  52   8.10 +0.5360
+    p+e  53   8.19 +0.9882
+    p+e  54   8.19 +1.3819
+    p+e  55   8.49 +0.5764
+    p+e  56   8.69 +0.7971
+    p+e  57   8.88 +0.6819
+    p+e  58   9.09 +1.1676
+    p+e  59   9.14 +0.8605
+    p+e  60   9.37 +0.7616
+    p+e  61   9.38 +0.8597
+    p+e  62   9.72 -0.5288
+    p+e  63   9.92 +0.7644
+    p+e  64  10.33 +0.4565
+    p+e  65  11.15 +1.3818
+    p+e  66  12.12 +0.8293
+    p+e  67  15.06 +0.3604
+    p+e  68  16.34 +0.9440
+    p+e  69  18.17 +1.2132
+    p+e  70  18.89 +1.3718
+    p+e  71  19.61 +0.5045
+    p+e  72  21.78 -0.0433
+    p+e  73  21.84 +1.4433
+    p+e  74  23.55 +1.2320
+    p+e  75  24.66 +1.0153
+    p+e  76  24.70 +0.1486
+    p+e  77  25.37 +0.8273
+    p+e  78  28.17 +0.6834
+    p+e  79  29.88 +0.9148
+    p+e  80  30.39 +1.4260
+    p+e  81  31.43 +0.6642
+    p+e  82  31.77 +1.2947
+    p+e  83  34.14 +2.0365
+    p+e  84  34.99 -1.0689
+    p+e  85  36.41 +0.4719
+    p+e  86  39.13 -2.0227
+    p+e  87  39.61 +1.0497
+    p+e  88  41.29 +1.3337
+    p+e  89  41.37 +0.0581
+    p+e  90  45.21 +1.1538
+    p+e  91  45.85 +1.3382
+    p+e  92  45.98 +0.6067
+    p+e  93  47.59 +1.8118
+    p+e  94  48.49 -0.0797
+    p+e  95  48.90 +0.4935
+    p+e  96  53.43 +1.2716
+    p+e  97  54.24 +0.1381
+    p+e  98  54.77 +2.2216
+    p+e  99  54.84 +1.2704
+    p+e 100  56.48 +0.8041
+    p+e 101  59.21 +1.7973
+    p+e 102  59.72 +2.3023
+    p+e 103  59.75 +0.5374
+    p+e 104  60.46 +2.2475
+    p+e 105  61.36 +0.3531
+    p+e 106  64.71 +1.0144
+    p+e 107  64.82 +1.6138
+    p+e 108  65.61 +1.5482
+    p+e 109  65.75 +2.3264
+    p+e 110  68.25 +2.1788
+    p+e 111  68.87 +2.5515
+    p+e 112  72.33 +3.3450
+    p+e 113  75.16 +0.9914
+    p+e 114  75.30 -0.5800
+    p+e 115  75.67 +1.3944
+    p+e 116  75.83 +3.2036
+    p+e 117  76.19 -1.6510
+    p+e 118  77.95 +0.7673
+    p+e 119  79.75 +2.7784
+    p+e 120  80.92 +2.9797
+    p+e 121  82.08 +1.1067
+    p+e 122  82.44 +1.9704
+    p+e 123  83.89 +0.8367
+    p+e 124  85.33 +1.0732
+    p+e 125  86.56 +0.7042
+    p+e 126  86.85 +2.9339
+    p+e 127  89.27 +1.4423
+    γ     0   0.38 +0.2844   (partner p+e 0)
+    γ     1   0.41 -0.5496   (partner p+e 1)
+    γ     2   0.63 -0.0629   (partner p+e 2)
+    γ     3   0.64 +0.0614   (partner p+e 3)
+    γ     4   0.69 -0.1572   (partner p+e 4)
+    γ     5   0.87 +0.2551   (partner p+e 5)
+    γ     6   1.00 +1.0270   (partner p+e 6)
+    γ     7   1.38 -0.0095   (partner p+e 7)
+    γ     8   1.39 +0.1207   (partner p+e 8)
+    γ     9   1.41 -1.3813   (partner p+e 9)
+    γ    10   1.45 -1.4676   (partner p+e 10)
+    γ    11   1.54 -0.3249   (partner p+e 11)
+    γ    12   1.59 -0.4352   (partner p+e 12)
+    γ    13   1.87 +0.9876   (partner p+e 13)
+    γ    14   2.48 -0.3696   (partner p+e 14)
+    γ    15   2.48 +2.0044   (partner p+e 15)
+    γ    16   2.51 +0.1873   (partner p+e 16)
+    γ    17   2.69 +0.2544   (partner p+e 17)
+    γ    18   2.81 -0.1281   (partner p+e 18)
+    γ    19   2.94 +0.5141   (partner p+e 19)
+    γ    20   2.94 -0.6089   (partner p+e 20)
+    γ    21   3.01 +0.4399   (partner p+e 21)
+    γ    22   3.03 +0.6039   (partner p+e 22)
+    γ    23   3.14 +0.5867   (partner p+e 23)
+    γ    24   3.15 +0.3831   (partner p+e 24)
+    γ    25   3.19 -1.2183   (partner p+e 25)
+    γ    26   3.26 +0.5734   (partner p+e 26)
+    γ    27   3.91 -0.2928   (partner p+e 27)
+    γ    28   4.07 +1.0607   (partner p+e 28)
+    γ    29   4.48 -1.0119   (partner p+e 29)
+    γ    30   4.51 -0.6707   (partner p+e 30)
+    γ    31   4.65 -0.2875   (partner p+e 31)
+    γ    32   4.89 +1.0232   (partner p+e 32)
+    γ    33   4.96 -0.0057   (partner p+e 33)
+    γ    34   5.08 +0.4982   (partner p+e 34)
+    γ    35   5.24 -0.0451   (partner p+e 35)
+    γ    36   5.37 -0.1266   (partner p+e 36)
+    γ    37   5.52 -0.3317   (partner p+e 37)
+    γ    38   5.83 -0.9574   (partner p+e 38)
+    γ    39   5.97 +0.1870   (partner p+e 39)
+    γ    40   6.16 -0.0176   (partner p+e 40)
+    γ    41   6.16 -0.6639   (partner p+e 41)
+    γ    42   6.29 +0.7532   (partner p+e 42)
+    γ    43   6.44 -0.2198   (partner p+e 43)
+    γ    44   6.60 +0.9533   (partner p+e 44)
+    γ    45   6.93 +0.2557   (partner p+e 45)
+    γ    46   7.20 -0.5350   (partner p+e 46)
+    γ    47   7.25 -0.8201   (partner p+e 47)
+    γ    48   7.25 -0.2352   (partner p+e 48)
+    γ    49   7.34 +0.0139   (partner p+e 49)
+    γ    50   7.74 -0.0828   (partner p+e 50)
+    γ    51   7.76 +0.4939   (partner p+e 51)
+    γ    52   8.10 +0.2683   (partner p+e 52)
+    γ    53   8.19 +0.5766   (partner p+e 53)
+    γ    54   8.19 -0.1929   (partner p+e 54)
+    γ    55   8.49 -1.2882   (partner p+e 55)
+    γ    56   8.69 -0.1296   (partner p+e 56)
+    γ    57   8.88 -0.0597   (partner p+e 57)
+    γ    58   9.09 +0.5279   (partner p+e 58)
+    γ    59   9.14 -0.0648   (partner p+e 59)
+    γ    60   9.37 +0.3003   (partner p+e 60)
+    γ    61   9.38 +0.6281   (partner p+e 61)
+    γ    62   9.72 +0.0516   (partner p+e 62)
+    γ    63   9.92 -0.0523   (partner p+e 63)
+
+(b) example photon picked by eye (EX_PHOTON); rank cost 0.29 (minimum 0.16, photon 7)
+(b) example: p+e 33 (3D opening angle 5.0°, ΔL +1.110, rank 0.76 among co-linear) and its matched photon 33 (ΔL -0.006, rank 0.52); match SW1 0.95; deposits p+e 75.5 MeV, γ 71.9 MeV
+    p+e: best-of-64 SW1 under p+e 0.185, under γ 1.295; images from /n/home11/zimani/inference_loop/studies/results/pe_vs_photon_ematched/pe_sw_pe128_hpe and /n/home11/zimani/inference_loop/studies/results/pe_vs_photon_ematched/pe_sw_pe128_hg event_033/best_img.npy
+    γ: best-of-64 SW1 under p+e 0.783, under γ 0.778; images from /n/home11/zimani/inference_loop/studies/results/pe_vs_photon_ematched/pe_sw_g64_hpe and /n/home11/zimani/inference_loop/studies/results/pe_vs_photon_ematched/pe_sw_g64_hg event_033/best_img.npy
+
+(c) ROC, co-linear p+e vs matched γ (benchmarks from /n/home11/zimani/inference_loop/studies/study_plots/pe_vs_photon/dedx_ematched/dedx_benchmark_scores.npz; larger score calls p+e):
+    ΔL  AUC 0.842 [0.77, 0.91]; TPR at FPR ≤ 0.1: 0.53, at FPR ≤ 0.3: 0.89
+    V3  AUC 0.786 [0.70, 0.86]; TPR at FPR ≤ 0.1: 0.61, at FPR ≤ 0.3: 0.77
+    V1  AUC 0.938 [0.88, 0.98]; TPR at FPR ≤ 0.1: 0.89, at FPR ≤ 0.3: 0.98
+    V6  AUC 0.983 [0.96, 1.00]; TPR at FPR ≤ 0.1: 0.95, at FPR ≤ 0.3: 1.00
+    (benchmark AUCs as dedx_benchmark.txt; bootstrap here uses seed 0, so CIs can differ in the 2nd decimal)
+
+Outputs: /n/home11/zimani/inference_loop/paper/images/plot_pe_vs_photon_paper.pdf, /n/home11/zimani/inference_loop/paper_plots/pe_vs_photon/plot_pe_vs_photon_paper.png

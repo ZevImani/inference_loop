@@ -1,0 +1,21 @@
+Example events (datasets_paper.py). xy view top row, xz view bottom row; full 64x64 crops (3 mm pixels), drawn with x right and y (z) up.
+Color: LogNorm(0.005 MeV, 12.00 MeV), shared by all panels; zero pixels white. Largest pixel shown: 10.520 MeV.
+
+column       event       px       py       pz     |p|    KE/E  sum xy  sum xz lit xy lit xz  max xy  max xz
+proton          61   -277.0     89.5   -119.4   314.7    51.4   51.34   51.34     32     32   7.882   9.776
+proton         107   -348.1   -132.5     67.2   378.5    73.4   73.42   73.42     54     51   8.206  10.221
+proton          11    388.5    -81.8    182.4   436.9    96.7   96.69   96.69     77     83  10.140  10.520
+kinked         483    117.7    421.9    -46.2   440.5    98.2   98.21   98.23     80     64   8.367   7.498
+electron        23    -58.9    -41.8    -34.5    80.1    79.5   58.89   65.90    180    214   1.999   1.793
+photon          28     33.4     53.7     29.3    69.7    69.7   53.99   55.21    196    221   1.515   1.856
+
+(KE for p and e-, from |p| with m_p = 938.272, m_e = 0.511 MeV/c^2; photon E = |p|. Sums in MeV over pixels >= 0.005 MeV.)
+kinked event 483 (kinked512_info.npy): kink angle 74.4 deg, track length 25.5 px, frac1 0.40
+
+Sources:
+  proton     event  61: /n/holystore01/LABS/iaifi_lab/Users/zimani/datasets/edep_protons64_xy_xz/batch_0.npy, /n/holystore01/LABS/iaifi_lab/Users/zimani/datasets/edep_protons64_xy_xz/batch_xz_0.npy, /n/holystore01/LABS/iaifi_lab/Users/zimani/datasets/edep_protons64_xy_xz/batch_mom_0.npy
+  proton     event 107: /n/holystore01/LABS/iaifi_lab/Users/zimani/datasets/edep_protons64_xy_xz/batch_0.npy, /n/holystore01/LABS/iaifi_lab/Users/zimani/datasets/edep_protons64_xy_xz/batch_xz_0.npy, /n/holystore01/LABS/iaifi_lab/Users/zimani/datasets/edep_protons64_xy_xz/batch_mom_0.npy
+  proton     event  11: /n/holystore01/LABS/iaifi_lab/Users/zimani/datasets/edep_protons64_xy_xz/batch_0.npy, /n/holystore01/LABS/iaifi_lab/Users/zimani/datasets/edep_protons64_xy_xz/batch_xz_0.npy, /n/holystore01/LABS/iaifi_lab/Users/zimani/datasets/edep_protons64_xy_xz/batch_mom_0.npy
+  kinked     event 483: /n/home11/zimani/inference_loop/datasets/kinked_tracks/kinked_tracks/kinked512.npy, /n/home11/zimani/inference_loop/datasets/kinked_tracks/kinked_tracks/kinked512_xz.npy, /n/home11/zimani/inference_loop/datasets/kinked_tracks/kinked_tracks/kinked512_mom.npy, /n/home11/zimani/inference_loop/datasets/kinked_tracks/kinked_tracks/kinked512_info.npy
+  electron   event  23: /n/holystore01/LABS/iaifi_lab/Users/zimani/datasets/electrons64/val/batch_0.npy, /n/holystore01/LABS/iaifi_lab/Users/zimani/datasets/electrons64/val/batch_xz_0.npy, /n/holystore01/LABS/iaifi_lab/Users/zimani/datasets/electrons64/val/batch_mom_0.npy
+  photon     event  28: /n/holystore01/LABS/iaifi_lab/Users/zimani/datasets/photons64/val/batch_0.npy, /n/holystore01/LABS/iaifi_lab/Users/zimani/datasets/photons64/val/batch_xz_0.npy, /n/holystore01/LABS/iaifi_lab/Users/zimani/datasets/photons64/val/batch_mom_0.npy

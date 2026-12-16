@@ -1,0 +1,34 @@
+Energy-scale test for the reco ResNet dip bias (2026-12-14 20:11, job 2462777, 183 s)
+N 4096 val events, seed 0, chunk 128, checkpoint /n/holystore01/LABS/iaifi_lab/Users/zimani/ldm_ckpts/protons64_cLDM/epoch=000075.ckpt
+median gen/real total energy 0.9771 (used for gen_glob and real_down)
+regenerated vs cached ldm_fidelity.npz: max |Δ total energy| 39.7103 MeV, max |Δ reco| 141.078 MeV/c
+
+set        |p| bias med %  xy med  3D med  3D mean dip bias med
+real               -0.279    0.22    1.61     2.45        -0.52
+gen                -1.418    1.42    5.14     6.24        -4.64
+gen_sum            -0.278    1.44    3.00     3.99        -1.06
+gen_glob           -0.294    1.43    3.02     3.82        -0.96
+real_down          -1.431    0.23    4.16     5.32        -4.01
+
+paired vs real (mean ± SEM): 3D angle gap, dip shift
+
+  gen        3D +3.79 ± 0.08   dip -4.81 ± 0.09
+  gen_sum    3D +1.54 ± 0.07   dip -0.51 ± 0.08
+  gen_glob   3D +1.37 ± 0.06   dip -0.32 ± 0.08
+  real_down  3D +2.87 ± 0.06   dip -4.41 ± 0.05
+
+median dip bias (reco − true, deg) by true dip; n per bin
+  true dip      n       real        gen    gen_sum   gen_glob  real_down
+   0–10°      742      +1.36      -3.58      +0.70      +2.70      -4.13
+  10–20°      664      -1.90     -10.30      -2.92      -1.83     -10.60
+  20–30°      626      -1.38      -8.59      -2.14      -2.15      -7.77
+  30–45°      792      -0.65      -5.30      -1.44      -1.71      -3.97
+  45–90°     1272      -0.34      -2.28      -0.59      -0.84      -1.65
+
+paired 3D gap vs real (mean, deg) by true dip
+  true dip         gen    gen_sum   gen_glob  real_down
+   0–10°         +1.02      +1.16      +1.24      +0.71
+  10–20°         +6.76      +2.26      +1.38      +6.92
+  20–30°         +6.61      +1.78      +1.55      +5.42
+  30–45°         +4.34      +1.68      +1.55      +2.56
+  45–90°         +2.13      +1.18      +1.24      +0.97
