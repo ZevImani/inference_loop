@@ -330,10 +330,13 @@ def main():
     ap.add_argument('--ckpt', default=None, help='LDM checkpoint (default: models.<particle> in paths.yaml)')
     ap.add_argument('--tag', default=None, help='suffix for the output folder, e.g. the checkpoint epoch')
     ap.add_argument('--n_fidelity', type=int, default=512, help='events for part A')
-    ap.add_argument('--n_scan', type=int, default=16, help='events for part B')
+    ap.add_argument('--n_scan', type=int, default=16, help='events for part B; 0 skips parts B and C')
     ap.add_argument('--batch', type=int, default=32, help='inference-path samples per point (part B, C)')
     ap.add_argument('--chunk', type=int, default=128, help='full-DDIM batch size (part A)')
     ap.add_argument('--event_offset', type=int, default=0)
+    ap.add_argument('--save_images', action='store_true',
+                    help='also write every generated image and its momentum to ldm_images.npz, so more observables '
+                         'can be computed later without a GPU')
     args = ap.parse_args()
 
     particle = get_particle(args.particle)
@@ -374,12 +377,19 @@ def main():
 
     gen_imgs, o_real, o_gen, err_r, err_g = part_a(gen, particle, imgs[:args.n_fidelity],
                                                    moms[:args.n_fidelity], args.chunk, log)
-    scan, rot, _ = part_b(gen, particle, imgs[:args.n_scan], moms[:args.n_scan], args.batch, log)
-    part_c(gen, particle, imgs, moms, args.batch, log)
+    if args.save_images:   # before the other parts, so a later failure doesn't lose them
+        np.savez_compressed(os.path.join(out_dir, 'ldm_images.npz'), gen_imgs=gen_imgs.astype(np.float32),
+                            moms=moms[:args.n_fidelity], event_offset=args.event_offset, data_dir=data_dir,
+                            checkpoint=ckpt)
+    scan, rot = {}, {}
+    if args.n_scan > 0:
+        scan, rot, _ = part_b(gen, particle, imgs[:args.n_scan], moms[:args.n_scan], args.batch, log)
+        part_c(gen, particle, imgs, moms, args.batch, log)
 
     plot_samples(imgs, gen_imgs, moms, os.path.join(out_dir, 'plot_ldm_check_samples.png'))
     plot_observables(o_real, o_gen, err_r, err_g, particle, os.path.join(out_dir, 'plot_ldm_check_observables.png'))
-    plot_scan(scan, rot, particle, os.path.join(out_dir, 'plot_ldm_check_scan.png'))
+    if scan:
+        plot_scan(scan, rot, particle, os.path.join(out_dir, 'plot_ldm_check_scan.png'))
     np.savez(os.path.join(out_dir, 'ldm_check.npz'), moms=moms, gen_imgs=gen_imgs[:64],
              **{f'scan_{k}': v for k, v in scan.items()}, **{f'rot_{k}': v for k, v in rot.items()},
              err_real=err_r, err_gen=err_g)
