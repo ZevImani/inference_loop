@@ -1,0 +1,92 @@
+model_order_report.py  2026-12-13 18:18  root studies/results/model_order
+sets: p1 (256 events, hypotheses [1, 2]), p2 (256 events, hypotheses [1, 2]), p3 (128 events, hypotheses [1, 2])
+Using hypotheses 1..2 (fitted on every set). Calibrate on even events, test on odd.
+
+Fit loss / truth loss (median), hypothesis = true order (fresh samples):
+  p1-h1: suw1_l3_best 0.932  suw1_l3_mean 1.000  sw_best 1.095  sw_mean 1.034  suw1_l10_best 0.809  suw1_l10_mean 0.915
+  p2-h2: suw1_l3_best 2.591  suw1_l3_mean 1.696  sw_best 2.813  sw_mean 1.672  suw1_l10_best 2.573  suw1_l10_mean 1.942
+
+== score suw1_l3, best-of-B: thresholds log(L_n/L_n+1) [-0.383]; balanced accuracy calibration 0.992, test 0.995 ==
+  test confusion (rows true order, columns chosen 1 2)
+    true 1: [126, 2]   n=128
+    true 2: [0, 128]   n=128
+    true 3: [0, 64]   n=64
+    true 2, angle 0-5°: correct 1.00 (n=40)
+    true 2, angle 5-10°: correct 1.00 (n=40)
+    true 2, angle 10-30°: correct 1.00 (n=12)
+    true 2, angle 30-90°: correct 1.00 (n=36)
+    true 3, angle 0-5°: correct 1.00 (n=3)
+    true 3, angle 5-10°: correct 1.00 (n=13)
+    true 3, angle 10-30°: correct 1.00 (n=21)
+    true 3, angle 30-90°: correct 1.00 (n=27)
+
+== score suw1_l3, mean-of-B: thresholds log(L_n/L_n+1) [-0.262]; balanced accuracy calibration 0.984, test 0.987 ==
+  test confusion (rows true order, columns chosen 1 2)
+    true 1: [125, 3]   n=128
+    true 2: [0, 128]   n=128
+    true 3: [1, 63]   n=64
+    true 2, angle 0-5°: correct 1.00 (n=40)
+    true 2, angle 5-10°: correct 1.00 (n=40)
+    true 2, angle 10-30°: correct 1.00 (n=12)
+    true 2, angle 30-90°: correct 1.00 (n=36)
+    true 3, angle 0-5°: correct 1.00 (n=3)
+    true 3, angle 5-10°: correct 1.00 (n=13)
+    true 3, angle 10-30°: correct 0.95 (n=21)
+    true 3, angle 30-90°: correct 1.00 (n=27)
+
+== score sw, best-of-B: thresholds log(L_n/L_n+1) [-0.753]; balanced accuracy calibration 0.961, test 0.966 ==
+  test confusion (rows true order, columns chosen 1 2)
+    true 1: [124, 4]   n=128
+    true 2: [7, 121]   n=128
+    true 3: [1, 63]   n=64
+    true 2, angle 0-5°: correct 0.90 (n=40)
+    true 2, angle 5-10°: correct 0.93 (n=40)
+    true 2, angle 10-30°: correct 1.00 (n=12)
+    true 2, angle 30-90°: correct 1.00 (n=36)
+    true 3, angle 0-5°: correct 1.00 (n=3)
+    true 3, angle 5-10°: correct 1.00 (n=13)
+    true 3, angle 10-30°: correct 0.95 (n=21)
+    true 3, angle 30-90°: correct 1.00 (n=27)
+
+== score sw, mean-of-B: thresholds log(L_n/L_n+1) [-0.512]; balanced accuracy calibration 0.940, test 0.951 ==
+  test confusion (rows true order, columns chosen 1 2)
+    true 1: [118, 10]   n=128
+    true 2: [5, 123]   n=128
+    true 3: [2, 62]   n=64
+    true 2, angle 0-5°: correct 0.93 (n=40)
+    true 2, angle 5-10°: correct 0.95 (n=40)
+    true 2, angle 10-30°: correct 1.00 (n=12)
+    true 2, angle 30-90°: correct 1.00 (n=36)
+    true 3, angle 0-5°: correct 1.00 (n=3)
+    true 3, angle 5-10°: correct 1.00 (n=13)
+    true 3, angle 10-30°: correct 0.90 (n=21)
+    true 3, angle 30-90°: correct 1.00 (n=27)
+
+== score suw1_l10, best-of-B: thresholds log(L_n/L_n+1) [-0.283]; balanced accuracy calibration 0.992, test 0.995 ==
+  test confusion (rows true order, columns chosen 1 2)
+    true 1: [126, 2]   n=128
+    true 2: [0, 128]   n=128
+    true 3: [0, 64]   n=64
+    true 2, angle 0-5°: correct 1.00 (n=40)
+    true 2, angle 5-10°: correct 1.00 (n=40)
+    true 2, angle 10-30°: correct 1.00 (n=12)
+    true 2, angle 30-90°: correct 1.00 (n=36)
+    true 3, angle 0-5°: correct 1.00 (n=3)
+    true 3, angle 5-10°: correct 1.00 (n=13)
+    true 3, angle 10-30°: correct 1.00 (n=21)
+    true 3, angle 30-90°: correct 1.00 (n=27)
+
+== score suw1_l10, mean-of-B: thresholds log(L_n/L_n+1) [-0.182]; balanced accuracy calibration 0.992, test 0.997 ==
+  test confusion (rows true order, columns chosen 1 2)
+    true 1: [127, 1]   n=128
+    true 2: [0, 128]   n=128
+    true 3: [0, 64]   n=64
+    true 2, angle 0-5°: correct 1.00 (n=40)
+    true 2, angle 5-10°: correct 1.00 (n=40)
+    true 2, angle 10-30°: correct 1.00 (n=12)
+    true 2, angle 30-90°: correct 1.00 (n=36)
+    true 3, angle 0-5°: correct 1.00 (n=3)
+    true 3, angle 5-10°: correct 1.00 (n=13)
+    true 3, angle 10-30°: correct 1.00 (n=21)
+    true 3, angle 30-90°: correct 1.00 (n=27)
+

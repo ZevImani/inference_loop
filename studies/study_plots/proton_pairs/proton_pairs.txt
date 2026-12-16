@@ -1,4 +1,4 @@
-proton_pairs_report.py  2026-12-13 09:41
+proton_pairs_report.py  2026-12-15 13:14
 roots: studies/results/pp256; 256 pairs; 3D opening angle 0.23-89.9°, xy opening angle median 5.3°
 Metrics: tracks matched by permutation; pz folded; per event = mean over the two tracks.
 
@@ -55,6 +55,32 @@ Per run: mean ± SEM (median) per angle bin
     init 5-10°   n= 80  |Δp| MeV/c  197.4 ± 10.4 (179.6)  3D °   28.5 ±  1.9 ( 27.2)  xy °    7.9 ±  1.1 (  5.4)  worse-track 3D °   32.7 ±  2.4 ( 29.1)
     init 10-30°  n= 24  |Δp| MeV/c  190.6 ± 16.5 (195.6)  3D °   27.6 ±  3.1 ( 26.9)  xy °    4.4 ±  0.3 (  4.4)  worse-track 3D °   33.2 ±  3.5 ( 37.0)
     init 30-90°  n= 72  |Δp| MeV/c  180.0 ±  7.1 (180.5)  3D °   26.0 ±  1.3 ( 25.4)  xy °    3.8 ±  0.4 (  3.1)  worse-track 3D °   35.5 ±  1.6 ( 35.8)
+  pp-suw1_l3-s10_e04pt-seed0   (median 53 s/event)
+    fit  all     n=256  |Δp| MeV/c   71.4 ±  2.8 ( 62.7)  3D °   10.3 ±  0.4 (  9.0)  xy °    3.0 ±  0.3 (  1.8)  worse-track 3D °   13.9 ±  0.7 ( 11.9)
+    fit  0-2°    n= 32  |Δp| MeV/c   65.1 ±  7.0 ( 52.0)  3D °    9.5 ±  1.0 (  7.7)  xy °    2.5 ±  0.3 (  2.1)  worse-track 3D °   12.9 ±  1.4 ( 10.1)
+    fit  2-5°    n= 48  |Δp| MeV/c   65.1 ±  5.0 ( 58.0)  3D °    9.1 ±  0.7 (  8.2)  xy °    2.6 ±  0.4 (  1.9)  worse-track 3D °   12.3 ±  0.9 ( 11.1)
+    fit  5-10°   n= 80  |Δp| MeV/c   75.4 ±  6.3 ( 59.2)  3D °   10.7 ±  1.0 (  9.0)  xy °    3.9 ±  0.9 (  2.0)  worse-track 3D °   14.9 ±  1.7 ( 12.0)
+    fit  10-30°  n= 24  |Δp| MeV/c   65.5 ±  6.2 ( 60.3)  3D °    9.4 ±  0.9 (  9.0)  xy °    2.7 ±  0.5 (  1.8)  worse-track 3D °   14.1 ±  1.7 ( 11.6)
+    fit  30-90°  n= 72  |Δp| MeV/c   76.1 ±  4.9 ( 69.8)  3D °   11.1 ±  0.7 ( 10.5)  xy °    2.4 ±  0.5 (  1.3)  worse-track 3D °   14.4 ±  0.9 ( 13.5)
+    init all     n=256  |Δp| MeV/c  186.9 ±  5.0 (175.3)  3D °   26.9 ±  0.9 ( 25.0)  xy °    6.3 ±  0.4 (  5.3)  worse-track 3D °   32.1 ±  1.1 ( 29.8)
+    init 0-2°    n= 32  |Δp| MeV/c  184.5 ± 14.1 (163.2)  3D °   26.9 ±  2.6 ( 23.4)  xy °    8.1 ±  0.6 (  7.3)  worse-track 3D °   29.2 ±  2.5 ( 28.3)
+    init 2-5°    n= 48  |Δp| MeV/c  179.6 ± 11.8 (164.4)  3D °   25.2 ±  2.2 ( 22.2)  xy °    7.1 ±  0.5 (  6.6)  worse-track 3D °   27.3 ±  2.2 ( 24.0)
+    init 5-10°   n= 80  |Δp| MeV/c  197.4 ± 10.4 (179.6)  3D °   28.5 ±  1.9 ( 27.2)  xy °    7.9 ±  1.1 (  5.4)  worse-track 3D °   32.7 ±  2.4 ( 29.1)
+    init 10-30°  n= 24  |Δp| MeV/c  190.6 ± 16.5 (195.6)  3D °   27.6 ±  3.1 ( 26.9)  xy °    4.4 ±  0.3 (  4.4)  worse-track 3D °   33.2 ±  3.5 ( 37.0)
+    init 30-90°  n= 72  |Δp| MeV/c  180.0 ±  7.1 (180.5)  3D °   26.0 ±  1.3 ( 25.4)  xy °    3.8 ±  0.4 (  3.1)  worse-track 3D °   35.5 ±  1.6 ( 35.8)
+  pp-suw1_l3-s10_e04pt-seed1   (median 54 s/event)
+    fit  all     n=256  |Δp| MeV/c   71.6 ±  2.9 ( 60.8)  3D °   10.3 ±  0.4 (  8.7)  xy °    2.8 ±  0.3 (  1.7)  worse-track 3D °   14.4 ±  0.7 ( 12.6)
+    fit  0-2°    n= 32  |Δp| MeV/c   62.5 ±  7.3 ( 53.8)  3D °    9.1 ±  1.0 (  8.2)  xy °    2.3 ±  0.4 (  1.5)  worse-track 3D °   12.6 ±  1.5 ( 11.3)
+    fit  2-5°    n= 48  |Δp| MeV/c   66.4 ±  5.7 ( 55.8)  3D °    9.4 ±  0.8 (  8.3)  xy °    2.2 ±  0.2 (  1.8)  worse-track 3D °   13.7 ±  1.2 ( 12.6)
+    fit  5-10°   n= 80  |Δp| MeV/c   75.2 ±  6.4 ( 61.3)  3D °   10.6 ±  1.0 (  8.7)  xy °    3.7 ±  0.9 (  2.0)  worse-track 3D °   15.3 ±  1.8 ( 11.5)
+    fit  10-30°  n= 24  |Δp| MeV/c   69.7 ±  6.6 ( 69.0)  3D °    9.9 ±  1.0 ( 10.3)  xy °    2.7 ±  0.5 (  1.8)  worse-track 3D °   14.5 ±  1.3 ( 13.3)
+    fit  30-90°  n= 72  |Δp| MeV/c   75.7 ±  5.0 ( 68.0)  3D °   11.0 ±  0.7 (  9.6)  xy °    2.3 ±  0.5 (  1.4)  worse-track 3D °   14.7 ±  1.0 ( 14.1)
+    init all     n=256  |Δp| MeV/c  186.9 ±  5.0 (175.3)  3D °   26.9 ±  0.9 ( 25.0)  xy °    6.3 ±  0.4 (  5.3)  worse-track 3D °   32.1 ±  1.1 ( 29.8)
+    init 0-2°    n= 32  |Δp| MeV/c  184.5 ± 14.1 (163.2)  3D °   26.9 ±  2.6 ( 23.4)  xy °    8.1 ±  0.6 (  7.3)  worse-track 3D °   29.2 ±  2.5 ( 28.3)
+    init 2-5°    n= 48  |Δp| MeV/c  179.6 ± 11.8 (164.4)  3D °   25.2 ±  2.2 ( 22.2)  xy °    7.1 ±  0.5 (  6.6)  worse-track 3D °   27.3 ±  2.2 ( 24.0)
+    init 5-10°   n= 80  |Δp| MeV/c  197.4 ± 10.4 (179.6)  3D °   28.5 ±  1.9 ( 27.2)  xy °    7.9 ±  1.1 (  5.4)  worse-track 3D °   32.7 ±  2.4 ( 29.1)
+    init 10-30°  n= 24  |Δp| MeV/c  190.6 ± 16.5 (195.6)  3D °   27.6 ±  3.1 ( 26.9)  xy °    4.4 ±  0.3 (  4.4)  worse-track 3D °   33.2 ±  3.5 ( 37.0)
+    init 30-90°  n= 72  |Δp| MeV/c  180.0 ±  7.1 (180.5)  3D °   26.0 ±  1.3 ( 25.4)  xy °    3.8 ±  0.4 (  3.1)  worse-track 3D °   35.5 ±  1.6 ( 35.8)
 
 Paired pp-suw1_l3-none − pp-suw1_l3-s10_e04 (negative = pp-suw1_l3-none better), per seed and seed-averaged
   all     |Δp| MeV/c        s0  -17.1 ±  2.2 P 1.00   s1  -17.4 ±  2.2 P 1.00   avg  -17.3 ±  2.0 P 1.00
@@ -82,5 +108,32 @@ Paired pp-suw1_l3-none − pp-suw1_l3-s10_e04 (negative = pp-suw1_l3-none better
   30-90°  xy °              s0   -1.5 ±  0.3 P 1.00   s1   -1.4 ±  0.3 P 1.00   avg   -1.5 ±  0.3 P 1.00
   30-90°  worse-track 3D °  s0   -5.8 ±  1.0 P 1.00   s1   -5.5 ±  0.9 P 1.00   avg   -5.6 ±  0.8 P 1.00
 
+Paired pp-suw1_l3-s10_e04pt − pp-suw1_l3-s10_e04 (negative = pp-suw1_l3-s10_e04pt better), per seed and seed-averaged
+  all     |Δp| MeV/c        s0  -21.5 ±  2.5 P 1.00   s1  -19.7 ±  2.4 P 1.00   avg  -20.6 ±  2.2 P 1.00
+  all     3D °              s0   -2.9 ±  0.4 P 1.00   s1   -2.7 ±  0.4 P 1.00   avg   -2.8 ±  0.3 P 1.00
+  all     xy °              s0   -1.5 ±  0.2 P 1.00   s1   -1.7 ±  0.2 P 1.00   avg   -1.6 ±  0.2 P 1.00
+  all     worse-track 3D °  s0   -3.9 ±  0.5 P 1.00   s1   -3.4 ±  0.5 P 1.00   avg   -3.7 ±  0.5 P 1.00
+  0-2°    |Δp| MeV/c        s0  -15.0 ±  6.7 P 0.99   s1  -16.9 ±  7.1 P 0.99   avg  -15.9 ±  6.5 P 0.99
+  0-2°    3D °              s0   -1.7 ±  1.1 P 0.93   s1   -2.1 ±  1.2 P 0.96   avg   -1.9 ±  1.1 P 0.96
+  0-2°    xy °              s0   -0.9 ±  0.6 P 0.96   s1   -1.3 ±  0.6 P 0.99   avg   -1.1 ±  0.6 P 0.98
+  0-2°    worse-track 3D °  s0   -1.1 ±  1.1 P 0.84   s1   -1.6 ±  1.3 P 0.90   avg   -1.4 ±  1.1 P 0.89
+  2-5°    |Δp| MeV/c        s0  -16.0 ±  5.8 P 1.00   s1  -11.2 ±  5.8 P 0.97   avg  -13.6 ±  5.3 P 0.99
+  2-5°    3D °              s0   -2.3 ±  0.9 P 1.00   s1   -1.4 ±  0.9 P 0.94   avg   -1.9 ±  0.8 P 0.99
+  2-5°    xy °              s0   -1.2 ±  0.6 P 0.99   s1   -1.5 ±  0.6 P 1.00   avg   -1.3 ±  0.5 P 1.00
+  2-5°    worse-track 3D °  s0   -2.1 ±  1.2 P 0.96   s1   -0.4 ±  1.3 P 0.62   avg   -1.2 ±  1.1 P 0.88
+  5-10°   |Δp| MeV/c        s0  -21.2 ±  5.3 P 1.00   s1  -18.2 ±  4.7 P 1.00   avg  -19.7 ±  4.5 P 1.00
+  5-10°   3D °              s0   -2.9 ±  0.8 P 1.00   s1   -2.8 ±  0.7 P 1.00   avg   -2.8 ±  0.7 P 1.00
+  5-10°   xy °              s0   -1.9 ±  0.5 P 1.00   s1   -2.3 ±  0.5 P 1.00   avg   -2.1 ±  0.4 P 1.00
+  5-10°   worse-track 3D °  s0   -3.8 ±  1.1 P 1.00   s1   -3.5 ±  1.0 P 1.00   avg   -3.7 ±  0.9 P 1.00
+  10-30°  |Δp| MeV/c        s0  -24.7 ±  6.4 P 1.00   s1  -21.3 ±  6.8 P 1.00   avg  -23.0 ±  5.3 P 1.00
+  10-30°  3D °              s0   -3.2 ±  0.9 P 1.00   s1   -2.7 ±  0.9 P 1.00   avg   -3.0 ±  0.8 P 1.00
+  10-30°  xy °              s0   -1.6 ±  0.9 P 0.97   s1   -1.1 ±  0.6 P 0.97   avg   -1.3 ±  0.6 P 0.99
+  10-30°  worse-track 3D °  s0   -3.4 ±  1.4 P 0.99   s1   -3.5 ±  1.2 P 1.00   avg   -3.5 ±  1.1 P 1.00
+  30-90°  |Δp| MeV/c        s0  -27.4 ±  4.2 P 1.00   s1  -27.7 ±  3.7 P 1.00   avg  -27.6 ±  3.5 P 1.00
+  30-90°  3D °              s0   -3.8 ±  0.7 P 1.00   s1   -3.7 ±  0.6 P 1.00   avg   -3.8 ±  0.6 P 1.00
+  30-90°  xy °              s0   -1.5 ±  0.3 P 1.00   s1   -1.7 ±  0.3 P 1.00   avg   -1.6 ±  0.3 P 1.00
+  30-90°  worse-track 3D °  s0   -6.8 ±  1.0 P 1.00   s1   -6.2 ±  1.0 P 1.00   avg   -6.5 ±  0.9 P 1.00
+
 Seed agreement pp-suw1_l3-none: per-event |Δp| correlation seed 0 vs 1 r = 0.86
 Seed agreement pp-suw1_l3-s10_e04: per-event |Δp| correlation seed 0 vs 1 r = 0.87
+Seed agreement pp-suw1_l3-s10_e04pt: per-event |Δp| correlation seed 0 vs 1 r = 0.81
