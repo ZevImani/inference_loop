@@ -2,14 +2,24 @@
 
 Living goal tracker, maintained by `/infer-manage` (`.claude/skills/infer-manage/SKILL.md`) and `/infer-review`. Findings and numbers live in `docs/FINDINGS.md`, and the paper outline in `docs/PAPER.md`. This file tracks what's done, what's next, and what's blocked. Pillar numbers match the `docs/PAPER.md` sections.
 
-**Last pass:** 2026-11-29. Set up the roadmap and docs, restructured them around the user's paper plan (D1), and recorded D3, D5, D6 and D7. D2 is deferred and D4 is open. No code changes.
+**Last pass:** 2026-12-16. Goals (Zev): held-out renoising table, held-out electrons and photons, analysis that needs no GPU. Committed the paper figure scripts; resolution, bad-fit flag and xz-view check done; found that two-view fits of steep tracks get stuck; two submit scripts written; D9 decided. Previous pass: 2026-11-29 (set up the roadmap and docs).
 
 ## Critical path
-1. **Final proton config (P4)** → every proton result (P4–P7) is rerun on it.
-2. **Multi-particle code (P8)** is the largest engineering item. It can be built in parallel with the P4–P7 runs.
-3. **Photon LDM training** (outside this repo) blocks the photon parts of P2 and all of P9.
+Rewritten 2026-12-16. The earlier blockers (final proton config, multi-particle code, photon LDM) are done. What's left is mostly turning `[explore]` results into `[paper]` ones:
+1. **Renoising on vs off, held out, 2 seeds (P5):** Sec. V B still rests on tuning events and one seed.
+2. **Two-view hull guess (P7):** steep tracks get stuck and inflate the two-projection errors. Small code change, then rerun the dual arm.
+3. **Electrons and photons, held out, 2 seeds (P7b).**
+4. **Counting protons by shape alone (P9):** jobs 2925249 + 2925252, then decide on 3-track fits.
+5. **Draft text (`/paper`):** per-track renoising in the two-proton sections.
+
+**Don't change `protoninfer/`, `configs/` or `studies/common/` while jobs are queued:** they run the working tree as it is when each run starts.
 
 ## Running / waiting on
+- 2026-12-16: **two submit scripts ready, not submitted** (Zev). One GPU each, one after the other, next to the model-order jobs' 2 GPUs:
+  `sbatch studies/submit_scripts/submit_heldout_renoise.sh` (P5: no-renoising arm, 8 runs, ~12.0 h est. from measured times, `-t 14:00`);
+  `sbatch --dependency=afterany:<heldout_renoise job id> studies/submit_scripts/submit_heldout_em.sh` (P7b + P2: 18 e/γ runs and the generated-image dumps, ~15.5 h est., `-t 20:30`; the two-projection times are modeled at 2.0× single, and the length is set by the lib's time guard).
+  Not yet tested on a GPU: `ldm_check.py --save_images --n_scan 0` (the pre-step; if it fails, the fits still run). Owed after the first job: a paired none-vs-renoised report (`dual_vs_single_report.py` ignores the `-none-` tags). Then `/infer-review` each.
+- 2026-12-16 (later): 2925249 task 0 is running; task 1 and 2925252 are pending.
 - 2026-12-16: **proton_model_order_final submitted** (Zev): seed 0 **2925249**, seed 1 **2925252** (starts after seed 0). Per-track renoising, SUW₁ and SW₁ fits; 2 GPUs, ~7.3 h per seed est. (code at `abafc72`). Then `/infer-review` each. Question: do the SW₁ fits still tell 1 proton from ≥ 2 by shape alone?
 - 2026-12-16: **proton_model_order seed 1 2417124 finished and was reviewed** (2.5 h, all 6 runs, report; FINDINGS §5, §6). P9 phase 1 has both seeds. proton_pairs **2417123** (per-track seed 0, 3.9 h) finished 2026-12-15 and **was reviewed 2026-12-16** (FINDINGS §5, §6): all 6 `pp256` runs are done.
 - 2026-12-14: **both of last night's jobs were OOM-killed in part, and the finished parts are reviewed** (FINDINGS §5, §6). `--mem=4G` is too small for 2 runs per job: a run loading the LDM (3.1 GiB peak) next to a fitting one (~2.2 GiB) is killed. Both scripts now say `--mem=6G`. proton_pairs **2296816**: per-track seed 1 done (ties no renoise, beats shared-latent by 19.7 ± 2.4 MeV/c); seed 0 died at load. proton_model_order seed 1 **2296830**: only `p1-h2` fitted (plus the `p2-h2` link), both rescored; `p1-h1`, `p2-h1`, `p3-h2`, `p3-h1` died at load, so there's no report yet. **Resubmit (Zev; 3 GPUs total, independent):**
@@ -69,13 +79,14 @@ Living goal tracker, maintained by `/infer-manage` (`.claude/skills/infer-manage
   - calibrate `min_distance` for suw1, which inherits SW's uncalibrated 0.14. **2026-12-11: the replay on the joint study supports 0.14 for λ = 3** (val −1.9 ± 1.9, kinked +0.3 ± 0.5 MeV/c vs no early stop; ~28% fewer steps; FINDINGS §3). Once D2 is adopted, update the comment in `losses.py` from "Uncalibrated" to point at this. The `min_distance` comment in `default.yaml` ("others 0.05") also omits suw1 and sw_mass, which default to 0.14. Confirm 0.14 on the held-out runs (cut targets) before the paper quotes a speedup.
 - [ ] **Held-out headline:** the top 2–3 configs on unused events (val `event_offset ≥ 512`; kinked 256–511, though the kinked512 renoise sweeps saw those), 2 seeds, `min_distance=0`. Done = a `[paper]` table and recovered-vs-truth figures.
   - **2026-12-10: `suw1_l3-s10_e04` and `sw-s10_e04` done** as the single arm of dual_vs_single (job 1104297; FINDINGS §3): held-out val mean |Δp| 61.6 / 62.5 MeV/c vs 64.4 on the tuning events, so no selection-bias optimism. Per-run recovered-vs-truth plots are in each run's `summary/`. Left: decide whether a third config is needed (D2), and build the `[paper]` table.
-- [ ] Resolution vs KE and vs dip angle (from the headline runs; no new GPU time).
+- [x] Resolution vs KE and vs dip angle (2026-12-16, `proton_resolution_report.py`; FINDINGS §3): flat in KE; one view is worst for in-plane tracks.
 - [x] Baselines on the same events: hull init and reco ResNet (`run_reco_val.py`). Answers the old TODO question about NPML (D4). **Done 2026-12-13 (job 2145433; FINDINGS §3):** fit − hull val |Δp| −158 ± 7 MeV/c; **fit − reco +44.8 ± 4.5 (val), +32.0 ± 2.6 (kinked)**: the ResNet wins on single protons (val 17 vs 62 MeV/c). Paper framing decision → D4.
   - **2026-12-13: `studies/study_scripts/baselines_report.py` written** (ran in job 2145433; CPU node, minutes; no new inference: the hull guess is each held-out fit's step 0, and the ResNet v4 runs on the same events). Paired fit − hull and fit − reco, per seed and averaged, pz folded. Tested on the login node without the ResNet: it reproduces FINDINGS §3 (val 61.6 / 62.5 MeV/c); hull val |Δp|/|p| 0.57 → fit 0.16 (paired −0.41 ± 0.02). Owed: run it on a CPU node → `studies/study_plots/baselines/`, then FINDINGS §3.
 - [ ] Robustness to the start for protons: angle/|p| jitter and random init (mirrors the electron weak-init study).
 - [ ] `use_pmag`: val −13 MeV but kinked +25. Drop it, or improve the proton |p| guess (it starts 24% low, with 75% of tracks on the bound).
 
 ### P5: Renoising and kinked events
+- [ ] **Held-out renoising on vs off, 2 seeds** (goal of 2026-12-16): `single-{suw1_l3,sw}-none-seed{0,1}` in `heldout_val256` and `heldout_kinked256`, paired with the finished `s10_e04` runs. Script `studies/submit_scripts/submit_heldout_renoise.sh`. Then the paired report, FINDINGS §3 and `tab:renoise`.
 - [ ] **Renoise-level figure, val vs kinked**, from the joint study plus the held-out runs: |Δp| and s/event vs end fraction, and none vs step.
 - [ ] **Mechanism figure:** kinked example events, generated image over the steps, from pure noise vs renoised. Backfill `rare_tail_events/` first and reuse its plots if they're current.
 - [ ] Tie this to the P2 tail-rate measurement ("the LDM seldom draws kinks from noise"). **2026-12-13:** the LDM's kink rate matches real (FINDINGS §7), so phrase it as rarity: ~1% of pure-noise samples kink at all, and fewer have the target's kink.
@@ -90,10 +101,15 @@ Living goal tracker, maintained by `/infer-manage` (`.claude/skills/infer-manage
   - **2026-12-16: seed 0 done (job 2417123), two seeds.** pt − shared |Δp| −20.6 ± 2.2 MeV/c; **pt − none −3.3 ± 1.2** (4%, from |pz|), at a modeled ~0.72× the cost.
 - [x] **Decided 2026-12-16 (Zev): multi-proton fits use renoising**, since it is the default for protons. This replaces the 2026-12-14 choice of no renoising. Use one latent per track (`per_track_latent: true`): it beats no renoising by 3.3 ± 1.2 MeV/c per track, while the shared latent is 17.3 ± 2.0 worse than none.
   - [x] 2026-12-16: `per_track_latent: true` is now the default (`default.yaml`, `config.py`, `optimize.py`, README), and the shared-latent arms of `submit_proton_pairs.sh` and `submit_proton_model_order.sh` set it to false explicitly. Checked: the configs load with the new default. Committed as `341c394`.
-  - [ ] Paper: IV C, V D, V E and `fig:multi` still say or show "without renoising" as the headline (`/paper`).
+  - [ ] Paper: IV C, V D, V E and `fig:multi` still say or show "without renoising" as the headline (`/paper`). Passages found 2026-12-16 (line numbers of the 2026-12-14 `main.tex`):
+    - IV C, l. 595: "so fits to several protons run without renoising"; `\clnote` l. 600: "tie no renoising on one seed ... the paper's two-proton fits use none".
+    - V D, l. 733: "starting from the two-track hull guess, without renoising"; l. 735: the 75 / 73 / 78 MeV/c headline is the no-renoising arm; l. 737: "on one seed, such fits tie those without" (two seeds now: −3.3 ± 1.2); `\clnote` l. 740: "seed 0 is pending", and the 2026-12-14 decision it quotes was replaced.
+    - `fig:multi` caption, l. 745: describes the no-renoising and shared-latent arms only; the figure now draws the per-track arm.
+    - V E `\clnote`, l. 760: "seed 1 is pending" (done), and the fits use the shared latent until jobs 2925249 + 2925252 are in.
 - [x] Commit the `per_track_latent` switch (`341c394`, 2026-12-16).
 
 ### P7: Dual projection gets pz
+- [ ] **Two-view hull guess (found 2026-12-16; FINDINGS §5).** The hull guess uses only xy, so tracks along z start 67° off and 41% of their two-view fits end > 10° off (3% for the mirror-image tracks along y). Give dual proton fits a guess from both views, as `vertex_initial_guess` does, make it an option so the finished runs stay reproducible, check the start errors on the login node, then rerun the 4 SUW₁ dual runs. **Code change: wait until 2925249, 2925252 and the two held-out scripts have finished.** Needs Zev's OK.
 - [x] **Proton two-projection study (paper V A; self-contained task, open for any session, added 2026-12-10).** **Done 2026-12-10 (jobs 892386 + 1104297; FINDINGS §5; `studies/study_plots/dual_proton/`).** Still owed from it: the xz-width caveat probe (below) and the `/paper` handoff for V A and `tab:single`. The draft's Single Proton section has a *Two projections* paragraph with no numbers, and `tab:single` should gain two-projection columns (paper/notes/DRAFT.md issue 21; docs/PAPER.md §7). No current-code result exists: `dual_proj128_default`, `dual_val128_threshold` and `dual_kinked64_*` are pre-refactor and on the FINDINGS backfill list (use them only as a sanity comparison).
   - **Question:** on the same events, how much does adding the xz view improve the proton fit over the xy view alone, and does it get the sign of pz right?
   - **Events (checked 2026-12-10):** `edep_protons64_xy_xz` (study `dual_proj`, `paths.datasets.dual_proj`) has 121 batches × 128 = 15 488 events, and its `batch_N` xy images and `batch_mom_N` are **bit-identical** to `edep_protons64_v2/edep_val` (study `val`) for batches 0–7 (events 0–1023). So `val` and `dual_proj` at the same `event_offset` are the same events and pair directly. Use held-out val `event_offset=512 n_events=256` (as the P4 headline). Kinked: `kinked` / `dual_kinked` share `kinked512{,_xz,_mom}.npy`; use events 256–511 (`event_offset=256 n_events=256`; the kinked512 renoise sweeps saw them, so say so).
@@ -105,7 +121,7 @@ Living goal tracker, maintained by `/infer-manage` (`.claude/skills/infer-manage
   - **2026-12-10: singles resubmitted (job 1104297). Report script written:** `studies/study_scripts/dual_vs_single_report.py` (login node, ~7 s). It skips unfinished runs, asserts every run has the same truth momenta (the pairing), lists any inference-config difference between arms, and reports per run, pz sign by |pz| bin, paired dual − single and suw1 − sw (per seed and seed average, ± SEM, bootstrap P(better); unfolded rows too for dual vs dual), and seed agreement. Tested on the 8 duals (it reproduces the FINDINGS §5 dual numbers) and with stand-in single runs. **When 1104297 ends:** `python studies/study_scripts/dual_vs_single_report.py studies/results/heldout_val256 studies/results/heldout_kinked256` → `studies/study_plots/dual_proton/`, then `/infer-review`.
   - **2026-12-10: job 1104297 finished the 8 singles; report run** (`studies/study_plots/dual_proton/dual_vs_single.txt`). Paired dual − single, suw1 λ3, folded: val |Δp| −32.9 ± 4.2 MeV/c, 3D −5.5 ± 0.8°; kinked −32.5 ± 3.0, −4.6 ± 0.5°. The pz sign is right 97–100% of the time. The energy term matters only for a single view (single-view SW flattens steep tracks into the plane). FINDINGS §5.
   - [ ] **Hand to a `/paper` session:** numbers for V A's *Two projections* paragraph and two-projection columns in `tab:single` (DRAFT issue 21).
-  - [ ] **Caveat to check and state:** the simulated diffusion width depends on the depth coordinate, which differs between the xy and xz views (DRAFT issue 8), so the xz ↔ (px, pz, py) equivalence the fit assumes is approximate. A cheap probe: compare the xz images' track-width distribution with the xy images' at matched angles.
+  - [x] **(Checked 2026-12-16: the xy and xz images are equivalent at matched angles, width difference 0.003 ± 0.007 px; FINDINGS §5, `xz_view_check.py`. DRAFT issue 8 can be closed.)** Caveat to check and state: the simulated diffusion width depends on the depth coordinate, which differs between the xy and xz views (DRAFT issue 8), so the xz ↔ (px, pz, py) equivalence the fit assumes is approximate. A cheap probe: compare the xz images' track-width distribution with the xy images' at matched angles.
   - **Done when:** a FINDINGS §5 entry (date, job ID, results roots, report path; `[paper]` candidate if held out with 2 seeds), PAPER.md §7 status updated, this item ticked, and the numbers handed to a `/paper` session for V A and `tab:single`.
 - [ ] Electron two-projection fit on the current code (`-c electron_dual`; only the 2026-11-04 first tests exist), for paper V D.
 ### P8: Proton + electron events (TBD; needs code)
@@ -167,14 +183,14 @@ Living goal tracker, maintained by `/infer-manage` (`.claude/skills/infer-manage
 
 ### P10: Cost, limitations, extras
 - [ ] Remeasure s/step and memory on the final config, and vs the number of tracks / generators.
-- [ ] Goodness-of-fit as a failure flag: does the final loss (or the spread over restarts) predict |Δp|?
+- [x] Goodness-of-fit as a failure flag (2026-12-16; FINDINGS §3): yes for protons. Final loss AUC 0.87–0.88 (two projections), 0.67–0.75 (one view); the spread over two seeds is weaker. Keeping the lower loss of two restarts gains 2–4 MeV/c.
 - [ ] Optional: cross-simulator check on PILArNet (`datasets/pilarnet_hdf5`).
 
 ### P7b: Single electrons and photons (D3: own subsection)
 - [ ] **Loss at truth vs loss at the fit.** This is the study that justifies the user's claim that, for electrons, the right momentum does not give the lowest-EMD image.
   - **2026-12-09 (job 827103, FINDINGS §4): truth / init / fit rescoring done for e and γ** (`paper_plots/loss_at_truth/`). Electrons: confirmed (suw1 fit < truth in 71%, log ratio −0.19 ± 0.03; SW1 −0.10 ± 0.03). Photons: no (the loss is flat across truth, init and fit). Still owed: the |p| scan at the true direction, and the proton control.
   - **2026-12-09 (job 837857):** proper scoring rule (`es_sw`, `es_suw1`) tested by rescoring: it doesn't put the truth ahead (electron es_suw1 fit vs truth −0.27 ± 0.04). Reframed: "fit < truth" is expected of any fit; the claim to make is "init ≈ truth under the loss". edep-sim benchmark (job 830189): the vertex guess is at the shower-randomness floor, and LDM samples are 4–9% less spread than Geant4. Geant4 truth/init/fit oracle **done** (2026-12-10, jobs 847084 + 861783, FINDINGS §4): Geant4 also ties init and truth and also prefers the fit's momenta (electron suw1 −0.24 ± 0.04), so the limit is the information the image loss extracts from one shower, not the LDM.
-  - [ ] **Decision for Zev (D9):** for e/γ, (a) report the information limit and frame inference as recovery from weak starts + hypothesis testing, and/or (b) try a guess-anchored fit (prior on p from the vertex-guess resolution) and/or a near-vertex-weighted loss. The |p| scan and the proton control are less urgent now.
+  - [x] **Decided 2026-12-16 (D9, Zev): option (a), report the limit.** For e/γ, (a) report the information limit and frame inference as recovery from weak starts + hypothesis testing, and/or (b) try a guess-anchored fit (prior on p from the vertex-guess resolution) and/or a near-vertex-weighted loss. The |p| scan and the proton control are less urgent now.
   - Score every event's loss with fresh LDM samples (same B, same seed) at three momenta: the true momentum, the initial guess, and the final fit.
   - Also scan |p|/|p_true| ∈ [0.5, 1.5] at the true direction.
   - If loss(fit) < loss(truth) in most electron events, and the scan's minimum sits away from 1, the optimizer is doing its job and the objective is what's biased. The bias lives in the LDM and loss, not in the inference.
@@ -182,6 +198,7 @@ Living goal tracker, maintained by `/infer-manage` (`.claude/skills/infer-manage
   - Existing hint (2026-11-04): best-of-32 SW1 at the true |p| has median 0.98, vs 0.78 at 1.3×|p|.
   - Code needed: an `init.method: truth` diagnostic, or `initial_momenta` passed in from a file, used with `init_only=true`. The |p| scan can reuse `init.fixed_pmag` / `pmag_scale` with `init_only`.
   - Candidate cause to check: showers above ~50 MeV leave the 19.2 cm crop.
+- [ ] **Held-out e/γ runs, 2 seeds** (goal of 2026-12-16): val batches 50–51 (`event_offset=6400`, 256 events, unused so far). Vertex start, weak starts (30° rotation, random) and two projections, roots `heldout_electron256/`, `heldout_photon256/`. Script `studies/submit_scripts/submit_heldout_em.sh`, which first writes generated images for the P2 fidelity observables (`ldm_check.py --save_images`).
 - [ ] Constant renoise hadn't plateaued at 0.5. A short const 0.6–0.8 scan would settle it.
 - [x] Photon inference code (2026-12-01): `particle: photon` (`particles.py`, `particles/photon.yaml`), studies `photon_val` / `photon_dual`, `models.photon` + `datasets.photon_val` in `paths.yaml`, and a calibrated vertex guess (FINDINGS §2). Also `studies/study_scripts/ldm_check.py` (any particle) and `submit_photon_first.sh`. `tuning_report.py` reports photons with and without the near-empty events.
 - [ ] **Photons, once the LDM finishes** (in order):
@@ -227,6 +244,7 @@ Living goal tracker, maintained by `/infer-manage` (`.claude/skills/infer-manage
   - **2026-12-02 (D8)** Photon scattering type (Compton / pair / photoelectric): **keep the photon LDM conditioned on momentum only.** The type is an outcome of the physics rather than a property of the photon, so the unlabelled model is the right likelihood for fitting p. Types are not conditioned on and get no separate LDMs. The labels are used for diagnostics only: the old ROOT files are gone, so the user is generating a new labelled photon val set. Revisit type conditioning (with label dropout) only if the per-type checks show the LDM mis-modelling one type, or if identifying the type becomes a P9 result.
   - **2026-12-14 (D4, Zev) Framing vs baselines:** "The point of this paper is proof of principle of these new techniques. For these single particles (protons, electrons, photons) they are fairly simple objects so simple regression tools are better, but we think LDM inference can scale to more complicated settings." The paper shows the hull and the reco ResNet as baselines and states that the ResNet wins on single protons; the case rests on composition (multi-particle images) and hypothesis comparison (1e1p vs γ, co-linear protons, counting). Also decided: multi-track proton fits run **without warm starts** (*replaced 2026-12-16: they use per-track renoising*); the 1p1e vs photon result stays (improve it); two-track events are explained in the Inference section; model order and particle type are Results; single e/γ come right after the proton results.
   - **2026-11-29 (D7)** One loss for all particles; it follows from D6. The shared λ still has to be chosen (P8): protons prefer λ=3 (λ=10 ties on val but is −14 MeV worse on kinked), electrons prefer λ=10.
+  - **2026-12-16 (D9, Zev) Electrons and photons: report the limit.** One shower image carries little more momentum information than the vertex guess; the fit recovers from weak starts. No anchored fit or vertex-weighted loss for this paper.
 - **Needed (user):**
   - ~~**D2 Final proton config**~~ **Made 2026-12-13 (Zev): `suw1_l3-s10_e04`.** Previously deferred (user, 2026-11-29: "momentum worse than the initial guess"). That symptom is electron-only. On protons, `suw1_l3-s10_e04` takes |Δp|/|p| from 0.52 (init) to 0.12 on val and from 0.41 to 0.15 on kinked, and the 3D angle from 31° to 6.5° on val (FINDINGS §3). Revisit once the electron loss-at-truth study is in, if it changes the loss choice through D7.
   - ~~**D4 Baselines**~~ **Made 2026-12-14 (Zev), see above.** What to compare the inference against, so a reader can judge whether its accuracy is good. Candidates:
@@ -243,7 +261,7 @@ Living goal tracker, maintained by `/infer-manage` (`.claude/skills/infer-manage
 - [ ] `submit_renoise_mps_benchmark.sh` (MPS) was never run.
 
 ## Housekeeping
-- [ ] **About a month of work is uncommitted** (last commit 34cd1de, 2026-10-27; mixed staged and unstaged changes). Commit it before the P8 code work starts.
+- [x] Commit the backlog (done by 2026-12-16; the paper figure scripts went in as `f5a5c92`, `0e34120`).
 - [ ] README layout table: `pz_degeneracy/`, `mcmc_inference/` and `loss_surface_probes/` have moved.
 - [ ] Retire the root `TODO` (Oct 2026). Its live items are in P5 and P7.
 - [ ] `studies/study_scripts/compare_options.py` docstring (lines 20–21) still shows the old `studies/options_study/` path.

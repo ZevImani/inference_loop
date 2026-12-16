@@ -51,7 +51,7 @@ Use the same evaluation as the first paper (SSNet, FID, charge, length and width
 |---|---|---|---|
 | Config selection: loss × renoise jointly on val + kinked, one config for both | Heatmap, Pareto | `studies/study_scripts/joint_proton_report.py` | ~ (all 26 runs done 2026-12-11, job 1259631; best-of-grid on tuning events) |
 | **Headline**: recovered vs truth, residuals (px, py, \|pz\|, \|p\|, angle) on held-out val, final config, 2 seeds | Scatter + residuals + numbers table | `studies/common/summary.py` | ✗ |
-| [added] Resolution vs KE and vs dip angle (large \|pz\| means a short projected track) | Binned resolution curves | ✗ | ✗ |
+| [added] Resolution vs KE and vs dip angle (large \|pz\| means a short projected track) | Binned resolution curves | `studies/study_scripts/proton_resolution_report.py` | ✓ data (2026-12-16, held out, 2 seeds, FINDINGS §3: flat in KE; one view is worst in plane, not at steep dips). Paper figure not made |
 | [added] Baselines on the same events: initial guess and reco ResNet (direct regression) | Table | `studies/study_scripts/baselines_report.py` → `studies/study_plots/baselines/` | ✓ data (2026-12-13, job 2145433, held out, 2 seeds, FINDINGS §3: fit − reco +44.8 ± 4.5 MeV/c val, +32.0 ± 2.6 kinked; fit − hull −158 ± 7 val). Framing open (ROADMAP D4) |
 | [added] Robustness to the start: random / perturbed initial guesses converge | Figure | `init.*_jitter`, `random_frac` options exist | ✗ for protons (done for electrons) |
 | pz degeneracy of one view: loss valley in pz, sign unidentifiable (sets up §7) | Loss surface | `paper_plots/pz_degeneracy/pz_loss_surface/` | ~ |
@@ -78,6 +78,7 @@ Use the same evaluation as the first paper (SSNet, FID, charge, length and width
 |---|---|---|---|
 | A single view gets |pz| at best (from energy, through the unbalanced loss), never its sign. Fitting xy + xz together gets the full 3D momentum | 3D residuals, sign accuracy, 3D angle | `dual_*` studies, `edep_protons64_xy_xz` | ✓ data on current code (2026-12-10, FINDINGS §5: single-view SW flattens steep tracks, with |pz|/|p| 0.47 low for |pz|/|p| ≥ 0.5; suw1 within 2%; dual unbiased in every bin) |
 | **Dual (SW or suw1) vs single-view suw1 on the same events**: compare on |pz| error (fair to single view) and on signed pz / 3D angle | Paired table | `submit_dual_vs_single.sh` (`heldout_val256/`, `heldout_kinked256/`); report `dual_vs_single_report.py` → `studies/study_plots/dual_proton/` | ✓ data (2026-12-10, jobs 892386 + 1104297, held out, 2 seeds, FINDINGS §5: suw1 dual − single |Δp| −32.9 ± 4.2 val / −32.5 ± 3.0 kinked, pz sign 100% val / 97–98% kinked). Paper figure (`paper_plots/`) and `tab:single` columns owed |
+| [added] **Two-projection fits of steep tracks get stuck** because the hull guess sees only xy (2026-12-16, FINDINGS §5): 41% of val tracks along z end > 10° off, against 3% along y. A two-view hull guess should improve the headline (mean 29.1 → ~20 MeV/c if steep tracks fit like the rest) | Rerun of the dual arm | needs a change in `initial_guess.py` | ✗ |
 | Dual on kinked | Same | `submit_dual_vs_single.sh` (`heldout_kinked256/`) | ✓ data (2026-12-10, same jobs; events seen by the kinked512 sweeps) |
 
 ## 7b. Single electrons and photons (D3)
@@ -106,7 +107,7 @@ Needs new code (see ROADMAP pillar 7): one generator per track, per-track partic
 ## 10. Cost, limitations, outlook
 - Cost: s/event, GPU memory, packing throughput, scaling with the number of tracks (`paper_plots/timing_tests/`, `memory_tests/`; remeasure on the final config).
 - Limitations: KE projection, and extrapolation outside the training range; electron |p| weakly constrained; selection bias in tuning (handled by held-out runs); simulation only.
-- [added] Uncertainty: the method gives point estimates. At minimum, show whether the final loss or the spread over restarts flags bad fits. Note that for electrons, SW and momentum error were weakly anti-correlated across runs.
+- [added] Uncertainty: the method gives point estimates. **2026-12-16: the final loss flags bad proton fits** (AUC 0.87–0.88 with two projections, 0.67–0.75 with one; FINDINGS §3); the spread over two restarts is weaker. Add it to the single-proton results or the discussion. Note that for electrons, SW and momentum error were weakly anti-correlated across runs.
 - Outlook: [added] cross-simulator test on PILArNet (`datasets/pilarnet_hdf5` exists), real data, more particle types, posterior sampling.
 
 ## Figure conventions for the paper
