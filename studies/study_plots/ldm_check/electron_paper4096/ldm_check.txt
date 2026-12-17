@@ -1,0 +1,21 @@
+LDM check: electron  (2026-12-17 02:23)
+config     /n/home11/zimani/inference_loop/latent-diffusion/configs/latent-diffusion/electrons64-ldm-kl.yaml
+checkpoint /n/holystore01/LABS/iaifi_lab/Users/zimani/ldm_ckpts/electrons64_cLDM/checkpoints/epoch=000150.ckpt  (modified Tue Nov  3 07:44:54 2026)
+mom_scale 100.0, pixel cut 0.005 MeV, mass 0.51099895
+training data module ldm.data.protons64.electrons64Train, params {'in_memory': True} (mom_scale must equal the module's; class default if not listed)
+data /n/holystore01/LABS/iaifi_lab/Users/zimani/datasets/electrons64/val, event_offset 0
+
+A. Fidelity at matched momenta: 4096 events, one full-DDIM sample each (50 steps, 73 s)
+   observable                            real median  gen median  gen/real    KS D      KS p
+   deposited fraction  Σ/|p|                   0.611       0.617     1.010   0.061   4.1e-07
+   lit pixels (> 0)                          110.000     133.000     1.209   0.275  7.8e-137
+   extent (px, > 0.05 MeV)                    32.901      32.381     0.984   0.044    0.0008
+   energy within 2 px of centre (MeV)          1.424       1.448     1.017   0.063   1.5e-07
+   near-empty (Σ < 0.1|p|): real 0.3%, generated 0.1%
+   event-matched corr of deposited fraction (real vs gen at the same p): 0.608
+     |p|   0–40 : Σ/|p| real 0.879, gen 0.855 (1326 events)
+     |p|  40–70 : Σ/|p| real 0.573, gen 0.593 (1402 events)
+     |p|  70–999: Σ/|p| real 0.398, gen 0.410 (1368 events)
+   initial-guess xy direction error (median / 68% / <15°): real 1.01° / 1.79° / 95.5%; generated 1.61° / 2.52° / 95.9%
+   (generated ≈ real means the LDM puts the shower where the momentum points)
+
