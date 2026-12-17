@@ -1,0 +1,183 @@
+Renoising (step 1.0 -> 0.4) vs none, single-view proton fits, held-out events, 2 seeds. See the script docstring for definitions.
+
+══ val: heldout_val256 (256 events) ══
+Pairing checks:
+  suw1_l3  seed 0: max start difference 0 MeV/c; first update identical (< 0.01 MeV/c) in 100.0% of events, max difference 0; other config differences: none
+  suw1_l3  seed 1: max start difference 0 MeV/c; first update identical (< 0.01 MeV/c) in 100.0% of events, max difference 0; other config differences: none
+  sw       seed 0: max start difference 0 MeV/c; first update identical (< 0.01 MeV/c) in 100.0% of events, max difference 0; other config differences: none
+  sw       seed 1: max start difference 0 MeV/c; first update identical (< 0.01 MeV/c) in 100.0% of events, max difference 0; other config differences: none
+
+Per run (pz folded; |p| bias = median; mean ± SEM):
+run                              mean|Δp|  med|Δp|        mean3D  med3D  med xy med|pz|e  |p|bias steps  s/ev
+suw1_l3-none-seed0           69.2 ±  4.8      42.3  10.71 ±0.87°  6.29°   1.56°     36.2    -0.1%  39.0  84.6
+suw1_l3-none-seed1           69.7 ±  4.9      41.8  10.78 ±0.88°  6.41°   1.51°     35.5    -0.0%  39.0  83.9
+suw1_l3-s10_e04-seed0        61.6 ±  4.6      37.1   9.60 ±0.84°  5.37°   1.21°     29.6    +0.4%  39.0  58.0
+suw1_l3-s10_e04-seed1        62.5 ±  4.7      35.5   9.77 ±0.86°  5.51°   1.29°     29.5    +0.4%  39.0  58.0
+sw-none-seed0               147.9 ±  7.0     115.6  23.67 ±1.20° 18.36°   1.37°    108.6    -4.5%  39.0  83.9
+sw-none-seed1               146.5 ±  7.0     119.7  23.44 ±1.20° 17.98°   1.33°    112.4    -4.1%  39.0  83.5
+sw-s10_e04-seed0            145.0 ±  7.0     112.1  23.17 ±1.20° 17.87°   1.13°    106.7    -4.0%  39.0  57.2
+sw-s10_e04-seed1            143.6 ±  6.9     116.8  22.99 ±1.20° 18.05°   1.19°    112.5    -4.1%  39.0  56.9
+
+Table (seed average: mean |Δp| ± SEM over events; median 3D of the per-event seed average, and mean of the two per-seed medians):
+  suw1_l3  no renoising  |Δp|   69.5 ± 4.8   3D  6.38° /  6.35°   84 s/event
+  suw1_l3  renoising     |Δp|   62.0 ± 4.6   3D  5.67° /  5.44°   58 s/event
+  sw       no renoising  |Δp|  147.2 ± 7.0   3D 18.03° / 18.17°   84 s/event
+  sw       renoising     |Δp|  144.3 ± 6.9   3D 17.86° / 17.96°   57 s/event
+
+Paired Δ = renoising − none (negative = renoising better):
+loss              metric          seed 0          seed 1        seed avg      P better in   med Δ  trim Δ
+suw1_l3       |Δp| MeV/c    -7.58 ± 2.63    -7.30 ± 2.27    -7.44 ± 2.15  1.000       52%   -1.55   -6.15
+suw1_l3             3D °    -1.11 ± 0.38    -1.01 ± 0.33    -1.06 ± 0.31  1.000       54%   -0.28   -0.88
+suw1_l3   |pz| err MeV/c    -6.79 ± 2.59    -6.73 ± 2.22    -6.76 ± 2.14  0.999       50%   -0.09   -5.57
+suw1_l3    |Δp_xy| MeV/c    -3.56 ± 0.99    -3.18 ± 0.96    -3.37 ± 0.81  1.000       57%   -0.89   -2.01
+suw1_l3             xy °    -0.17 ± 0.21    -0.19 ± 0.16    -0.18 ± 0.15  0.879       62%   -0.19   -0.22
+suw1_l3    |p| err MeV/c    -2.53 ± 0.78    -2.46 ± 0.70    -2.50 ± 0.66  1.000       56%   -0.35   -1.24
+sw            |Δp| MeV/c    -2.89 ± 1.77    -2.88 ± 1.78    -2.89 ± 1.44  0.980       62%   -1.81   -2.73
+sw                  3D °    -0.51 ± 0.27    -0.44 ± 0.27    -0.47 ± 0.22  0.987       61%   -0.35   -0.43
+sw        |pz| err MeV/c    -2.62 ± 1.78    -2.89 ± 1.69    -2.76 ± 1.42  0.976       60%   -1.73   -2.40
+sw         |Δp_xy| MeV/c    -0.96 ± 0.60    -0.72 ± 0.82    -0.84 ± 0.60  0.921       57%   -0.49   -0.72
+sw                  xy °    -0.12 ± 0.11    +0.04 ± 0.13    -0.04 ± 0.10  0.651       56%   -0.10   -0.08
+sw         |p| err MeV/c    -0.19 ± 0.27    -0.06 ± 0.24    -0.13 ± 0.20  0.738       52%   -0.00   -0.21
+
+Components (seed average, mean over events, MeV/c): |Δp_xy|, | |pz| error |, signed |pz| error, | |p| error |
+  suw1_l3  no renoising  xy +32.78 ± 2.72  |pz| +58.76 ± 4.12  signed |pz| -25.45 ± 5.28  |p| +12.11 ± 1.14
+  suw1_l3  renoising     xy +29.41 ± 2.63  |pz| +52.00 ± 3.86  signed |pz| -6.92 ± 5.01  |p| +9.62 ± 0.95
+  sw       no renoising  xy +55.89 ± 3.48  |pz| +134.45 ± 6.19  signed |pz| -111.68 ± 7.76  |p| +29.21 ± 2.13
+  sw       renoising     xy +55.04 ± 3.45  |pz| +131.69 ± 6.08  signed |pz| -101.47 ± 8.00  |p| +29.08 ± 2.12
+
+Where the gain is: events by the no-renoising fit's |Δp| averaged over seeds (worst 10% vs the rest; the split uses the 'none' arm, so regression to the mean favors renoising in the worst 10%)
+and by the same split on the mean of the two arms (symmetric), paired Δ|Δp|:
+  suw1_l3  by none: worst 10%  -34.92 ± 9.74   rest   -4.34 ± 2.04   share of the summed gain from the worst 10%: 48%
+  suw1_l3  by mean: worst 10%  -24.30 ± 8.38   rest   -5.53 ± 2.17   share of the summed gain from the worst 10%: 33%
+  sw       by none: worst 10%   -3.69 ± 1.96   rest   -2.80 ± 1.59   share of the summed gain from the worst 10%: 13%
+  sw       by mean: worst 10%   -3.69 ± 1.96   rest   -2.80 ± 1.59   share of the summed gain from the worst 10%: 13%
+
+By out-of-plane fraction |pz|/|p| (exploratory), paired Δ|Δp| seed average:
+  suw1_l3  0–0.2 (n=50) +9.45 ± 3.83   0.2–0.4 (n=52) +1.31 ± 3.97   0.4–0.6 (n=42) -7.41 ± 5.64   0.6–1.01 (n=112) -19.05 ± 3.31
+  sw       0–0.2 (n=50) +9.92 ± 2.43   0.2–0.4 (n=52) +1.11 ± 3.62   0.4–0.6 (n=42) -13.94 ± 4.77   0.6–1.01 (n=112) -6.31 ± 1.58
+
+Paired Δ = suw1_l3 − sw within each arm (negative = suw1 better):
+  no renoising    |Δp| MeV/c  -77.73 ± 6.11
+  no renoising          3D °  -12.81 ± 1.04
+  renoising       |Δp| MeV/c  -82.28 ± 6.46
+  renoising             3D °  -13.40 ± 1.08
+
+Scatter between the two seeds (distance between the two fits, pz folded, MeV/c):
+  suw1_l3  no renoising median  10.6, mean  18.7   renoising median  14.0, mean  26.1   paired Δ   +7.42 ± 2.04
+  sw       no renoising median   7.0, mean  11.1   renoising median  10.9, mean  24.7   paired Δ  +13.62 ± 2.26
+
+Mean |Δp| (seed average) after k updates, and the paired Δ there:
+  suw1_l3  path index  5: none  175.9   renoising  175.9   Δ   +0.03 ± 0.20
+  suw1_l3  path index 10: none  139.4   renoising  140.4   Δ   +1.00 ± 0.57
+  suw1_l3  path index 15: none  111.1   renoising  109.8   Δ   -1.31 ± 0.95
+  suw1_l3  path index 20: none   94.3   renoising   90.3   Δ   -3.94 ± 1.47
+  suw1_l3  path index 25: none   83.4   renoising   79.0   Δ   -4.47 ± 1.86
+  suw1_l3  path index 30: none   74.9   renoising   68.8   Δ   -6.14 ± 2.10
+  suw1_l3  path index 35: none   70.7   renoising   63.5   Δ   -7.24 ± 2.15
+  suw1_l3  path index 39: none   69.5   renoising   62.0   Δ   -7.44 ± 2.15
+  sw       path index  5: none  180.1   renoising  179.9   Δ   -0.21 ± 0.13
+  sw       path index 10: none  151.3   renoising  152.9   Δ   +1.54 ± 0.46
+  sw       path index 15: none  139.2   renoising  139.4   Δ   +0.20 ± 0.84
+  sw       path index 20: none  144.6   renoising  143.4   Δ   -1.17 ± 1.03
+  sw       path index 25: none  144.9   renoising  143.5   Δ   -1.40 ± 1.29
+  sw       path index 30: none  145.6   renoising  143.4   Δ   -2.25 ± 1.39
+  sw       path index 35: none  146.9   renoising  144.2   Δ   -2.74 ± 1.42
+  sw       path index 39: none  147.2   renoising  144.3   Δ   -2.89 ± 1.44
+
+══ kinked: heldout_kinked256 (256 events) ══
+Pairing checks:
+  suw1_l3  seed 0: max start difference 0 MeV/c; first update identical (< 0.01 MeV/c) in 100.0% of events, max difference 0; other config differences: none
+  suw1_l3  seed 1: max start difference 0 MeV/c; first update identical (< 0.01 MeV/c) in 100.0% of events, max difference 0; other config differences: none
+  sw       seed 0: max start difference 0 MeV/c; first update identical (< 0.01 MeV/c) in 100.0% of events, max difference 0; other config differences: none
+  sw       seed 1: max start difference 0 MeV/c; first update identical (< 0.01 MeV/c) in 100.0% of events, max difference 0; other config differences: none
+
+Per run (pz folded; |p| bias = median; mean ± SEM):
+run                              mean|Δp|  med|Δp|        mean3D  med3D  med xy med|pz|e  |p|bias steps  s/ev
+suw1_l3-none-seed0           86.4 ±  3.7      75.1  12.46 ±0.63° 10.69°   6.69°     40.9    -0.7%  39.0  84.2
+suw1_l3-none-seed1           85.3 ±  3.3      73.3  12.20 ±0.49° 10.02°   6.48°     41.9    -0.9%  39.0  84.1
+suw1_l3-s10_e04-seed0        76.1 ±  3.9      63.7  10.87 ±0.65°  9.13°   2.23°     45.5    +0.1%  39.0  57.6
+suw1_l3-s10_e04-seed1        77.8 ±  3.5      66.3  11.05 ±0.52°  9.47°   2.07°     48.6    +0.2%  39.0  57.7
+sw-none-seed0                90.2 ±  3.2      80.1  12.87 ±0.47° 11.67°   6.02°     50.5    -1.5%  39.0  83.8
+sw-none-seed1                91.0 ±  3.2      81.4  12.98 ±0.46° 11.51°   6.27°     54.7    -1.5%  39.0  83.9
+sw-s10_e04-seed0             81.1 ±  3.5      70.8  11.52 ±0.52°  9.92°   2.05°     59.0    -0.7%  39.0  57.1
+sw-s10_e04-seed1             80.6 ±  3.3      70.4  11.48 ±0.49°  9.89°   2.12°     59.6    -0.7%  39.0  56.9
+
+Table (seed average: mean |Δp| ± SEM over events; median 3D of the per-event seed average, and mean of the two per-seed medians):
+  suw1_l3  no renoising  |Δp|   85.9 ± 3.4   3D 10.26° / 10.36°   84 s/event
+  suw1_l3  renoising     |Δp|   76.9 ± 3.6   3D  9.05° /  9.30°   58 s/event
+  sw       no renoising  |Δp|   90.6 ± 3.1   3D 11.53° / 11.59°   84 s/event
+  sw       renoising     |Δp|   80.9 ± 3.3   3D 10.07° /  9.90°   57 s/event
+
+Paired Δ = renoising − none (negative = renoising better):
+loss              metric          seed 0          seed 1        seed avg      P better in   med Δ  trim Δ
+suw1_l3       |Δp| MeV/c   -10.35 ± 2.49    -7.54 ± 2.56    -8.95 ± 2.32  1.000       64%   -8.75   -9.03
+suw1_l3             3D °    -1.59 ± 0.34    -1.16 ± 0.35    -1.37 ± 0.32  1.000       64%   -1.31   -1.34
+suw1_l3   |pz| err MeV/c    +8.14 ± 2.40   +12.25 ± 2.26   +10.19 ± 2.04  0.000       38%   +8.02   +8.35
+suw1_l3    |Δp_xy| MeV/c   -24.25 ± 1.86   -24.24 ± 1.92   -24.24 ± 1.81  1.000       90%  -18.62  -20.54
+suw1_l3             xy °    -4.10 ± 0.28    -4.16 ± 0.29    -4.13 ± 0.27  1.000       92%   -3.07   -3.65
+suw1_l3    |p| err MeV/c    -0.33 ± 0.83    -0.63 ± 0.74    -0.48 ± 0.70  0.765       61%   -0.84   -1.33
+sw            |Δp| MeV/c    -9.02 ± 2.67   -10.35 ± 2.38    -9.69 ± 2.32  1.000       69%  -12.40  -12.11
+sw                  3D °    -1.35 ± 0.37    -1.50 ± 0.34    -1.43 ± 0.33  1.000       69%   -1.81   -1.77
+sw        |pz| err MeV/c    +7.34 ± 2.41    +5.25 ± 2.04    +6.30 ± 1.98  0.000       45%   +1.80   +2.45
+sw         |Δp_xy| MeV/c   -21.13 ± 1.92   -21.22 ± 1.87   -21.18 ± 1.80  1.000       84%  -15.12  -18.60
+sw                  xy °    -3.71 ± 0.27    -3.59 ± 0.28    -3.65 ± 0.26  1.000       88%   -2.77   -3.25
+sw         |p| err MeV/c    -0.09 ± 0.58    -1.08 ± 0.43    -0.58 ± 0.45  0.905       65%   -0.98   -0.74
+
+Components (seed average, mean over events, MeV/c): |Δp_xy|, | |pz| error |, signed |pz| error, | |p| error |
+  suw1_l3  no renoising  xy +61.74 ± 3.46  |pz| +48.07 ± 2.06  signed |pz| +16.35 ± 3.49  |p| +6.81 ± 0.66
+  suw1_l3  renoising     xy +37.50 ± 3.00  |pz| +58.27 ± 2.77  signed |pz| +44.26 ± 3.60  |p| +6.33 ± 0.80
+  sw       no renoising  xy +57.53 ± 2.93  |pz| +59.42 ± 2.56  signed |pz| -12.93 ± 4.43  |p| +9.17 ± 0.55
+  sw       renoising     xy +36.36 ± 2.48  |pz| +65.72 ± 2.76  signed |pz| +7.00 ± 4.89  |p| +8.59 ± 0.52
+
+Where the gain is: events by the no-renoising fit's |Δp| averaged over seeds (worst 10% vs the rest; the split uses the 'none' arm, so regression to the mean favors renoising in the worst 10%)
+and by the same split on the mean of the two arms (symmetric), paired Δ|Δp|:
+  suw1_l3  by none: worst 10%  -42.29 ± 8.62   rest   -5.18 ± 2.27   share of the summed gain from the worst 10%: 48%
+  suw1_l3  by mean: worst 10%   -5.64 ±12.10   rest   -9.32 ± 2.21   share of the summed gain from the worst 10%: 6%
+  sw       by none: worst 10%  -23.94 ± 6.38   rest   -8.07 ± 2.46   share of the summed gain from the worst 10%: 25%
+  sw       by mean: worst 10%   -1.21 ±12.55   rest  -10.64 ± 2.16   share of the summed gain from the worst 10%: 1%
+
+By out-of-plane fraction |pz|/|p| (exploratory), paired Δ|Δp| seed average:
+  suw1_l3  0–0.2 (n=114) +4.79 ± 3.35   0.2–0.4 (n=89) -18.54 ± 3.72   0.4–0.6 (n=53) -22.38 ± 4.64
+  sw       0–0.2 (n=114) +1.65 ± 4.13   0.2–0.4 (n=89) -19.71 ± 2.97   0.4–0.6 (n=53) -17.23 ± 3.57
+
+Paired Δ = suw1_l3 − sw within each arm (negative = suw1 better):
+  no renoising    |Δp| MeV/c   -4.68 ± 2.05
+  no renoising          3D °   -0.59 ± 0.35
+  renoising       |Δp| MeV/c   -3.94 ± 2.91
+  renoising             3D °   -0.54 ± 0.45
+
+Scatter between the two seeds (distance between the two fits, pz folded, MeV/c):
+  suw1_l3  no renoising median  12.0, mean  18.1   renoising median  21.3, mean  32.2   paired Δ  +14.08 ± 1.94
+  sw       no renoising median   8.4, mean  14.0   renoising median  18.8, mean  32.0   paired Δ  +18.04 ± 2.16
+
+Mean |Δp| (seed average) after k updates, and the paired Δ there:
+  suw1_l3  path index  5: none  107.7   renoising  107.6   Δ   -0.11 ± 0.20
+  suw1_l3  path index 10: none   93.5   renoising   91.6   Δ   -1.90 ± 0.81
+  suw1_l3  path index 15: none   94.2   renoising   89.5   Δ   -4.65 ± 1.30
+  suw1_l3  path index 20: none   91.8   renoising   85.6   Δ   -6.21 ± 1.79
+  suw1_l3  path index 25: none   88.0   renoising   80.7   Δ   -7.32 ± 2.00
+  suw1_l3  path index 30: none   86.2   renoising   78.9   Δ   -7.34 ± 2.20
+  suw1_l3  path index 35: none   86.0   renoising   77.4   Δ   -8.59 ± 2.30
+  suw1_l3  path index 39: none   85.9   renoising   76.9   Δ   -8.95 ± 2.32
+  sw       path index  5: none  112.4   renoising  112.6   Δ   +0.17 ± 0.25
+  sw       path index 10: none   90.7   renoising   91.3   Δ   +0.63 ± 0.81
+  sw       path index 15: none   90.9   renoising   87.5   Δ   -3.39 ± 1.38
+  sw       path index 20: none   93.5   renoising   87.4   Δ   -6.09 ± 1.96
+  sw       path index 25: none   91.4   renoising   85.6   Δ   -5.80 ± 2.10
+  sw       path index 30: none   89.8   renoising   82.7   Δ   -7.09 ± 2.24
+  sw       path index 35: none   90.4   renoising   81.3   Δ   -9.04 ± 2.29
+  sw       path index 39: none   90.6   renoising   80.9   Δ   -9.69 ± 2.32
+
+Kinked events by kink angle (terciles; exploratory), paired Δ|Δp| = renoising − none, seed average:
+  suw1_l3   20.0– 23.0° (n= 85): none   69.1   renoising   65.3   Δ   -3.75 ± 3.45
+  suw1_l3   23.0– 29.8° (n= 85): none   82.8   renoising   76.2   Δ   -6.52 ± 3.93
+  suw1_l3   29.8– 74.4° (n= 86): none  105.5   renoising   89.1   Δ  -16.48 ± 4.52
+  sw        20.0– 23.0° (n= 85): none   73.7   renoising   75.3   Δ   +1.59 ± 4.39
+  sw        23.0– 29.8° (n= 85): none   85.1   renoising   77.7   Δ   -7.49 ± 3.78
+  sw        29.8– 74.4° (n= 86): none  112.5   renoising   89.6   Δ  -23.00 ± 3.40
+
+Is the gain larger on kinked events? (Δ kinked) − (Δ val), unpaired, SEMs in quadrature, seed average:
+  suw1_l3    |Δp| MeV/c  -1.51 ± 3.17
+  suw1_l3          3D °  -0.31 ± 0.44
+  sw         |Δp| MeV/c  -6.80 ± 2.73
+  sw               3D °  -0.95 ± 0.39
