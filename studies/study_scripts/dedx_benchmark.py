@@ -371,6 +371,9 @@ def main():
                          'pe_vs_photon_<tag>, output dedx_<tag>/ (e.g. ematched)')
     ap.add_argument('--results', default=None,
                     help='pe_vs_photon results (for ΔL); default studies/results/pe_vs_photon[_<tag>]; "" to skip')
+    ap.add_argument('--runs', default='pe128,g64',
+                    help='p+e and photon event-set names in the results folders, pe_<arm>_<name>_{hpe,hg} '
+                         '(e.g. pe256,g256 for submit_pe_vs_photon_256.sh)')
     ap.add_argument('--quick', action='store_true', help='few batches per set (login-node smoke test)')
     ap.add_argument('--out', default=None, help='default studies/study_plots/pe_vs_photon/dedx[_<tag>]')
     args = ap.parse_args()
@@ -409,7 +412,9 @@ def main():
     mt = np.load(os.path.join(REPO, f'datasets/pe_dataset/pe_photon_matches{sfx}.npz'))
     PV = features(pv['images'], None, args)
     PVe = features(pv['img_e'], load_src(DIRS['electron'], pv['src_e'], 'xz_'), args)
-    GM = features(mt['images'], load_src(DIRS['photon'], mt['src'], 'xz_'), args)
+    # matches files written since 2026-12-16 carry the xz images (their photons may not be from photons64 val)
+    GM = features(mt['images'], mt['images_xz'] if 'images_xz' in mt else load_src(DIRS['photon'], mt['src'], 'xz_'),
+                  args)
     col = pv['angle3d'] < 10
 
     # ── classifiers ──
@@ -445,16 +450,17 @@ def main():
     if args.results:
         sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
         from pe_vs_photon_report import load_root, dataset_ids
+        pe_set, g_set = args.runs.split(',')
         for arm, score in (('sw', 'sw'), ('suw1l10', 'suw1_l10')):
-            roots = {k: os.path.join(args.results, f'pe_{arm}_{k}') for k in
-                     ('pe128_hpe', 'pe128_hg', 'g64_hpe', 'g64_hg')}
+            roots = {f'{s}_{h}': os.path.join(args.results, f'pe_{arm}_{s}_{h}')
+                     for s in (pe_set, g_set) for h in ('hpe', 'hg')}
             if not all(os.path.exists(os.path.join(r, 'rescore.npz')) for r in roots.values()):
                 print(f"[warn] ΔL arm {arm}: results missing, skipped")
                 continue
             R = {k: load_root(r) for k, r in roots.items()}
             d = {}
-            for which, n_all, (h1, h2) in (('pe', len(pv['angle3d']), ('pe128_hpe', 'pe128_hg')),
-                                          ('g', len(mt['pe_index']), ('g64_hpe', 'g64_hg'))):
+            for which, n_all, (h1, h2) in (('pe', len(pv['angle3d']), (f'{pe_set}_hpe', f'{pe_set}_hg')),
+                                          ('g', len(mt['pe_index']), (f'{g_set}_hpe', f'{g_set}_hg'))):
                 vals = np.full(n_all, np.nan)
                 ids = {k: dataset_ids(R[k]['root'], len(R[k][f'fit_{score}_best']),
                                       pv['angle3d'] if which == 'pe' else None) for k in (h1, h2)}

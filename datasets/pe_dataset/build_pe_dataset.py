@@ -16,6 +16,9 @@ energy-matched photon comparison: a p+e deposits >= ~62 MeV (proton KE 50-100 Me
 10-100 MeV photon at most ~95, so the two only overlap at 62-95 MeV. With --tag T the outputs are
 pe_val_T.npz, build_pe_dataset_T.txt and plot_build_pe_dataset_T.png (the defaults stay pe_val.npz etc.).
 
+--exclude F [F ...] drops the source protons and electrons of earlier sets (their src_p, src_e), so a new set
+shares no event with them.
+
 Output (.npz):
   images (N,64,64) sum   img_p, img_e (N,64,64)   mom_p, mom_e (N,3) MeV
   angle3d (N,) deg       angle_xy (N,) projected opening angle in the xy image, deg
@@ -26,6 +29,9 @@ build_pe_dataset.txt (counts and energy table).
 Usage (seconds, login node is fine):
     python datasets/pe_dataset/build_pe_dataset.py
     python datasets/pe_dataset/build_pe_dataset.py --max-edep-sum 85 --tag ematched   # energy-matched set
+    # 256 new co-linear energy-matched events for the paper (2026-12-16), none used in the two sets above:
+    python datasets/pe_dataset/build_pe_dataset.py --max-edep-sum 85 --tag ematched256 --n-colinear 256 --n-wide 0 \
+        --exclude datasets/pe_dataset/pe_val.npz datasets/pe_dataset/pe_val_ematched.npz
 """
 import argparse
 import os
@@ -50,6 +56,14 @@ def load_batches(d, first, n):
         moms.append(np.load(os.path.join(d, f"batch_mom_{b}.npy")).astype(np.float32))
         src.append(np.stack([np.full(len(im), b), np.arange(len(im))], 1))
     return np.concatenate(imgs), np.concatenate(moms), np.concatenate(src)
+
+
+def unused(src, used):
+    """Mask of the (batch, index) rows of src that are not in any of the arrays in `used`."""
+    if not used:
+        return np.ones(len(src), bool)
+    key = lambda s: s[:, 0].astype(np.int64) * 10**6 + s[:, 1]  # noqa: E731
+    return ~np.isin(key(src), key(np.concatenate(used)))
 
 
 def unit(v):
@@ -105,6 +119,8 @@ def main():
     ap.add_argument('--seed', type=int, default=0)
     ap.add_argument('--max-edep-sum', type=float, default=None,
                     help='keep pairs with proton + electron deposit <= this (MeV); default: no cut')
+    ap.add_argument('--exclude', nargs='+', default=[], metavar='NPZ',
+                    help='earlier sets (pe_val*.npz) whose source protons and electrons must not be reused')
     ap.add_argument('--tag', default='', help='output suffix: pe_val_<tag>.npz, build_pe_dataset_<tag>.txt/png')
     ap.add_argument('--output', default=None, help='default: pe_val[_<tag>].npz next to this script')
     args = ap.parse_args()
@@ -116,6 +132,13 @@ def main():
     img_e, mom_e, src_e = load_batches(ELECTRON_DIR, args.first_batch, args.n_batches)
     print(f"{len(img_p)} protons, {len(img_e)} electrons from batches "
           f"{args.first_batch}-{args.first_batch + args.n_batches - 1}")
+
+    if args.exclude:
+        old = [np.load(f) for f in args.exclude]
+        kp, ke = unused(src_p, [d['src_p'] for d in old]), unused(src_e, [d['src_e'] for d in old])
+        img_p, mom_p, src_p = img_p[kp], mom_p[kp], src_p[kp]
+        img_e, mom_e, src_e = img_e[ke], mom_e[ke], src_e[ke]
+        print(f"excluded {(~kp).sum()} protons and {(~ke).sum()} electrons used in {', '.join(args.exclude)}")
 
     bins = [(a, a + 1) for a in range(10)] + [(a, a + 10) for a in range(10, 90, 10)]
     bins[-1] = (80, 90.0001)
@@ -146,6 +169,7 @@ def main():
         f"sources: {PROTON_DIR} + {ELECTRON_DIR}, batches {args.first_batch}-{args.first_batch + args.n_batches - 1}, seed {args.seed}",
         f"events: {len(a3)}  (3D angle < 10 deg: {(a3 < 10).sum()}, >= 10 deg: {(a3 >= 10).sum()})",
         f"proton + electron deposit cut: {'<= %g MeV' % args.max_edep_sum if args.max_edep_sum else 'none'}",
+        f"source events excluded (used in): {', '.join(args.exclude) if args.exclude else 'none'}",
         f"projected xy angle <= 10 deg: {(axy <= 10).sum()}  (of which 3D < 10: {((axy <= 10) & (a3 < 10)).sum()})",
         "",
         "edep (MeV)     p5     p50    p95",

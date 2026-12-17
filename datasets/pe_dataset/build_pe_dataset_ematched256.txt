@@ -1,0 +1,31 @@
+p+e overlay dataset: /n/home11/zimani/inference_loop/datasets/pe_dataset/pe_val_ematched256.npz
+sources: /n/holystore01/LABS/iaifi_lab/Users/zimani/datasets/edep_protons64_v2/edep_val + /n/holystore01/LABS/iaifi_lab/Users/zimani/datasets/electrons64/val, batches 100-139, seed 0
+events: 256  (3D angle < 10 deg: 256, >= 10 deg: 0)
+proton + electron deposit cut: <= 85 MeV
+source events excluded (used in): datasets/pe_dataset/pe_val.npz, datasets/pe_dataset/pe_val_ematched.npz
+projected xy angle <= 10 deg: 240  (of which 3D < 10: 240)
+
+edep (MeV)     p5     p50    p95
+proton         50.3   55.8   68.5
+electron       10.5   22.5   31.5
+sum            67.9   80.0   84.6
+
+3D angle bin    n   median xy angle
+[   0,   1)    26      0.3
+[   1,   2)    26      1.0
+[   2,   3)    26      2.3
+[   3,   4)    26      3.0
+[   4,   5)    26      4.2
+[   5,   6)    26      4.7
+[   6,   7)    25      5.6
+[   7,   8)    25      6.4
+[   8,   9)    25      7.3
+[   9,  10)    25      7.6
+[  10,  20)     0      nan
+[  20,  30)     0      nan
+[  30,  40)     0      nan
+[  40,  50)     0      nan
+[  50,  60)     0      nan
+[  60,  70)     0      nan
+[  70,  80)     0      nan
+[  80,  90)     0      nan

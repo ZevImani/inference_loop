@@ -1,0 +1,59 @@
+dE/dx benchmark: photon vs p+e (score = log L(p+e) − log L(γ); larger calls p+e)
+  trunk 4 cm × 1 cm box, 0.6 cm slices, median; cluster cut 0.1 MeV; rings 1 px (0.3 cm), r < 32 px
+  train: γ val_labeled 0–99 (12800), e val 0–99 (12800), p+e overlays (4000)
+  large test: γ 100–199 (12800), e 140–199 (7680), p+e overlays (4000)
+  matched test: pe_val_ematched256 256 (256 co-linear) vs 256 SW1-matched photons (energy-matched ±0.05)
+
+── Trunk dE/dx (V1: 2 views, shower start, 4 cm), MeV/cm, large test ──
+sample                          n   f(0)    p10    p25    p50    p75    p90    1–3   3–6
+electron                     7680   0.00   1.78   1.92   2.04   2.19   2.47   0.92  0.04
+γ all                       12800   0.12   0.00   1.87   2.92   3.95   4.36   0.32  0.48
+γ all, S ≥ 10               11328   0.02   0.97   2.16   3.22   4.01   4.40   0.35  0.54
+γ pair                      10467   0.01   1.36   2.22   3.32   4.03   4.41   0.35  0.56
+γ pair, S ≥ 10              10369   0.01   1.45   2.24   3.35   4.04   4.41   0.35  0.57
+γ Compton                    2261   0.57   0.00   0.00   0.00   1.97   3.18   0.21  0.11
+γ Compton, S ≥ 10             942   0.16   0.00   0.17   2.03   2.94   3.98   0.42  0.22
+γ none                         72   0.85   0.00   0.00   0.00   0.00   1.41   0.12  0.00
+γ none, S ≥ 10                 17   0.41   0.00   0.00   1.25   2.14   2.65   0.53  0.00
+matched γ                     256   0.00   2.57   3.73   4.03   4.55   5.39   0.09  0.82
+pe_val e (co-linear)          256   0.00   1.71   1.90   2.00   2.15   2.37   0.91  0.03
+  f(0): no energy in the box; 1–3 and 3–6: fraction in the 1-MIP and 2-MIP windows
+  Compton-first, S ≥ 10: main cluster starts > 1 cm from the center in 0.53 (pair-first: 0.01)
+
+── AUC, large test (p+e or e vs γ; V1, V1c, V2 use the electron alone) ──
+      classifier                                AUC  AUC S≥10  γ misID@90%
+V1    trunk 2-view, e alone (conventional)    0.865     0.856        0.285
+V1c   trunk 2-view, e alone, center start     0.873     0.862        0.265
+V2    trunk xy, e alone                       0.795     0.778        0.656
+V3    trunk xy, p+e summed                    0.965     0.969        0.060
+V4    rings xy, p+e summed, abs (NB)          0.994     0.994        0.010
+V5    rings xy, p+e summed, norm (NB)         0.925     0.916        0.278
+V6    rings abs, boosted (ceiling)            1.000     1.000        0.000
+V7    rings norm, boosted (ceiling)           0.994     0.994        0.007
+  γ misID@90%: fraction of photons kept when the threshold keeps 90% of p+e (or e)
+
+── AUC, matched test (the LDM events; 95% bootstrap CI) ──
+             classifier                                   co-linear p+e vs γ all p+e vs γ
+V1           trunk 2-view, e alone (conventional)      0.958 [0.94, 0.98]      0.958
+V1c          trunk 2-view, e alone, center start       0.956 [0.94, 0.97]      0.956
+V2           trunk xy, e alone                         0.916 [0.88, 0.94]      0.916
+V3           trunk xy, p+e summed                      0.815 [0.77, 0.85]      0.815
+V4           rings xy, p+e summed, abs (NB)            0.737 [0.69, 0.78]      0.737
+V5           rings xy, p+e summed, norm (NB)           0.748 [0.70, 0.79]      0.748
+V6           rings abs, boosted (ceiling)              0.985 [0.98, 0.99]      0.985
+V7           rings norm, boosted (ceiling)             0.979 [0.97, 0.99]      0.979
+ΔL sw        LDM hypothesis test (best-of-64 rescoring)    0.771 [0.73, 0.81]      0.771
+  V1 paired ordering (each γ vs its own p+e): 0.95
+  V3 paired ordering (each γ vs its own p+e): 0.82
+  V5 paired ordering (each γ vs its own p+e): 0.73
+
+── Trunk length scan (V1 and V3 retrained per L; large test AUC) ──
+L (cm)        1      2      3      4      6      8
+V1        0.953  0.936  0.902  0.865  0.804  0.772
+V1c       0.971  0.950  0.914  0.873  0.809  0.769
+V3        0.970  0.979  0.980  0.965  0.905  0.796
+  V1 at L* = 1 cm (best on the large set): matched co-linear AUC 0.994 [0.99, 1.00]
+  V1c at L* = 1 cm (best on the large set): matched co-linear AUC 0.996 [0.99, 1.00]
+  V3 at L* = 3 cm (best on the large set): matched co-linear AUC 0.868 [0.84, 0.90]
+  Default L = 4 cm was fixed in advance. Picking L* on the large set is fair for the
+  matched set (no shared events), not for the large set itself.
