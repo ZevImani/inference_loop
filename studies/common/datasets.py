@@ -14,6 +14,7 @@ class Event:
     angle: Optional[float] = None       # track separation in degrees (angles study)
     xz_img: Optional[np.ndarray] = None # xz projection (dual_proj study)
     particles: Optional[List[str]] = None  # true particle per track for mixed events (e.g. ['proton', 'electron'])
+    init: Optional[List[tuple]] = None  # starting momenta, one (px, py, pz) per fitted track; replaces init.method
 
 
 # ── Loaders returning (raw_img, true_momentum) lists ────────────────────────────
@@ -249,12 +250,30 @@ def load_pe_events(path, n_events, event_offset=0, angle_max=None, indices=None)
     ]
 
 
-def load_multi_proton_events(path, n_events, event_offset=0, angle_min=None, angle_max=None):
+def _nested_start(run_dir, j, img):
+    """
+    Start for one more track than run_dir fitted: event j's best-step momenta plus a track along its residual
+    (protoninfer.initial_guess.add_residual_track). Raises if event j of that run isn't this image.
+    """
+    from protoninfer.initial_guess import add_residual_track
+    dd = os.path.join(run_dir, 'events', f'event_{j:03d}', 'data_files')
+    target, fitted = (np.load(os.path.join(dd, f)).squeeze() for f in ('target_img.npy', 'best_img.npy'))
+    lit = target > 0                     # the run's target is cut (inference.target_threshold); img isn't
+    if not np.allclose(img[lit], target[lit], rtol=1e-4) or target.sum() < 0.9 * img.sum():
+        raise RuntimeError(f"{dd}: not the same event as the one being loaded")
+    path = np.load(os.path.join(dd, 'mom_path.npy'))
+    best = path[int(np.argmin(np.load(os.path.join(dd, 'dist_path.npy'))))]
+    return add_residual_track(target, fitted, best)
+
+
+def load_multi_proton_events(path, n_events, event_offset=0, angle_min=None, angle_max=None, init_from=None):
     """
     1-, 2- or 3-proton events (datasets/multi_proton/build_multi_proton.py; held-out val batches 140-199,
     sorted by angle). truth = (px,py,pz) for 1 track, else a list per track; angle = the pair's 3D
     opening angle, or a triplet's smallest pairwise 3D angle (deg; None for 1 track).
     angle_min / angle_max (deg) filter before the offset is applied.
+    init_from: a finished run on this whole file (no filter or offset) with one track fewer than the fit;
+    each event then starts from that run's fit plus a track along its residual image (_nested_start).
     """
     d = np.load(path)
     mom = d['mom']
@@ -267,8 +286,10 @@ def load_multi_proton_events(path, n_events, event_offset=0, angle_min=None, ang
     out = []
     for i in keep[list(_slice(len(keep), n_events, event_offset, f'{k}-proton'))]:
         tracks = [tuple(float(v) for v in m) for m in mom[i]]
-        out.append(Event(img=d['images'][i].astype(np.float32), truth=tracks[0] if k == 1 else tracks,
-                         n_tracks=k, angle=None if k == 1 else float(d['angle3d'][i])))
+        img = d['images'][i].astype(np.float32)
+        out.append(Event(img=img, truth=tracks[0] if k == 1 else tracks,
+                         n_tracks=k, angle=None if k == 1 else float(d['angle3d'][i]),
+                         init=_nested_start(init_from, i, img) if init_from else None))
     return out
 
 

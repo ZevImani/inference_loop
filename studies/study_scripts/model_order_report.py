@@ -15,6 +15,10 @@ help enough); the largest hypothesis fitted is chosen if every drop is above its
 are calibrated on even-indexed events (grid search for the best balanced accuracy over the true orders
 the hypotheses can name), and the confusion matrix is reported on odd-indexed events (held out).
 With hypotheses up to N, true orders above N count as correct when N is chosen ("≥ N").
+A set of k protons needs the hypotheses up to k+1; a larger missing one (p1-h3) is filled with the loss of the
+one before it (no drop). Such an event can only reach it by passing the k -> k+1 threshold, which is already a
+miscount, so the accuracies don't depend on the fill.
+AUC of each drop r_n, n true protons against n+1, all events, no threshold (bootstrap 95% interval).
 Also reported: the fit's loss over the truth's (truth_<s>_<stat>, when the hypothesis is the event's),
 the per-hypothesis floor of D6.
 
@@ -75,6 +79,26 @@ def balanced_acc(true, chosen, H):
     return float(np.mean(accs))
 
 
+def auc(neg, pos):
+    """P(pos > neg), ties counted half."""
+    neg = np.sort(neg)
+    return float((np.searchsorted(neg, pos, 'left') + np.searchsorted(neg, pos, 'right')).mean() / (2 * len(neg)))
+
+
+def auc_ci(neg, pos, n_boot=2000, seed=0):
+    rng = np.random.default_rng(seed)
+    b = [auc(rng.choice(neg, len(neg)), rng.choice(pos, len(pos))) for _ in range(n_boot)]
+    return np.percentile(b, [2.5, 97.5])
+
+
+def losses(hyps, key, H):
+    """(N_ev, H) losses for hypotheses 1..H; missing ones repeat the one before (main() checks which may be)."""
+    cols = []
+    for n in range(1, H + 1):
+        cols.append(hyps[n][key] if n in hyps else cols[-1])
+    return np.column_stack(cols)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('root')
@@ -82,16 +106,19 @@ def main():
     args = ap.parse_args()
     os.makedirs(args.out_dir, exist_ok=True)
     sets = load(args.root)
-    H = min(max(h) for h in sets.values())          # hypotheses 1..H fitted on every set
+    H = max(max(h) for h in sets.values())
     hyps_needed = range(1, H + 1)
-    for k, hyps in sets.items():
+    filled = []
+    for k, hyps in sorted(sets.items()):
         missing = [n for n in hyps_needed if n not in hyps]
-        if missing:
+        if any(n <= k + 1 for n in missing):
             raise SystemExit(f"p{k}: missing hypotheses {missing} (rescore.npz not found)")
+        filled += [f"p{k}-h{n}" for n in missing]
     lines = [f"model_order_report.py  {time.strftime('%Y-%m-%d %H:%M')}  root {args.root}",
              "sets: " + ", ".join(f"p{k} ({len(next(iter(h.values()))['angles'])} events, hypotheses "
                                   f"{sorted(h)})" for k, h in sorted(sets.items())),
-             f"Using hypotheses 1..{H} (fitted on every set). Calibrate on even events, test on odd.", ""]
+             f"Using hypotheses 1..{H} ({'not fitted, no drop assumed: ' + ', '.join(filled) if filled else 'fitted on every set'}). "
+             "Calibrate on even events, test on odd.", ""]
 
     # Fit-vs-truth floor where the hypothesis matches the event.
     lines.append("Fit loss / truth loss (median), hypothesis = true order (fresh samples):")
@@ -108,7 +135,7 @@ def main():
         key = f'fit_{s}_{st}'
         true, L, ang, idx = [], [], [], []
         for k, hyps in sorted(sets.items()):
-            Lk = np.column_stack([hyps[n][key] for n in hyps_needed])
+            Lk = losses(hyps, key, H)
             true.append(np.full(len(Lk), k)); L.append(Lk)
             ang.append(hyps[1]['angles']); idx.append(np.arange(len(Lk)))
         true, L, ang, idx = map(np.concatenate, (true, L, ang, idx))
@@ -138,6 +165,12 @@ def main():
                 if sel.any():
                     ok = chosen[sel] == k if k <= H else chosen[sel] >= H
                     lines.append(f"    true {k}, angle {lo}-{hi}°: correct {ok.mean():.2f} (n={sel.sum()})")
+        for n in range(1, H):
+            neg, pos = drops[true == n, n - 1], drops[true == n + 1, n - 1]
+            if len(neg) and len(pos):
+                lo, hi = auc_ci(neg, pos)
+                lines.append(f"  AUC of log(L{n}/L{n + 1}), {n} vs {n + 1} true protons: {auc(neg, pos):.3f} "
+                             f"[{lo:.3f}, {hi:.3f}]   median {np.median(neg):+.3f} vs {np.median(pos):+.3f}")
         lines.append("")
         if best is None or acc_test > best[0]:
             best = (acc_test, s, st, drops, true, best_thr)

@@ -86,7 +86,8 @@ def _load_multi_proton(data, n_events, event_offset):
     print(f"Loading {n_events} multi-proton events (offset={event_offset}, 3D angle "
           f"[{data.get('angle_min')}, {data.get('angle_max')})) from:\n  {path}\n")
     return {'': ds.load_multi_proton_events(path, n_events, event_offset,
-                                            angle_min=data.get('angle_min'), angle_max=data.get('angle_max'))}
+                                            angle_min=data.get('angle_min'), angle_max=data.get('angle_max'),
+                                            init_from=resolve_path(data.get('init_from')))}
 
 
 STUDIES = {

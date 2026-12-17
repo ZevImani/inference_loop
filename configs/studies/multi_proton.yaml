@@ -1,9 +1,12 @@
 # 1-, 2- or 3-proton events from held-out val batches 140-199 (datasets/multi_proton/build_multi_proton.py),
 # for the two-proton study (ROADMAP P6) and the proton model-order study (P9). Pick the file with
 # data.path=${paths.datasets.multi_proton}/p<k>_val.npz; the event's track count comes from the file, and
-# inference.tracks sets the hypothesis (e.g. [proton,proton,proton]; init.method=random for 3 tracks).
+# inference.tracks sets the hypothesis (e.g. [proton,proton,proton]). The hull guess gives at most 2 tracks;
+# for 3, set data.init_from to the 2-track run on the same file (or init.method=random, a weak start).
 study: multi_proton
 data:
   path: ${paths.datasets.multi_proton}/p2_val.npz
+  init_from: null   # finished run with one track fewer, e.g. studies/results/<root>/p3-h2: start from its fit
+                    # plus a track along its residual image
   angle_min: null   # 3D opening angle (pairs) or smallest pairwise angle (triplets), deg; filters before event_offset
   angle_max: null

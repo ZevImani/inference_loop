@@ -41,9 +41,12 @@ def run_events(events, cfg, generator, device, events_dir):
         n_fit = cfg.inference.n_tracks(ev.n_tracks)
         mixed = cfg.inference.mixed_particles()
         same_hypothesis = n_fit == ev.n_tracks and (mixed is None or list(mixed) == list(ev.particles or mixed))
+        if ev.init is not None and len(ev.init) != n_fit:
+            raise ValueError(f"event {ev_i}: {len(ev.init)} starting momenta for a {n_fit}-track fit")
         results = infer(
             ev.img, ev.truth if same_hypothesis else None, cfg.inference,
             n_tracks   = n_fit,
+            initial_momenta = ev.init,
             xz_img     = ev.xz_img,
             generator  = generator,
             device     = str(device),

@@ -177,6 +177,36 @@ def convex_hull_initial_guess(img, n_tracks=1, momentum_scale=None, pz_init=0.0,
     ]
 
 
+def add_residual_track(target, fitted_img, momenta, particle='proton', ke_range=(50.0, 100.0), r_min=2.0):
+    """
+    Start for an (n+1)-track fit from a finished n-track fit: its momenta plus one track along the
+    energy it leaves unexplained, max(target - fitted_img, 0).
+
+    The new track points along the residual's energy-weighted offset from the vertex (pixels farther than
+    r_min px from the image center), in the image plane (pz = 0, like the hull guess). Its |p| comes from
+    the residual energy, clipped to ke_range (MeV). With no residual the direction is random (numpy's
+    global RNG).
+
+    Returns a list of n+1 (px, py, pz) tuples, the new track last.
+    """
+    particle = get_particle(particle)
+    res = np.clip(np.asarray(target, dtype=np.float64) - np.asarray(fitted_img, dtype=np.float64), 0.0, None)
+    drow, dcol = (np.mgrid[0:res.shape[0], 0:res.shape[1]].astype(float)
+                  - (np.array(res.shape).reshape(2, 1, 1) - 1) / 2)
+    w = res * (np.hypot(drow, dcol) > r_min)
+    direction = np.array([(w * drow).sum(), (w * dcol).sum()])   # px ∝ Δrow, py ∝ Δcol, as in the hull guess
+    norm = np.linalg.norm(direction)
+    if norm > 0:
+        direction = direction / norm
+    else:
+        phi = np.random.uniform(0.0, 2 * np.pi)
+        direction = np.array([np.cos(phi), np.sin(phi)])
+    lo, hi = (particle.ke_to_pmag(ke) for ke in ke_range)
+    pmag = float(np.clip(image_pmag_estimate(res, particle), lo, hi))
+    tracks = [tuple(float(v) for v in m) for m in np.asarray(momenta, dtype=float).reshape(-1, 3)]
+    return tracks + [(float(pmag * direction[0]), float(pmag * direction[1]), 0.0)]
+
+
 # ── Vertex-anchored initial guess (electrons) ──────────────────────────────────
 
 def _vertex_offsets(shape, vertex):
