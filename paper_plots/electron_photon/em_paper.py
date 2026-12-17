@@ -266,7 +266,7 @@ def plot(D, oracle):
     from matplotlib.lines import Line2D
     hand = [Line2D([], [], color=BLUE, lw=1.4), Line2D([], [], color=ORANGE, lw=1.4),
             Line2D([], [], color=INK2, lw=1.4), Line2D([], [], color=INK2, lw=1.2, ls=(0, (3.5, 1.5)))]
-    ax_a.legend(hand, ['electron', 'photon', 'real event', 'Geant4 at true $\\vec p$'], loc='lower right',
+    ax_a.legend(hand, ['electron', 'photon', 'validation event', 'Geant4 at true $\\vec p$'], loc='lower right',
                 frameon=False, fontsize=6.5, handlelength=2.0, borderaxespad=0.2, labelspacing=0.3)
     style(ax_a)
 

@@ -323,7 +323,7 @@ def plot(data, M):
         for p in d[k]:
             ax.scatter(pm(t), pm(p), s=ms, color=col, alpha=alpha, lw=0, zorder=3 if k == 'suw1' else 4,
                        rasterized=True)
-    ax.text(hi - 4, P_KE_MIN - 4, r'$T = 40$ MeV bound', ha='right', va='top', fontsize=6.5, color=INK2)
+    ax.text(hi - 4, P_KE_MIN - 4, r'KE = 40 MeV bound', ha='right', va='top', fontsize=6.5, color=INK2)
     ax.set_xlim(lo, hi); ax.set_ylim(lo, hi); ax.set_aspect('equal')
     ax.set_xticks([300, 350, 400, 450]); ax.set_yticks([300, 350, 400, 450])
     ax.set_xlabel(r'true $|\mathbf{p}|$ (MeV/$c$)')

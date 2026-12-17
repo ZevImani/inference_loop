@@ -180,6 +180,8 @@ def plot(data, preview):
         return fig.add_axes([x / W, y / H, ww / W, hh / H])
 
     def kink_label(ax, k):
+        if not np.isfinite(k):   # track too short to score (iteration 1)
+            return
         ax.text(0.5, -0.04, f'{k:.0f}°', transform=ax.transAxes, ha='center', va='top', fontsize=6.5, color=INK2)
 
     kinks = {arm: [] for arm in ARMS}
