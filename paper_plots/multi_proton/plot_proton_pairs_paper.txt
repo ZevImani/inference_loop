@@ -1,4 +1,4 @@
-proton_pairs_paper.py  2026-12-16 13:27  (figure fig:multi)
+proton_pairs_paper.py  2026-12-17 15:01  (figure fig:multi)
 Events: 256 pairs (datasets/multi_proton/p2_val.npz), 3D opening angle 0.23–89.9°. Metrics: tracks matched by permutation, p_z folded, per event = mean of the two tracks; fit arms averaged over seeds per event; mean ± SEM over events.
 Sources:
   pp-suw1_l3-none seed 0: studies/results/pp256/pp-suw1_l3-none-seed0/summary/summary.npz (median 86 s/event)
@@ -8,7 +8,7 @@ Sources:
   pp-suw1_l3-s10_e04pt seed 0: studies/results/pp256/pp-suw1_l3-s10_e04pt-seed0/summary/summary.npz (median 53 s/event)
   pp-suw1_l3-s10_e04pt seed 1: studies/results/pp256/pp-suw1_l3-s10_e04pt-seed1/summary/summary.npz (median 54 s/event)
   initial guess (hull): studies/results/pp256/pp-suw1_l3-none-seed0/events/event_*/data_files/mom_path.npy [step 0] (cached in proton_pairs_paper_init.npz)
-Plotted: initial guess, no renoising [pp-suw1_l3-none, seeds [0, 1]], shared-latent renoising [pp-suw1_l3-s10_e04, seeds [0, 1]], per-track renoising [pp-suw1_l3-s10_e04pt, seeds [0, 1]]
+Plotted: initial guess, per-track renoising [pp-suw1_l3-s10_e04pt, seeds [0, 1]], no renoising [pp-suw1_l3-none, seeds [0, 1]], shared-latent renoising [pp-suw1_l3-s10_e04, seeds [0, 1]]
 
 Per-track |Δp| (MeV/c): mean ± SEM (median), by 3D opening-angle bin
   initial guess
@@ -18,6 +18,13 @@ Per-track |Δp| (MeV/c): mean ± SEM (median), by 3D opening-angle bin
     5-10°    n= 80   197.42 ± 10.42  (179.65)
     10-30°   n= 24   190.60 ± 16.51  (195.62)
     30-90°   n= 72   179.97 ±  7.07  (180.48)
+  per-track renoising [pp-suw1_l3-s10_e04pt, seeds [0, 1]]
+    all      n=256    71.51 ±  2.70  ( 61.99)
+    0-2°     n= 32    63.76 ±  6.82  ( 54.56)
+    2-5°     n= 48    65.73 ±  4.81  ( 61.85)
+    5-10°    n= 80    75.29 ±  6.12  ( 61.50)
+    10-30°   n= 24    67.59 ±  5.90  ( 62.93)
+    30-90°   n= 72    75.91 ±  4.73  ( 68.13)
   no renoising [pp-suw1_l3-none, seeds [0, 1]]
     all      n=256    74.85 ±  2.80  ( 63.65)
     0-2°     n= 32    72.72 ±  7.95  ( 60.88)
@@ -32,13 +39,6 @@ Per-track |Δp| (MeV/c): mean ± SEM (median), by 3D opening-angle bin
     5-10°    n= 80    95.01 ±  7.08  ( 80.49)
     10-30°   n= 24    90.61 ±  8.11  ( 85.93)
     30-90°   n= 72   103.46 ±  4.60  (102.83)
-  per-track renoising [pp-suw1_l3-s10_e04pt, seeds [0, 1]]
-    all      n=256    71.51 ±  2.70  ( 61.99)
-    0-2°     n= 32    63.76 ±  6.82  ( 54.56)
-    2-5°     n= 48    65.73 ±  4.81  ( 61.85)
-    5-10°    n= 80    75.29 ±  6.12  ( 61.50)
-    10-30°   n= 24    67.59 ±  5.90  ( 62.93)
-    30-90°   n= 72    75.91 ±  4.73  ( 68.13)
 
 Per-track 3D angle (deg): mean ± SEM (median), by 3D opening-angle bin
   initial guess
@@ -48,6 +48,13 @@ Per-track 3D angle (deg): mean ± SEM (median), by 3D opening-angle bin
     5-10°    n= 80    28.52 ±  1.89  ( 27.23)
     10-30°   n= 24    27.64 ±  3.10  ( 26.92)
     30-90°   n= 72    25.97 ±  1.29  ( 25.38)
+  per-track renoising [pp-suw1_l3-s10_e04pt, seeds [0, 1]]
+    all      n=256    10.26 ±  0.40  (  8.75)
+    0-2°     n= 32     9.31 ±  0.96  (  7.94)
+    2-5°     n= 48     9.27 ±  0.67  (  8.58)
+    5-10°    n= 80    10.69 ±  0.95  (  8.75)
+    10-30°   n= 24     9.68 ±  0.86  (  9.21)
+    30-90°   n= 72    11.07 ±  0.70  (  9.99)
   no renoising [pp-suw1_l3-none, seeds [0, 1]]
     all      n=256    10.78 ±  0.41  (  9.14)
     0-2°     n= 32    10.63 ±  1.13  (  9.09)
@@ -62,13 +69,6 @@ Per-track 3D angle (deg): mean ± SEM (median), by 3D opening-angle bin
     5-10°    n= 80    13.52 ±  1.12  ( 11.60)
     10-30°   n= 24    12.67 ±  1.22  ( 10.36)
     30-90°   n= 72    14.83 ±  0.71  ( 15.13)
-  per-track renoising [pp-suw1_l3-s10_e04pt, seeds [0, 1]]
-    all      n=256    10.26 ±  0.40  (  8.75)
-    0-2°     n= 32     9.31 ±  0.96  (  7.94)
-    2-5°     n= 48     9.27 ±  0.67  (  8.58)
-    5-10°    n= 80    10.69 ±  0.95  (  8.75)
-    10-30°   n= 24     9.68 ±  0.86  (  9.21)
-    30-90°   n= 72    11.07 ±  0.70  (  9.99)
 
 Per seed, all events: mean ± SEM |Δp| (MeV/c), 3D (deg)
   pp-suw1_l3-none seed 0: |Δp| 75.9 ± 3.0, 3D 10.92 ± 0.43
@@ -79,19 +79,19 @@ Per seed, all events: mean ± SEM |Δp| (MeV/c), 3D (deg)
   pp-suw1_l3-s10_e04pt seed 1: |Δp| 71.6 ± 2.9, 3D 10.26 ± 0.43
 
 Paired Δ = arm − reference on the seeds both have (per-event seed average), mean ± SEM; negative = arm better
-  pp-suw1_l3-none − initial guess |Δp|: -112.1 ± 3.8
-  pp-suw1_l3-none − initial guess 3D: -16.1 ± 0.8
-  pp-suw1_l3-s10_e04 − pp-suw1_l3-none [seeds [0, 1]] |Δp|: all +17.3 ± 2.0; 0-2° +7.0 ± 5.0; 2-5° +12.7 ± 4.8; 5-10° +16.4 ± 3.8; 10-30° +19.4 ± 5.8; 30-90° +25.2 ± 3.4
-  pp-suw1_l3-s10_e04 − pp-suw1_l3-none [seeds [0, 1]] 3D: all +2.3 ± 0.3; 0-2° +0.5 ± 0.8; 2-5° +1.7 ± 0.8; 5-10° +2.3 ± 0.6; 10-30° +2.4 ± 0.9; 30-90° +3.4 ± 0.6
+  pp-suw1_l3-s10_e04pt − initial guess |Δp|: -115.4 ± 4.2
+  pp-suw1_l3-s10_e04pt − initial guess 3D: -16.6 ± 0.8
   pp-suw1_l3-s10_e04pt − pp-suw1_l3-none [seeds [0, 1]] |Δp|: all -3.3 ± 1.2; 0-2° -9.0 ± 3.0; 2-5° -0.9 ± 2.6; 5-10° -3.4 ± 2.6; 10-30° -3.7 ± 3.7; 30-90° -2.4 ± 1.8
   pp-suw1_l3-s10_e04pt − pp-suw1_l3-none [seeds [0, 1]] 3D: all -0.5 ± 0.2; 0-2° -1.3 ± 0.5; 2-5° -0.2 ± 0.4; 5-10° -0.6 ± 0.4; 10-30° -0.5 ± 0.5; 30-90° -0.4 ± 0.3
   pp-suw1_l3-s10_e04pt − pp-suw1_l3-s10_e04 [seeds [0, 1]] |Δp|: all -20.6 ± 2.2; 0-2° -15.9 ± 6.5; 2-5° -13.6 ± 5.3; 5-10° -19.7 ± 4.5; 10-30° -23.0 ± 5.3; 30-90° -27.6 ± 3.5
   pp-suw1_l3-s10_e04pt − pp-suw1_l3-s10_e04 [seeds [0, 1]] 3D: all -2.8 ± 0.3; 0-2° -1.9 ± 1.1; 2-5° -1.9 ± 0.8; 5-10° -2.8 ± 0.7; 10-30° -3.0 ± 0.8; 30-90° -3.8 ± 0.6
-  flatness, pp-suw1_l3-none: |Δp| 0–2° 72.7 ± 7.9 vs 30–90° 78.3 ± 4.8 (difference -5.6 ± 9.3, unpaired events)
-  seed agreement pp-suw1_l3-none: per-event |Δp| r = 0.86
+  pp-suw1_l3-s10_e04 − pp-suw1_l3-none [seeds [0, 1]] |Δp|: all +17.3 ± 2.0; 0-2° +7.0 ± 5.0; 2-5° +12.7 ± 4.8; 5-10° +16.4 ± 3.8; 10-30° +19.4 ± 5.8; 30-90° +25.2 ± 3.4
+  pp-suw1_l3-s10_e04 − pp-suw1_l3-none [seeds [0, 1]] 3D: all +2.3 ± 0.3; 0-2° +0.5 ± 0.8; 2-5° +1.7 ± 0.8; 5-10° +2.3 ± 0.6; 10-30° +2.4 ± 0.9; 30-90° +3.4 ± 0.6
+  flatness, pp-suw1_l3-s10_e04pt: |Δp| 0–2° 63.8 ± 6.8 vs 30–90° 75.9 ± 4.7 (difference -12.1 ± 8.3, unpaired events)
+  seed agreement pp-suw1_l3-s10_e04pt: per-event |Δp| r = 0.81
 
-Example panel: event 1, the smallest 3D opening angle among the 0–2° pairs whose tracks both extend >= 15 px (extent [23.4, 16.3] px; seed-avg |Δp| 48.5 MeV/c)
-  (3D opening angle 0.26°; no renoising, seed 0: |Δp| 46.0 MeV/c, 3D 6.82° per track; bin median 60.9 MeV/c seed-avg); files studies/results/pp256/pp-suw1_l3-none-seed0/events/event_001/data_files/{target_img,best_img}.npy
+Example panel: event 1, the smallest 3D opening angle among the 0–2° pairs whose tracks both extend >= 15 px (extent [23.4, 16.3] px; seed-avg |Δp| 33.9 MeV/c)
+  (3D opening angle 0.26°; per-track renoising, seed 0: |Δp| 34.0 MeV/c, 3D 4.97° per track; bin median 54.6 MeV/c seed-avg); files studies/results/pp256/pp-suw1_l3-s10_e04pt-seed0/events/event_001/data_files/{target_img,best_img}.npy
   truth  p1 [289.0, 310.1000061035156, -26.299999237060547]  p2 [256.1000061035156, 275.20001220703125, -25.0]  (MeV/c)
-  fit    p1 [251.8000030517578, 267.8999938964844, 108.19999694824219]  p2 [282.3999938964844, 311.6000061035156, -31.299999237060547]  (unfolded, unmatched)
+  fit    p1 [251.39999389648438, 274.8999938964844, 73.0]  p2 [275.20001220703125, 320.1000061035156, -16.399999618530273]  (unfolded, unmatched)
   initial guess p1 [247.5, 280.5, 0.0]  p2 [212.7, 177.3, 0.0]

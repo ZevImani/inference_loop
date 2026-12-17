@@ -3,14 +3,14 @@ proton_pairs_paper.py: paper figure `fig:multi` (two protons from a common verte
 
 What it shows: per-track momentum error |Δp| and 3D angle error of 2-track fits to 256 held-out proton
 pairs, as a function of the pair's true 3D opening angle (bins 0–2, 2–5, 5–10, 10–30, 30–90°). Series:
-the convex-hull initial guess (gray), the fit with no renoising (blue, seed average, the headline: flat
-in opening angle), and, lighter, the fit with shared-latent renoising (one latent encoded from the
-summed image) and with per-track renoising (one latent per track image; plotted because it has ≥ 2
-finished seeds since 2026-12-16, job 2417123). Top: one example pair at a small opening angle,
+the convex-hull initial guess (gray), the fit with per-track renoising (blue, seed average, the headline since
+2026-12-17: one latent per track, encoded from that track's own best image; Zev), and, lighter, the fit without
+renoising and with shared-latent renoising (one latent encoded from the summed image). Top: one example pair at a
+small opening angle,
 shown as the full 64x64 image (vertex at the center): the smallest 3D opening angle among the 0–2° pairs whose
 tracks both extend >= 15 px (2026-12-14, Zev asked for the full image and a longer track; the longest pairs
 are ~25 px since the protons have KE <= 100 MeV). Panels: the two true tracks in two colors, the target (their
-sum) and the best fitted 2-track image (no renoising, lowest seed).
+sum) and the best fitted 2-track image (headline arm, lowest seed).
 
 Metrics as studies/study_scripts/proton_pairs_report.py: fitted tracks matched to true tracks by the
 permutation with the smaller summed |Δp|; p_z folded (single view); per event = mean over the two tracks.
@@ -50,7 +50,7 @@ INIT_CACHE = os.path.join(HERE, 'proton_pairs_paper_init.npz')
 DATASET = os.path.join(ROOT, 'datasets', 'multi_proton', 'p2_val.npz')   # per-track images, example panel
 
 ANGLE_BINS = [(0, 2), (2, 5), (5, 10), (10, 30), (30, 90)]
-HEADLINE, SHARED, PERTRACK = 'pp-suw1_l3-none', 'pp-suw1_l3-s10_e04', 'pp-suw1_l3-s10_e04pt'
+HEADLINE, NONE, SHARED = 'pp-suw1_l3-s10_e04pt', 'pp-suw1_l3-none', 'pp-suw1_l3-s10_e04'
 EXAMPLE_BIN = (0, 2)
 EXAMPLE_MIN_EXTENT = 15.0     # px; both tracks at least this long, so the overlap is visible
 
@@ -62,9 +62,9 @@ TRACK_CMAP = LinearSegmentedColormap.from_list('track', ['#8c8c86', '#000000'])
 
 # arm -> (label, color, marker, alpha, min seeds to plot)
 ARMS = {
-    HEADLINE: ('no renoising', BLUE, 'o', 1.0, 1),
+    HEADLINE: ('per-track renoising', BLUE, 'o', 1.0, 1),
+    NONE: ('no renoising', GREEN, 'D', 0.7, 1),
     SHARED: ('shared-latent renoising', ORANGE, 's', 0.55, 1),
-    PERTRACK: ('per-track renoising', GREEN, 'D', 0.8, 2),
 }
 
 plt.rcParams.update({
@@ -204,11 +204,9 @@ def main():
         d = avg[HEADLINE][k] - mi[k]
         mu, se = mean_sem(d)
         L.append(f"  {HEADLINE} − initial guess {lab}: {mu:+.1f} ± {se:.1f}")
-    for arm in (SHARED, PERTRACK):
-        if arm in runs:
-            paired(arm, HEADLINE)
-    if SHARED in runs and PERTRACK in runs:
-        paired(PERTRACK, SHARED)
+    for arm, refarm in ((HEADLINE, NONE), (HEADLINE, SHARED), (SHARED, NONE)):
+        if arm in runs and refarm in runs:
+            paired(arm, refarm)
     # flatness of the headline
     lo_m, lo_s = mean_sem(avg[HEADLINE]['dp'][bins[0][2]])
     hi_m, hi_s = mean_sem(avg[HEADLINE]['dp'][bins[-1][2]])
@@ -220,7 +218,7 @@ def main():
                  f"{np.corrcoef(runs[HEADLINE][s[0]]['m']['dp'], runs[HEADLINE][s[1]]['m']['dp'])[0, 1]:.2f}")
     L.append("")
 
-    # example event: in EXAMPLE_BIN, the pair whose no-warm-start |Δp| (seed average) is nearest the bin median
+    # example event: in EXAMPLE_BIN, the smallest opening angle among pairs with both tracks long enough
     zd = np.load(DATASET)
     sel = np.where((ang >= EXAMPLE_BIN[0]) & (ang < EXAMPLE_BIN[1]))[0]
     v = avg[HEADLINE]['dp'][sel]
@@ -236,7 +234,7 @@ def main():
     L.append(f"Example panel: event {ex}, the smallest 3D opening angle among the {EXAMPLE_BIN[0]}–{EXAMPLE_BIN[1]}° "
              f"pairs whose tracks both extend >= {EXAMPLE_MIN_EXTENT:.0f} px (extent "
              f"{np.round(zd['extent'][ex], 1).tolist()} px; seed-avg |Δp| {v[sel == ex][0]:.1f} MeV/c)")
-    L.append(f"  (3D opening angle {ang[ex]:.2f}°; no renoising, seed {ex_seed}: "
+    L.append(f"  (3D opening angle {ang[ex]:.2f}°; {ARMS[HEADLINE][0]}, seed {ex_seed}: "
              f"|Δp| {em['dp'][0]:.1f} MeV/c, 3D {em['ang3'][0]:.2f}° per track; bin median "
              f"{np.median(v):.1f} MeV/c seed-avg); files {os.path.relpath(ex_dir, ROOT)}/{{target_img,best_img}}.npy")
     L.append(f"  truth  p1 {np.round(t[0], 1).tolist()}  p2 {np.round(t[1], 1).tolist()}  (MeV/c)")
@@ -253,12 +251,11 @@ def main():
 
 
 def plot(mi, avg, runs, plotted, bins, tracks, target, best, ex_ang):
-    direct = PERTRACK not in plotted          # 3 series: direct labels; 4: a two-row legend, which needs a gap
-    fig = plt.figure(figsize=(3.4, 3.9 if direct else 4.1))
+    fig = plt.figure(figsize=(3.4, 4.2))
     # top: example pair (true tracks, target, fit); below: two metric panels sharing x
     L_, R_ = 0.155, 0.985
-    gs_top = fig.add_gridspec(1, 3, left=0.02, right=0.98, top=0.995, bottom=0.735, wspace=0.05)
-    gs = fig.add_gridspec(2, 1, left=L_, right=R_, top=0.685 if direct else 0.655, bottom=0.095, hspace=0.12)
+    gs_top = fig.add_gridspec(1, 3, left=0.02, right=0.98, top=0.995, bottom=0.745, wspace=0.05)
+    gs = fig.add_gridspec(2, 1, left=L_, right=R_, top=0.64, bottom=0.095, hspace=0.12)
 
     crop = (slice(0, 64), slice(0, 64))      # full image; every track starts at the center
     vmax = max(target.max(), best.max())
@@ -270,7 +267,7 @@ def plot(mi, avg, runs, plotted, bins, tracks, target, best, ex_ang):
     cols = np.array([matplotlib.colors.to_rgb(c) for c in (GOLD, PURPLE)])[np.argmax(tracks, 0)]   # track colors distinct from the series below
     rgb = 1 - w[..., None] * (1 - cols)
     panels = [(rgb, 'true tracks'), (np.ma.masked_equal(target, 0), 'target'),
-              (np.ma.masked_equal(best, 0), 'fit (no renoising)')]
+              (np.ma.masked_equal(best, 0), 'fit')]
     for j, (im, lab) in enumerate(panels):
         ax = fig.add_subplot(gs_top[0, j])
         if j == 0:
@@ -304,16 +301,9 @@ def plot(mi, avg, runs, plotted, bins, tracks, target, best, ex_ang):
                         lw=1.6 if key == HEADLINE else 1.1, ls='--' if key == 'init' else '-', capsize=1.5,
                         elinewidth=0.8, alpha=al, mec='white', mew=0.5, zorder=4 if key == HEADLINE else 3,
                         label=lab)
-            if direct and k == 'dp':          # direct labels between the 2nd and 3rd bins
-                ymid = 0.5 * (mu[1] + mu[2])
-                dy = {'init': -9, HEADLINE: -10, SHARED: 6}.get(key, 6)
-                ax.annotate(lab, (1.5, ymid), xytext=(0, dy), textcoords='offset points', ha='center',
-                            va='top' if dy < 0 else 'bottom', fontsize=7,
-                            color=INK if key == HEADLINE else INK2)
         ax.set_ylabel(ylabs[k])
         ax.set_ylim(0, None)
-    if not direct:
-        axes[0].legend(fontsize=6.5, frameon=False, ncol=2, loc='lower center', bbox_to_anchor=(0.5, 1.0))
+    axes[0].legend(fontsize=6.5, frameon=False, ncol=2, loc='lower center', bbox_to_anchor=(0.5, 1.0))
     axes[0].tick_params(labelbottom=False)
     axes[1].set_xticks(x); axes[1].set_xticklabels(xt)
     axes[1].set_xlabel('true 3D opening angle (deg)')

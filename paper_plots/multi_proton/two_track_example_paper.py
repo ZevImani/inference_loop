@@ -2,8 +2,8 @@
 two_track_example_paper.py: paper figure `fig:two_track_example` (how a two-track fit works; an
 illustration, not a statistic).
 
-One held-out proton pair at a small opening angle, fitted with two tracks and no renoising
-(studies/results/pp256/pp-suw1_l3-none-seed0). Top row, each the full 64x64 image (vertex at the center):
+One held-out proton pair at a small opening angle, fitted with two tracks and per-track renoising
+(studies/results/pp256/pp-suw1_l3-s10_e04pt-seed0; the no-renoising run until 2026-12-17). Top row, each the full 64x64 image (vertex at the center):
   (a) the target, each pixel colored by the true track that deposits more there, with the true
       momenta drawn as arrows from the vertex;
   (b) the target in gray with the convex-hull initial guess (two arrows);
@@ -19,7 +19,7 @@ with length |p_T| / 16.5 MeV/c per pixel (the hull calibration, particles.py hul
 arrows end at the hull tips. The per-event folders hold the target, the best summed image and the momentum
 and loss paths, but no per-track fitted images, so the fitted tracks are shown as arrows.
 
-Event choice (illustration, 2026-12-14): among pairs with xy opening angle 2.5–15° (visibly two tracks),
+Event choice (illustration, 2026-12-14, made on the no-renoising run and kept): among pairs with xy opening angle 2.5–15° (visibly two tracks),
 both tracks >= 12 px, both hull guesses > 40 MeV/c off in-plane and both fits < 25 MeV/c, event 71 has the
 largest initial errors (106, 153 MeV/c) relative to the iteration-to-iteration wobble that every fit shows
 (each iteration draws new noise). Not a typical event: chosen to show the mechanism. The .txt lists the
@@ -46,7 +46,7 @@ from matplotlib.colors import PowerNorm, LinearSegmentedColormap
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, '..', '..'))
-RUN = os.path.join(ROOT, 'studies', 'results', 'pp256', 'pp-suw1_l3-none-seed0')
+RUN = os.path.join(ROOT, 'studies', 'results', 'pp256', 'pp-suw1_l3-s10_e04pt-seed0')
 DATASET = os.path.join(ROOT, 'datasets', 'multi_proton', 'p2_val.npz')
 OUT_PDF = os.path.join(ROOT, 'paper', 'images', 'plot_two_track_example_paper.pdf')
 OUT_PNG = os.path.join(HERE, 'plot_two_track_example_paper.png')
@@ -131,7 +131,7 @@ def main():
 
     # ── numbers ──
     L = [f"two_track_example_paper.py  {time.strftime('%Y-%m-%d %H:%M')}  (figure fig:two_track_example)",
-         f"Run: {os.path.relpath(RUN, ROOT)} (no renoising, SUW1 lambda = 3, hull initial guess, seed 0).",
+         f"Run: {os.path.relpath(RUN, ROOT)} (per-track renoising, SUW1 lambda = 3, hull initial guess, seed 0).",
          f"Event {ev}: 3D opening angle {ang[ev]:.2f}°, xy opening angle {zd['angle_xy'][ev]:.2f}°; "
          f"deposited energy per track {np.round(zd['edep'][ev], 1).tolist()} MeV, extent "
          f"{np.round(zd['extent'][ev], 1).tolist()} px.",
