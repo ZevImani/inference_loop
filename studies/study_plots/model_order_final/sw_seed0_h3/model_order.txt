@@ -1,0 +1,105 @@
+model_order_report.py  2026-12-18 07:15  root studies/results/model_order_sw_pt_seed0
+sets: p1 (256 events, hypotheses [1, 2]), p2 (256 events, hypotheses [1, 2, 3]), p3 (128 events, hypotheses [1, 2, 3])
+Using hypotheses 1..3 (not fitted, no drop assumed: p1-h3). Calibrate on even events, test on odd.
+
+Fit loss / truth loss (median), hypothesis = true order (fresh samples):
+  p1-h1: suw1_l3_best 1.533  suw1_l3_mean 1.118  sw_best 0.906  sw_mean 0.865  suw1_l10_best 1.963  suw1_l10_mean 1.410
+  p2-h2: suw1_l3_best 1.818  suw1_l3_mean 1.277  sw_best 1.103  sw_mean 0.941  suw1_l10_best 2.141  suw1_l10_mean 1.648
+  p3-h3: suw1_l3_best 1.876  suw1_l3_mean 1.380  sw_best 1.503  sw_mean 1.065  suw1_l10_best 2.336  suw1_l10_mean 1.827
+
+== score suw1_l3, best-of-B: thresholds log(L_n/L_n+1) [0.301, 0.0]; balanced accuracy calibration 0.961, test 0.917 ==
+  test confusion (rows true order, columns chosen 1 2 3)
+    true 1: [128, 0, 0]   n=128
+    true 2: [1, 112, 15]   n=128
+    true 3: [8, 0, 56]   n=64
+    true 2, angle 0-5°: correct 0.82 (n=40)
+    true 2, angle 5-10°: correct 0.88 (n=40)
+    true 2, angle 10-30°: correct 0.83 (n=12)
+    true 2, angle 30-90°: correct 0.94 (n=36)
+    true 3, angle 0-5°: correct 1.00 (n=3)
+    true 3, angle 5-10°: correct 1.00 (n=13)
+    true 3, angle 10-30°: correct 0.90 (n=21)
+    true 3, angle 30-90°: correct 0.78 (n=27)
+  AUC of log(L1/L2), 1 vs 2 true protons: 1.000 [0.999, 1.000]   median -2.647 vs +1.952
+  AUC of log(L2/L3), 2 vs 3 true protons: 0.979 [0.964, 0.991]   median -1.642 vs +1.445
+
+== score suw1_l3, mean-of-B: thresholds log(L_n/L_n+1) [0.251, 0.0]; balanced accuracy calibration 0.961, test 0.911 ==
+  test confusion (rows true order, columns chosen 1 2 3)
+    true 1: [128, 0, 0]   n=128
+    true 2: [5, 112, 11]   n=128
+    true 3: [9, 0, 55]   n=64
+    true 2, angle 0-5°: correct 0.80 (n=40)
+    true 2, angle 5-10°: correct 0.85 (n=40)
+    true 2, angle 10-30°: correct 0.83 (n=12)
+    true 2, angle 30-90°: correct 1.00 (n=36)
+    true 3, angle 0-5°: correct 1.00 (n=3)
+    true 3, angle 5-10°: correct 1.00 (n=13)
+    true 3, angle 10-30°: correct 0.90 (n=21)
+    true 3, angle 30-90°: correct 0.74 (n=27)
+  AUC of log(L1/L2), 1 vs 2 true protons: 0.999 [0.998, 1.000]   median -1.999 vs +1.543
+  AUC of log(L2/L3), 2 vs 3 true protons: 0.977 [0.962, 0.990]   median -1.322 vs +1.187
+
+== score sw, best-of-B: thresholds log(L_n/L_n+1) [0.305, 0.424]; balanced accuracy calibration 0.878, test 0.831 ==
+  test confusion (rows true order, columns chosen 1 2 3)
+    true 1: [106, 22, 0]   n=128
+    true 2: [27, 99, 2]   n=128
+    true 3: [0, 7, 57]   n=64
+    true 2, angle 0-5°: correct 0.62 (n=40)
+    true 2, angle 5-10°: correct 0.75 (n=40)
+    true 2, angle 10-30°: correct 0.92 (n=12)
+    true 2, angle 30-90°: correct 0.92 (n=36)
+    true 3, angle 0-5°: correct 1.00 (n=3)
+    true 3, angle 5-10°: correct 0.85 (n=13)
+    true 3, angle 10-30°: correct 0.86 (n=21)
+    true 3, angle 30-90°: correct 0.93 (n=27)
+  AUC of log(L1/L2), 1 vs 2 true protons: 0.870 [0.835, 0.903]   median -0.148 vs +1.522
+  AUC of log(L2/L3), 2 vs 3 true protons: 0.940 [0.912, 0.964]   median -0.625 vs +1.502
+
+== score sw, mean-of-B: thresholds log(L_n/L_n+1) [0.308, 0.441]; balanced accuracy calibration 0.815, test 0.721 ==
+  test confusion (rows true order, columns chosen 1 2 3)
+    true 1: [84, 44, 0]   n=128
+    true 2: [34, 93, 1]   n=128
+    true 3: [2, 12, 50]   n=64
+    true 2, angle 0-5°: correct 0.60 (n=40)
+    true 2, angle 5-10°: correct 0.65 (n=40)
+    true 2, angle 10-30°: correct 0.83 (n=12)
+    true 2, angle 30-90°: correct 0.92 (n=36)
+    true 3, angle 0-5°: correct 0.67 (n=3)
+    true 3, angle 5-10°: correct 0.77 (n=13)
+    true 3, angle 10-30°: correct 0.76 (n=21)
+    true 3, angle 30-90°: correct 0.81 (n=27)
+  AUC of log(L1/L2), 1 vs 2 true protons: 0.799 [0.758, 0.841]   median +0.156 vs +0.838
+  AUC of log(L2/L3), 2 vs 3 true protons: 0.914 [0.880, 0.946]   median -0.178 vs +1.184
+
+== score suw1_l10, best-of-B: thresholds log(L_n/L_n+1) [0.22, 0.104]; balanced accuracy calibration 0.958, test 0.961 ==
+  test confusion (rows true order, columns chosen 1 2 3)
+    true 1: [127, 1, 0]   n=128
+    true 2: [1, 114, 13]   n=128
+    true 3: [0, 0, 64]   n=64
+    true 2, angle 0-5°: correct 0.85 (n=40)
+    true 2, angle 5-10°: correct 0.88 (n=40)
+    true 2, angle 10-30°: correct 0.83 (n=12)
+    true 2, angle 30-90°: correct 0.97 (n=36)
+    true 3, angle 0-5°: correct 1.00 (n=3)
+    true 3, angle 5-10°: correct 1.00 (n=13)
+    true 3, angle 10-30°: correct 1.00 (n=21)
+    true 3, angle 30-90°: correct 1.00 (n=27)
+  AUC of log(L1/L2), 1 vs 2 true protons: 1.000 [0.999, 1.000]   median -2.784 vs +2.171
+  AUC of log(L2/L3), 2 vs 3 true protons: 0.975 [0.958, 0.989]   median -1.854 vs +1.613
+
+== score suw1_l10, mean-of-B: thresholds log(L_n/L_n+1) [0.309, 0.0]; balanced accuracy calibration 0.961, test 0.943 ==
+  test confusion (rows true order, columns chosen 1 2 3)
+    true 1: [128, 0, 0]   n=128
+    true 2: [2, 114, 12]   n=128
+    true 3: [4, 0, 60]   n=64
+    true 2, angle 0-5°: correct 0.85 (n=40)
+    true 2, angle 5-10°: correct 0.88 (n=40)
+    true 2, angle 10-30°: correct 0.83 (n=12)
+    true 2, angle 30-90°: correct 0.97 (n=36)
+    true 3, angle 0-5°: correct 1.00 (n=3)
+    true 3, angle 5-10°: correct 1.00 (n=13)
+    true 3, angle 10-30°: correct 0.90 (n=21)
+    true 3, angle 30-90°: correct 0.93 (n=27)
+  AUC of log(L1/L2), 1 vs 2 true protons: 1.000 [0.999, 1.000]   median -2.487 vs +1.920
+  AUC of log(L2/L3), 2 vs 3 true protons: 0.978 [0.961, 0.991]   median -1.743 vs +1.442
+

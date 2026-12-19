@@ -1,0 +1,35 @@
+three_track_paper.py  2026-12-18 11:20  (figure fig:three_track, appendix)
+Seed 0, rescore B = 64 (best of B), seed 1000. r = log(L2/L3), > 0 when the third track lowers the loss.
+'start' = the unfitted 3-track start (2-track fit + residual track), scored the same way.
+
+== sw arm (model_order_sw_pt_seed0), fitted and scored with sw_best ==
+  AUC of L2/L3, 256 pairs vs 128 triplets: fit 0.940 [0.913, 0.964]; start 0.852 [0.809, 0.891]; fit - start +0.087 [+0.057, +0.122] (paired over events)
+  2 true: L3 < L2 in 59/256 = 0.230 (start 0.043); median L2/L3 fit 0.535, start 0.182
+  3 true: L3 < L2 in 125/128 = 0.977 (start 0.062); median L2/L3 fit 4.492, start 0.519
+  thresholds calibrated on the even events: L1/L2 1.357, L2/L3 1.527 (calibration balanced accuracy 0.878)
+  thresholds calibrated on the odd events: L1/L2 1.601, L2/L3 1.084 (calibration balanced accuracy 0.844)
+  two-fold three-way counts, rows true, columns chosen 1 2 3:
+    true 1: [227, 29, 0]  correct 227/256 = 0.887 [0.84, 0.92]
+    true 2: [58, 187, 11]  correct 187/256 = 0.730 [0.67, 0.78]
+    true 3: [1, 8, 119]  correct 119/128 = 0.930 [0.87, 0.96]
+  two-fold balanced accuracy (1, 2, 3) 0.849
+    triplets, smallest angle 0-10 deg: called 3 in 29/32
+    triplets, smallest angle 10-30 deg: called 3 in 38/42
+    triplets, smallest angle 30-90 deg: called 3 in 52/54
+
+== suw1 arm (model_order_pt_seed0), fitted and scored with suw1_l3_best ==
+  AUC of L2/L3, 256 pairs vs 128 triplets: fit 0.989 [0.978, 0.997]; start 0.975 [0.959, 0.988]; fit - start +0.015 [+0.004, +0.027] (paired over events)
+  2 true: L3 < L2 in 21/256 = 0.082 (start 0.031); median L2/L3 fit 0.180, start 0.143
+  3 true: L3 < L2 in 128/128 = 1.000 (start 0.648); median L2/L3 fit 6.454, start 1.102
+  thresholds calibrated on the even events: L1/L2 1.006, L2/L3 2.286 (calibration balanced accuracy 0.984)
+  thresholds calibrated on the odd events: L1/L2 1.318, L2/L3 1.303 (calibration balanced accuracy 0.974)
+  two-fold three-way counts, rows true, columns chosen 1 2 3:
+    true 1: [255, 1, 0]  correct 255/256 = 0.996 [0.98, 1.00]
+    true 2: [2, 242, 12]  correct 242/256 = 0.945 [0.91, 0.97]
+    true 3: [3, 1, 124]  correct 124/128 = 0.969 [0.92, 0.99]
+  two-fold balanced accuracy (1, 2, 3) 0.970
+    triplets, smallest angle 0-10 deg: called 3 in 31/32
+    triplets, smallest angle 10-30 deg: called 3 in 40/42
+    triplets, smallest angle 30-90 deg: called 3 in 53/54
+
+Baseline, total deposit of the image (no fit): pairs 118.9-194.9 MeV, triplets 180.3-292.6 MeV; AUC pairs vs triplets 0.999.
