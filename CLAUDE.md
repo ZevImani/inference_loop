@@ -56,6 +56,7 @@ python -m protoninfer event.npy [--truth px py pz] [key=value ...]              
 ## The paper draft
 - Writing, discussing or editing the draft (its text, claims, figures or references) uses the `/paper` skill (`.claude/skills/paper/SKILL.md`). Its memory lives in `paper/notes/` (local only, never pushed): `DRAFT.md` (draft map, status, open issues), `REFERENCES.md` (one entry per bib key, with verification), `LOG.md` (dated decisions and edits), `STYLE.md` (voice, terminology, markup). Read those before answering, and update them before the session ends.
 - `paper/`, `refs/` (downloaded papers) and `.claude/skills/paper/` are gitignored, as in emd_paper (Zev, 2026-12-08). Build the PDF with `.claude/skills/paper/build.sh` (login node is fine).
+- **Outside reviewers** (Zev, 2026-12-18): ChatGPT and Gemini review the clean PDF; Codex reviews with full read access and edits its own copy, `paper/_codex/` (rules in `AGENTS.md`). Their reports go in `paper/notes/reviews/` and are triaged with `/paper` (`paper/notes/EXTERNAL_REVIEW.md`). Don't edit `paper/_codex/` or `AGENTS.md` without being asked.
 
 ## Claude tooling in this repo
 - `/infer-manage [focus]`: one project-management pass (orient, set goals, audit, plan, apply, plan compute, update the roadmap).
