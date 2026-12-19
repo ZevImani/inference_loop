@@ -55,6 +55,8 @@ N_SHOW = 3
 SEED = 0
 DDIM_N, DDIM_NMIN = 10, 2   # sampling.ddim_steps_gradient, renoise.min_steps
 KINK_MIN, KINK_DIST = 20.0, 4.0
+SHOW_FULL = True            # panels show the full 64 x 64 image, vertex at the center (Zev, 2026-12-18; was a
+FULL = (slice(0, 64), slice(0, 64))   # crop of >= 34 px around the track, crop_box())
 
 BLUE, ORANGE = '#257de0', '#f47230'
 INK, INK2, GRID = '#1a1a19', '#5f5f5a', '#dddcd4'
@@ -141,7 +143,7 @@ def plot():
     anyk = ang >= KINK_MIN
     frac = kept.mean(1); err = np.sqrt(frac * (1 - frac) / B)
 
-    box = crop_box(target)
+    box = FULL if SHOW_FULL else crop_box(target)
     show = [int(np.argmin(np.abs(fgrid - f))) for f in F_SHOW]
     vmax = max(target.max(), max(samples[i, :N_SHOW].max() for i in show))
     norm = PowerNorm(gamma=0.5, vmin=0, vmax=vmax)
