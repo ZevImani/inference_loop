@@ -50,7 +50,7 @@ EVENTS = [
     ('proton', 'proton', os.path.join(DATA, 'edep_protons64_xy_xz'), 61),
     ('proton', 'proton', os.path.join(DATA, 'edep_protons64_xy_xz'), 107),
     ('proton', 'proton', os.path.join(DATA, 'edep_protons64_xy_xz'), 11),
-    ('kinked', 'kinked proton', KINKED, 483),
+    ('kinked', 'scattered proton', KINKED, 483),   # label: Zev 2026-12-18 ("kinked protons = scattered protons")
     ('electron', 'electron', os.path.join(DATA, 'electrons64', 'val'), 23),
     ('photon', 'photon', os.path.join(DATA, 'photons64', 'val'), 28),
 ]

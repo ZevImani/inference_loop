@@ -49,7 +49,7 @@ OUT_PNG = os.path.join(HERE, 'plot_single_proton_paper.png')
 OUT_TXT = os.path.join(HERE, 'plot_single_proton_paper.txt')
 
 BASELINES = 'studies/study_plots/baselines/baselines.npz'
-DATASETS = [('val', 'heldout_val256', 'validation'), ('kinked', 'heldout_kinked256', 'kinked')]
+DATASETS = [('val', 'heldout_val256', 'validation'), ('kinked', 'heldout_kinked256', 'scattered')]  # label: Zev 2026-12-18
 RUNS = {'sw': 'single-sw-s10_e04-seed{}', 'suw1': 'single-suw1_l3-s10_e04-seed{}',
         'dual': 'dual-suw1_l3-s10_e04-seed{}'}
 SEEDS = (0, 1)
@@ -160,7 +160,7 @@ def at_bound(p):
 
 def table_body(data, M):
     cols = ('hull', 'sw', 'suw1', 'dual', 'reco')
-    rows = [r" & \multicolumn{5}{c}{Validation} & \multicolumn{5}{c}{Kinked} \\",
+    rows = [r" & \multicolumn{5}{c}{Validation} & \multicolumn{5}{c}{Scattered} \\",
             " & " + ' & '.join([r"Guess & SW$_1$ & SUW$_1$ & Two proj. & ResNet"] * 2) + r" \\",
             r"\hline"]
 

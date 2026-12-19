@@ -2,12 +2,12 @@ Proton LDM fidelity, paper figure (ldm_fidelity_paper.py). Source: /n/home11/zim
 (ldm_fidelity.py, GPU job 2145433, 2026-12-13; 4096 validation events, one 50-step DDIM sample each at the true momentum, seed 0; both sets cut at 0.05 MeV)
 
 Strip (cached example index, KE, true p, sums and lit pixels sim / gen, crop window origin row, col):
-   40  KE   51.0 MeV  p = (   83.1,  -273.5,  -128.8)  sum  50.87 /  49.68 MeV  lit 25 / 26  window (15, 10)
-   39  KE   61.8 MeV  p = ( -163.9,   303.4,    29.1)  sum  61.59 /  60.03 MeV  lit 35 / 35  window (10, 18)
-   29  KE   69.0 MeV  p = ( -335.2,    16.3,  -146.7)  sum  68.74 /  66.53 MeV  lit 38 / 37  window (7, 14)
-    9  KE   80.3 MeV  p = (  -27.8,  -362.0,  -158.9)  sum  80.13 /  79.28 MeV  lit 51 / 46  window (12, 5)
-   22  KE   89.8 MeV  p = ( -359.6,  -150.0,   157.3)  sum  89.47 /  88.62 MeV  lit 57 / 59  window (4, 8)
-   56  KE   98.0 MeV  p = ( -178.2,   342.2,   211.3)  sum  97.80 /  95.44 MeV  lit 69 / 64  window (8, 24)
+   40  KE   51.0 MeV  p = (   83.1,  -273.5,  -128.8)  sum  50.87 /  49.68 MeV  lit 25 / 26  window (0, 0)
+   39  KE   61.8 MeV  p = ( -163.9,   303.4,    29.1)  sum  61.59 /  60.03 MeV  lit 35 / 35  window (0, 0)
+   29  KE   69.0 MeV  p = ( -335.2,    16.3,  -146.7)  sum  68.74 /  66.53 MeV  lit 38 / 37  window (0, 0)
+    9  KE   80.3 MeV  p = (  -27.8,  -362.0,  -158.9)  sum  80.13 /  79.28 MeV  lit 51 / 46  window (0, 0)
+   22  KE   89.8 MeV  p = ( -359.6,  -150.0,   157.3)  sum  89.47 /  88.62 MeV  lit 57 / 59  window (0, 0)
+   56  KE   98.0 MeV  p = ( -178.2,   342.2,   211.3)  sum  97.80 /  95.44 MeV  lit 69 / 64  window (0, 0)
 
 Summary (cross-check with docs/FINDINGS.md §7 and ldm_fidelity.txt):
   deposited energy / KE  median sim 0.9972, gen 0.9741, gen/sim 0.9768; sim 16-84% 0.9962-0.9983, gen 0.9623-0.9851

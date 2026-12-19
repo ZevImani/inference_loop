@@ -26,7 +26,7 @@ TABLE BODY for tab:single (LaTeX, inside ruledtabular/tabular; header rows inclu
 %   (|Δp|, |Δp|/|p| with the p_z sign) except the 'p_z folded' 3D row; |p| bias and xy angle don't
 %   depend on the sign. Fits: mean over seeds 0, 1 of each per-seed statistic; SEM of the per-event
 %   seed average. 'At a KE bound': |p| within 0.5 MeV/c of 276.9 (T = 40 MeV) or 467.5 (T = 110 MeV).
- & \multicolumn{5}{c}{Validation} & \multicolumn{5}{c}{Kinked} \\
+ & \multicolumn{5}{c}{Validation} & \multicolumn{5}{c}{Scattered} \\
  & Guess & SW$_1$ & SUW$_1$ & Two proj. & ResNet & Guess & SW$_1$ & SUW$_1$ & Two proj. & ResNet \\
 \hline
 Median $|\Delta\mathbf{p}|/|\mathbf{p}|$ & 0.548 & 0.309 & 0.096 & 0.042 & 0.030 & 0.394 & 0.175 & 0.162 & 0.067 & 0.086 \\
@@ -58,7 +58,7 @@ Per estimator and seed: median (mean ± SEM)
   paired A − B, seed-avg per event, A = two proj. SUW1 (signed), B = single SUW1: |Δp| MeV/c -32.88 ± 4.17 (A better on 80% of events);  3D ° -5.48 ± 0.76 (A better on 80% of events)
   on the |p| = 276.9 MeV/c (T = 40 MeV) lower bound: initial guess 192; single SW1 21/19; single SUW1 9/9; two proj. SUW1 (signed) 0/0 (seed 0/1)
 
-== kinked (heldout_kinked256, 256 events): median true |p| 408 MeV/c, median |p_z| 93, |p_z| > 20: 232 events ==
+== scattered (heldout_kinked256, 256 events): median true |p| 408 MeV/c, median |p_z| 93, |p_z| > 20: 232 events ==
 Per estimator and seed: median (mean ± SEM)
   initial guess                |Δp|/|p| 0.3942 (0.4036 ± 0.01)  |Δp| MeV/c 154.4 (163.2 ± 4.2)  |p| bias % -24.7 (-22.44 ± 0.49)  xy angle ° 11.85 (14.29 ± 0.76)  3D angle ° 20.13 (21.42 ± 0.8)
   single SW1 s0                |Δp|/|p| 0.1742 (0.2017 ± 0.009)  |Δp| MeV/c 70.79 (81.14 ± 3.5)  |p| bias % -0.7286 (-0.6708 ± 0.21)  xy angle ° 2.049 (4.49 ± 0.4)  3D angle ° 9.917 (11.52 ± 0.52)
@@ -598,7 +598,7 @@ ev     hull     sw0     sw1   suw10   suw11   dual0   dual1    reco |    hull   
 254   111.2     5.3    41.1     2.8    29.9     4.6     5.7     2.8 |   13.48    0.70    5.50    0.19    4.02    0.51    0.63    0.37
 255   331.6   173.9   175.4    96.3    70.6    31.6    28.7     2.4 |   54.23   25.38   25.61   13.73   10.01    4.46    4.04    0.34
 
--- kinked: CDF values, |Δp| (MeV/c) | 3D angle (°) --
+-- scattered: CDF values, |Δp| (MeV/c) | 3D angle (°) --
 ev     hull     sw0     sw1   suw10   suw11   dual0   dual1    reco |    hull     sw0     sw1   suw10   suw11   dual0   dual1    reco
   0   250.4   186.9   181.0   179.7   178.0   172.9   176.6   116.4 |   37.71   27.40   26.54   26.13   25.80   24.97   25.51   16.64
   1    61.4    33.1    99.9    78.0    83.8    24.9     8.3    89.3 |    5.33    4.33   12.92   10.17   10.84    3.25    1.09   11.68

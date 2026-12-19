@@ -1,0 +1,33 @@
+LDM samples vs simulated events, appendix figure (ldm_samples_appendix_paper.py)
+Sources: paper_plots/ldm_fidelity/ldm_fidelity.npz (GPU job 2145433, 2026-12-13); studies/study_plots/ldm_check/{}_paper4096/ldm_images.npz (ldm_check.py --save_images, 2026-12-17)
+Pixel cuts (MeV): proton 0.05, electron 0.005, photon 0.005
+
+protons (cached example index; |p| and KE in MeV/c and MeV):
+     18  p = (  308.3,    97.7,    59.1)  |p|  328.7  KE   55.9  sum sim / gen  55.85 /  55.32 MeV  lit 32 / 31
+     50  p = ( -209.8,  -281.3,     2.1)  |p|  350.9  KE   63.5  sum sim / gen  63.28 /  61.97 MeV  lit 36 / 37
+      6  p = ( -214.4,   -15.3,   300.1)  |p|  369.1  KE   70.0  sum sim / gen  69.85 /  66.92 MeV  lit 28 / 32
+      1  p = (  245.8,  -290.9,    32.3)  |p|  382.2  KE   74.9  sum sim / gen  74.63 /  73.91 MeV  lit 46 / 48
+     13  p = ( -113.0,  -321.5,   197.9)  |p|  394.1  KE   79.4  sum sim / gen  79.23 /  76.65 MeV  lit 48 / 47
+     30  p = (  162.1,   184.8,  -326.3)  |p|  408.6  KE   85.1  sum sim / gen  84.91 /  82.70 MeV  lit 38 / 34
+     54  p = (  -64.4,   162.6,  -381.4)  |p|  419.6  KE   89.5  sum sim / gen  89.35 /  87.28 MeV  lit 34 / 28
+      3  p = ( -356.1,  -244.9,    40.2)  |p|  434.1  KE   95.5  sum sim / gen  95.12 /  71.77 MeV  lit 66 / 56
+
+electrons (val event index (offset 0); |p| and KE in MeV/c and MeV):
+   3421  p = (  -10.9,    -9.3,     6.9)  |p|   15.9  KE   15.4  sum sim / gen  15.41 /  12.83 MeV  lit 37 / 79
+    254  p = (    4.0,   -18.8,   -19.2)  |p|   27.2  KE   26.7  sum sim / gen  20.34 /  19.96 MeV  lit 68 / 89
+   3031  p = (   19.6,    -4.0,    33.6)  |p|   39.1  KE   38.6  sum sim / gen  34.39 /  33.02 MeV  lit 125 / 153
+   1451  p = (   30.3,    10.9,   -38.0)  |p|   49.8  KE   49.3  sum sim / gen  33.45 /  16.93 MeV  lit 93 / 92
+    744  p = (  -30.3,     2.7,    52.7)  |p|   60.9  KE   60.4  sum sim / gen  54.31 /  31.24 MeV  lit 155 / 132
+   2126  p = (  -35.1,    62.1,    11.1)  |p|   72.1  KE   71.6  sum sim / gen  23.70 /  30.48 MeV  lit 105 / 151
+    245  p = (   57.2,   -49.3,   -34.6)  |p|   83.1  KE   82.6  sum sim / gen  36.39 /  50.16 MeV  lit 149 / 190
+   2229  p = (    9.5,    93.9,     1.5)  |p|   94.4  KE   93.9  sum sim / gen  63.02 /  22.45 MeV  lit 236 / 146
+
+photons (val event index (offset 0); |p| and KE in MeV/c and MeV):
+   1321  p = (   -5.6,   -15.8,     0.1)  |p|   16.8  KE   16.8  sum sim / gen  15.96 /   8.27 MeV  lit 70 / 35
+   4085  p = (    4.3,    -1.8,   -29.0)  |p|   29.3  KE   29.3  sum sim / gen  18.28 /  16.08 MeV  lit 87 / 55
+   2932  p = (  -22.4,    29.8,    17.0)  |p|   41.0  KE   41.0  sum sim / gen  29.83 /  37.53 MeV  lit 141 / 131
+   1417  p = (   19.4,     2.5,   -47.7)  |p|   51.6  KE   51.6  sum sim / gen  48.89 /  44.67 MeV  lit 122 / 121
+   3216  p = (   45.9,   -37.9,    15.8)  |p|   61.6  KE   61.6  sum sim / gen  38.41 /  46.22 MeV  lit 156 / 164
+   2789  p = (  -51.5,    49.6,     9.6)  |p|   72.1  KE   72.1  sum sim / gen  55.07 /  36.04 MeV  lit 215 / 144
+   1533  p = (   10.0,    73.5,   -36.8)  |p|   82.8  KE   82.8  sum sim / gen  52.96 /  24.55 MeV  lit 153 / 127
+   2798  p = (  -58.7,   -47.9,    56.2)  |p|   94.3  KE   94.3  sum sim / gen  41.42 /  47.15 MeV  lit 160 / 184

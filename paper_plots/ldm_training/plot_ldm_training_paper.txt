@@ -1,0 +1,32 @@
+LDM training curves (ldm_training_paper.py). L_simple = noise-prediction MSE; val = raw weights, train = epoch mean.
+
+proton (W&B run mdpf6j02, proton_ldm_run1_history.csv; 2000 steps/epoch; paper checkpoint at 76 epochs)
+  logged: 78 train epochs, 156 val points, last val at epoch 78.00
+  val/loss_simple at the checkpoint (epoch 76.00): 0.001903
+  epoch    1: val 0.005926  train 0.074200
+  epoch   10: val 0.002790  train 0.002733
+  epoch   25: val 0.002420  train 0.002285
+  epoch   50: val 0.002050  train 0.002040
+  epoch   76: val 0.001903  train 0.001926
+
+electron (W&B run n4ddqbfl, electron_ldm_history.csv; 500 steps/epoch; paper checkpoint at 150 epochs)
+  logged: 150 train epochs, 150 val points, last val at epoch 150.00
+  val/loss_simple at the checkpoint (epoch 150.00): 0.018680
+  epoch    1: val 0.060419  train 0.526496
+  epoch   10: val 0.020821  train 0.021116
+  epoch   25: val 0.019781  train 0.019943
+  epoch   50: val 0.019125  train 0.019368
+  epoch   76: val 0.019046  train 0.019043
+  epoch  100: val 0.019060  train 0.018930
+  epoch  150: val 0.018680  train 0.018641
+
+photon (W&B run hhtbcj2k, photon_ldm_history.csv; 500 steps/epoch; paper checkpoint at 150 epochs)
+  logged: 150 train epochs, 150 val points, last val at epoch 150.00
+  val/loss_simple at the checkpoint (epoch 150.00): 0.042121
+  epoch    1: val 0.089146  train 0.543813
+  epoch   10: val 0.046596  train 0.046951
+  epoch   25: val 0.044419  train 0.044628
+  epoch   50: val 0.042757  train 0.043417
+  epoch   76: val 0.042490  train 0.042765
+  epoch  100: val 0.042569  train 0.042490
+  epoch  150: val 0.042121  train 0.041774

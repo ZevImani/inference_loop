@@ -6,8 +6,9 @@ fidelity (P2)"): 4096 validation protons, one 50-step DDIM sample (eta 0, seed 0
 event's true momentum, simulated and generated images both cut at 0.05 MeV per pixel.
 
 Top: six validation events at KE of about 50 to 100 MeV (simulated, top row) and the LDM sample at the
-same momentum (generated, bottom row). Each pair is cropped to the same 36 x 36 pixel window around the
-track; color is the deposited energy per pixel on a log scale.
+same momentum (generated, bottom row). Each panel shows the full 64 x 64 image with the vertex at the
+center, so every panel has the same scale (Zev, 2026-12-18: a zoomed crop hid how short a track is, and an
+off-center start looked like two tracks; it was a 36 x 36 window around the track); color is the deposited energy per pixel on a log scale.
 Bottom, left to right (all 4096 events):
   (a) total deposited energy vs KE (median per 5 MeV KE bin), with the event-matched generated / simulated
       ratio below: median per KE bin (points, bootstrap SE) and its 16-84% band (event-to-event spread)
@@ -54,7 +55,7 @@ M_P = 938.272                 # MeV/c^2 (as ldm_fidelity.py)
 PIX_CM = 0.3                  # 3 mm pixels
 PIXEL_CUT = 0.05              # MeV, generator's cut, applied to both sets
 STRIP = [40, 39, 29, 9, 22, 56]   # indices into the cached 64 example pairs (KE ~ 51, 62, 69, 80, 90, 98 MeV)
-WIN = 36                      # crop window (pixels) for each simulated / generated pair
+WIN = 64                      # shown window (pixels): the full image, vertex at the center (Zev, 2026-12-18; was 36)
 MIN_TRACK_LENGTH = 12         # px; kink-rate selection, as ldm_fidelity.py
 KINK_T = (15, 20, 30, 45)
 KE_EDGES = np.arange(50.0, 100.01, 5.0)   # MeV; panel (a) bins
